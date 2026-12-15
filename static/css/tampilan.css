@@ -943,8 +943,14 @@ select.isian {
     background: var(--warna-utama);
 }
 
-.penanda-titik.asal { background: #0f8a3c; }
-.penanda-titik.tujuan { background: #c0262d; }
+.penanda-titik.asal {
+    background: #2563eb;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.28), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.penanda-titik.tujuan {
+    background: #dc2626;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
 .penanda-titik.singgah { background: var(--aksen-ai); }
 
 .penanda-titik.transit {

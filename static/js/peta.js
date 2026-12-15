@@ -215,13 +215,19 @@ const PetaJakaRoute = (() => {
             return grup;
         }
 
+        const IKON_PENANDA = {
+            asal: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="3.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.2"/></svg>',
+            tujuan: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',
+        };
+
         function tandaiTitik(nama, daftarTitik) {
             hapusRute(nama);
             const grup = L.layerGroup();
             daftarTitik.forEach((titik) => {
                 const simpul = petaSimpul[titik.kode] || (Number.isFinite(titik.lat) ? { lat: titik.lat, lng: titik.lng, nama: titik.judul } : null);
                 if (!simpul) return;
-                const ikon = L.divIcon({ className: "", html: `<div class="penanda-titik ${titik.kelas || ""}">${JakaRoute.amankanHtml(titik.label)}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+                const isi = IKON_PENANDA[titik.kelas] || JakaRoute.amankanHtml(titik.label);
+                const ikon = L.divIcon({ className: "", html: `<div class="penanda-titik ${titik.kelas || ""}">${isi}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
                 L.marker([simpul.lat, simpul.lng], { icon: ikon, zIndexOffset: 1000, keyboard: false })
                     .bindTooltip(`<strong>${JakaRoute.amankanHtml(titik.judul || simpul.nama)}</strong>`, { direction: "right", offset: [14, 0], permanent: !!titik.permanen, className: "tooltip-titik" })
                     .addTo(grup);
