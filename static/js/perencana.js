@@ -388,19 +388,13 @@
     }
 
     function renderLencana(hasil) {
-        const ml = hasil.prediksi_ml || {};
         const live = hasil.lalu_lintas_live || {};
         const wadah = document.getElementById("lencana-ml");
-        const p = hasil.permintaan;
-        const periode = p.akhir_pekan ? "Akhir Pekan" : p.periode.startsWith("jam sibuk") ? "Jam Sibuk" : "Jam Normal";
-        const level = hasil.total.kepadatan_level;
-        const kelas = J.tingkatKepadatan({ Sepi: 0, Lengang: 0, Sedang: 60, Padat: 90 }[level]).kelas;
-        const chipMl = ml.aktif && daftarDetailTahap(hasil).some((tahap) => adaKendaraanUmum(tahap.ai.langkah))
-            ? `<span class="chip-ml ${kelas}"><span class="label-ml">Prediksi ML</span><span>(${periode}, ${J.amankanHtml(p.jam_teks)}): Kepadatan <strong>${J.amankanHtml(level)}</strong></span><span class="meta-ml">Akurasi model ${J.formatAngka(ml.akurasi_level_persen)}% · ${J.amankanHtml((ml.model_kepadatan || "").replace(" (Gradient Boosting)", ""))}</span></span>`
+        const chipLive = live.aktif
+            ? `<span class="chip-ml live"><span class="label-ml">Live</span> Lalu lintas jalan dari ${J.amankanHtml(live.sumber)} · diperbarui ${J.amankanHtml(live.diperbarui)} WIB</span>`
             : "";
-        let chipLive = "";
-        if (live.aktif) chipLive = `<span class="chip-ml live"><span class="label-ml">Live</span> Lalu lintas jalan dari ${J.amankanHtml(live.sumber)} · diperbarui ${J.amankanHtml(live.diperbarui)} WIB</span>`;
-        wadah.innerHTML = chipMl + chipLive;
+        wadah.innerHTML = chipLive;
+        wadah.hidden = !chipLive;
     }
 
     function chipLangkah(langkah) {
