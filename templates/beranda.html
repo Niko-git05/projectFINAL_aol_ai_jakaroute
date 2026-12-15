@@ -19,7 +19,10 @@
         <form id="form-rute" autocomplete="off">
             <div class="grup-asal-tujuan">
                 <div class="grup-isian">
-                    <label for="input-asal">Dari</label>
+                    <div class="kepala-label">
+                        <label for="input-asal">Dari</label>
+                        <button type="button" class="tombol-teks" id="tombol-lokasi-saya" title="Gunakan lokasi GPS saat ini">📍 Lokasi saya</button>
+                    </div>
                     <div class="pilih-simpul" data-target="asal">
                         <input id="input-asal" class="isian" type="text" placeholder="Dari mana? Contoh: Mall Alam Sutera" role="combobox" aria-expanded="false" aria-autocomplete="list">
                         <ul class="daftar-pilihan" role="listbox" hidden></ul>
@@ -34,7 +37,10 @@
                         <ul class="daftar-pilihan" role="listbox" hidden></ul>
                     </div>
                 </div>
-                <button type="button" class="tombol-tambah-singgah" id="tombol-tambah-singgah">+ Tambah tujuan</button>
+                <div class="baris-aksi-tujuan">
+                    <button type="button" class="tombol-tambah-singgah" id="tombol-tambah-singgah">+ Tambah tujuan</button>
+                    <button type="button" class="tombol-teks" id="tombol-reset" hidden>Reset</button>
+                </div>
                 <label class="saklar" id="grup-atur-urutan" hidden>
                     <input type="checkbox" id="saklar-atur-urutan">
                     <span class="saklar-jalur" aria-hidden="true"></span>
@@ -78,6 +84,10 @@
                 <span>Ramah disabilitas <span class="catatan-kecil">(hindari tangga &amp; jembatan penyeberangan)</span></span>
             </label>
 
+            <div class="status-memuat" id="status-memuat" role="status" aria-live="polite" hidden>
+                <span class="spinner-kecil" aria-hidden="true"></span>
+                <span>Menyusun rute terbaik…</span>
+            </div>
             <p class="pesan-error" id="pesan-error" role="alert" hidden></p>
         </form>
     </aside>

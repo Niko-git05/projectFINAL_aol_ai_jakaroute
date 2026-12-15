@@ -1933,6 +1933,18 @@
       "ramah_disabilitas": true
     },
     {
+      "id": "summarecon_bekasi_tj",
+      "nama": "Summarecon Bekasi (TJ)",
+      "moda": "TJ",
+      "lat": -6.2263,
+      "lng": 107.001,
+      "wilayah": "Kota Bekasi",
+      "faktor_hub": 0.72,
+      "waktu_transfer_internal_menit": 0,
+      "tingkat_tangga_internal": 0,
+      "ramah_disabilitas": true
+    },
+    {
       "id": "bogor_bus",
       "nama": "Bogor (Halte Transjabodetabek)",
       "moda": "TJ",
@@ -1969,6 +1981,18 @@
       "ramah_disabilitas": true
     },
     {
+      "id": "alam_sutera_tj",
+      "nama": "Alam Sutera (TJ)",
+      "moda": "TJ",
+      "lat": -6.2215,
+      "lng": 106.654,
+      "wilayah": "Kota Tangerang",
+      "faktor_hub": 0.72,
+      "waktu_transfer_internal_menit": 0,
+      "tingkat_tangga_internal": 0,
+      "ramah_disabilitas": true
+    },
+    {
       "id": "poris_bus",
       "nama": "Terminal Poris Plawad",
       "moda": "TJ",
@@ -1988,6 +2012,42 @@
       "lng": 106.82225,
       "wilayah": "Kota Depok",
       "faktor_hub": 0.75,
+      "waktu_transfer_internal_menit": 0,
+      "tingkat_tangga_internal": 0,
+      "ramah_disabilitas": true
+    },
+    {
+      "id": "sawangan_tj",
+      "nama": "Sawangan (TJ)",
+      "moda": "TJ",
+      "lat": -6.4005,
+      "lng": 106.764,
+      "wilayah": "Kota Depok",
+      "faktor_hub": 0.68,
+      "waktu_transfer_internal_menit": 0,
+      "tingkat_tangga_internal": 0,
+      "ramah_disabilitas": true
+    },
+    {
+      "id": "pik_tj",
+      "nama": "PIK Avenue (TJ)",
+      "moda": "TJ",
+      "lat": -6.109,
+      "lng": 106.7405,
+      "wilayah": "Jakarta Utara",
+      "faktor_hub": 0.68,
+      "waktu_transfer_internal_menit": 0,
+      "tingkat_tangga_internal": 0,
+      "ramah_disabilitas": true
+    },
+    {
+      "id": "pik2_tj",
+      "nama": "PIK 2 (TJ)",
+      "moda": "TJ",
+      "lat": -6.0535,
+      "lng": 106.694,
+      "wilayah": "Kabupaten Tangerang",
+      "faktor_hub": 0.65,
       "waktu_transfer_internal_menit": 0,
       "tingkat_tangga_internal": 0,
       "ramah_disabilitas": true

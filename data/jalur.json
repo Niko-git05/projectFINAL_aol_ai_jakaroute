@@ -338,6 +338,42 @@
         "malam": 30
       }
     },
+    "TJB_ALAM_SUTERA": {
+      "nama": "Transjabodetabek Alam Sutera–Blok M (S61 via Tol)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#9d4edd",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 12,
+        "normal": 20,
+        "malam": 30
+      }
+    },
+    "TJB_PIK": {
+      "nama": "Transjabodetabek PIK 2–Blok M (T31 via Tol)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#7b2cbf",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 20,
+        "malam": 35
+      }
+    },
+    "TJB_SAWANGAN": {
+      "nama": "Transjabodetabek Sawangan–Lebak Bulus (D41 via Tol Desari)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#5a189a",
+      "faktor_kepadatan": 0.8,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 25,
+        "malam": 35
+      }
+    },
     "JALAN": {
       "nama": "Jalan kaki / transfer antar-moda",
       "moda": "JALAN",
@@ -1891,6 +1927,15 @@
       "tingkat_tangga": 0
     },
     {
+      "asal": "summarecon_bekasi_tj",
+      "tujuan": "bekasi_bus",
+      "line": "TJB_BEKASI",
+      "moda": "TJ",
+      "jarak_km": 1.44,
+      "waktu_dasar_menit": 1.6,
+      "tingkat_tangga": 0
+    },
+    {
       "asal": "bekasi_bus",
       "tujuan": "semanggi_tj",
       "line": "TJB_BEKASI",
@@ -1955,11 +2000,20 @@
     },
     {
       "asal": "bsd_bus",
+      "tujuan": "alam_sutera_tj",
+      "line": "TJB_BSD",
+      "moda": "TJ",
+      "jarak_km": 11.24,
+      "waktu_dasar_menit": 12.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "alam_sutera_tj",
       "tujuan": "bundaran_senayan_tj",
       "line": "TJB_BSD",
       "moda": "TJ",
-      "jarak_km": 17.29,
-      "waktu_dasar_menit": 18.9,
+      "jarak_km": 18.18,
+      "waktu_dasar_menit": 19.8,
       "tingkat_tangga": 0
     },
     {
@@ -1982,11 +2036,20 @@
     },
     {
       "asal": "poris_bus",
+      "tujuan": "alam_sutera_tj",
+      "line": "TJB_TANGERANG",
+      "moda": "TJ",
+      "jarak_km": 6.05,
+      "waktu_dasar_menit": 6.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "alam_sutera_tj",
       "tujuan": "grogol_tj",
       "line": "TJB_TANGERANG",
       "moda": "TJ",
-      "jarak_km": 15.57,
-      "waktu_dasar_menit": 17.0,
+      "jarak_km": 18.23,
+      "waktu_dasar_menit": 19.9,
       "tingkat_tangga": 0
     },
     {
@@ -2005,6 +2068,87 @@
       "moda": "TJ",
       "jarak_km": 1.98,
       "waktu_dasar_menit": 6.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "alam_sutera_tj",
+      "tujuan": "kebon_jeruk_tj",
+      "line": "TJB_ALAM_SUTERA",
+      "moda": "TJ",
+      "jarak_km": 14.59,
+      "waktu_dasar_menit": 15.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kebon_jeruk_tj",
+      "tujuan": "bundaran_senayan_tj",
+      "line": "TJB_ALAM_SUTERA",
+      "moda": "TJ",
+      "jarak_km": 5.96,
+      "waktu_dasar_menit": 6.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bundaran_senayan_tj",
+      "tujuan": "blok_m_tj",
+      "line": "TJB_ALAM_SUTERA",
+      "moda": "TJ",
+      "jarak_km": 1.92,
+      "waktu_dasar_menit": 2.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pik2_tj",
+      "tujuan": "pik_tj",
+      "line": "TJB_PIK",
+      "moda": "TJ",
+      "jarak_km": 9.0,
+      "waktu_dasar_menit": 9.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pik_tj",
+      "tujuan": "pluit_tj",
+      "line": "TJB_PIK",
+      "moda": "TJ",
+      "jarak_km": 6.29,
+      "waktu_dasar_menit": 6.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pluit_tj",
+      "tujuan": "grogol_tj",
+      "line": "TJB_PIK",
+      "moda": "TJ",
+      "jarak_km": 6.33,
+      "waktu_dasar_menit": 6.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "grogol_tj",
+      "tujuan": "bundaran_senayan_tj",
+      "line": "TJB_PIK",
+      "moda": "TJ",
+      "jarak_km": 7.75,
+      "waktu_dasar_menit": 8.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bundaran_senayan_tj",
+      "tujuan": "blok_m_tj",
+      "line": "TJB_PIK",
+      "moda": "TJ",
+      "jarak_km": 1.92,
+      "waktu_dasar_menit": 2.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "sawangan_tj",
+      "tujuan": "lebak_bulus_tj",
+      "line": "TJB_SAWANGAN",
+      "moda": "TJ",
+      "jarak_km": 13.89,
+      "waktu_dasar_menit": 15.2,
       "tingkat_tangga": 0
     },
     {

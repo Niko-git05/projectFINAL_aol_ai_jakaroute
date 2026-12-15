@@ -181,11 +181,16 @@ DAFTAR_SIMPUL = [
     ("cipulir_tj", "Cipulir (TJ)", "TJ", -6.23781, 106.77495, JS, 0.60, 0, 0),
     ("puri_beta_tj", "Puri Beta Ciledug (TJ)", "TJ", -6.22870, 106.70810, KOTANG, 0.65, 0, 0),
     ("bekasi_bus", "Bekasi (Halte Transjabodetabek)", "TJ", -6.23780, 107.00120, KOBE, 0.80, 0, 0),
+    ("summarecon_bekasi_tj", "Summarecon Bekasi (TJ)", "TJ", -6.22630, 107.00100, KOBE, 0.72, 0, 0),
     ("bogor_bus", "Bogor (Halte Transjabodetabek)", "TJ", -6.59750, 106.79320, KOBO, 0.80, 0, 0),
     ("cikarang_bus", "Cikarang (Terminal Bus)", "TJ", -6.26190, 107.13701, KABE, 0.65, 0, 0),
     ("bsd_bus", "Terminal BSD", "TJ", -6.30613, 106.68548, TANGSEL, 0.70, 0, 0),
+    ("alam_sutera_tj", "Alam Sutera (TJ)", "TJ", -6.22150, 106.65400, KOTANG, 0.72, 0, 0),
     ("poris_bus", "Terminal Poris Plawad", "TJ", -6.17423, 106.66496, KOTANG, 0.70, 0, 0),
     ("depok_bus", "Terminal Depok", "TJ", -6.39164, 106.82225, DPK, 0.75, 0, 0),
+    ("sawangan_tj", "Sawangan (TJ)", "TJ", -6.40050, 106.76400, DPK, 0.68, 0, 0),
+    ("pik_tj", "PIK Avenue (TJ)", "TJ", -6.10900, 106.74050, JU, 0.68, 0, 0),
+    ("pik2_tj", "PIK 2 (TJ)", "TJ", -6.05350, 106.69400, KABTANG, 0.65, 0, 0),
     ("cibubur_bus", "Cibubur Junction (Transjabodetabek)", "TJ", -6.36877, 106.89363, JT, 0.65, 0, 0),
 ]
 
@@ -220,6 +225,9 @@ DAFTAR_LINE = {
     "TJB_CIKARANG": {"nama": "Transjabodetabek Cikarang–Blok M (via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#6d28d9", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 20, "normal": 30, "malam": 45}},
     "TJB_TANGERANG": {"nama": "Transjabodetabek Poris Plawad–Grogol (via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#c084fc", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 15, "normal": 25, "malam": 40}},
     "TJB_DEPOK": {"nama": "Transjabodetabek Depok–Cawang (via Jl. Raya Bogor)", "moda": "TJ", "warna": "#b794f4", "faktor_kepadatan": 0.90, "headway_menit": {"sibuk": 10, "normal": 15, "malam": 30}},
+    "TJB_ALAM_SUTERA": {"nama": "Transjabodetabek Alam Sutera–Blok M (S61 via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#9d4edd", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 12, "normal": 20, "malam": 30}},
+    "TJB_PIK": {"nama": "Transjabodetabek PIK 2–Blok M (T31 via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#7b2cbf", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 15, "normal": 20, "malam": 35}},
+    "TJB_SAWANGAN": {"nama": "Transjabodetabek Sawangan–Lebak Bulus (D41 via Tol Desari)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#5a189a", "faktor_kepadatan": 0.80, "headway_menit": {"sibuk": 15, "normal": 25, "malam": 35}},
     "JALAN": {"nama": "Jalan kaki / transfer antar-moda", "moda": "JALAN", "warna": "#8a8f98", "faktor_kepadatan": 1.00, "headway_menit": {"sibuk": 0, "normal": 0, "malam": 0}},
 }
 
@@ -247,13 +255,16 @@ URUTAN_LINE = {
     "TJ_K10": ["tanjung_priok_tj", "utan_kayu_tj", "cawang_uki_tj", "pgc_tj"],
     "TJ_K11": ["pulo_gebang_tj", "kampung_melayu_tj"],
     "TJ_K13": ["puri_beta_tj", "cipulir_tj", "csw_tj", "mampang_tj"],
-    "TJB_BEKASI": ["bekasi_bus", "semanggi_tj", "blok_m_tj"],
+    "TJB_BEKASI": ["summarecon_bekasi_tj", "bekasi_bus", "semanggi_tj", "blok_m_tj"],
     "TJB_BOGOR": ["bogor_bus", "cawang_uki_tj", "semanggi_tj", "blok_m_tj"],
     "TJB_CIBUBUR": ["cibubur_bus", "cawang_uki_tj", "kuningan_tj"],
-    "TJB_BSD": ["bsd_bus", "bundaran_senayan_tj"],
+    "TJB_BSD": ["bsd_bus", "alam_sutera_tj", "bundaran_senayan_tj"],
     "TJB_CIKARANG": ["cikarang_bus", "semanggi_tj", "blok_m_tj"],
-    "TJB_TANGERANG": ["poris_bus", "grogol_tj"],
+    "TJB_TANGERANG": ["poris_bus", "alam_sutera_tj", "grogol_tj"],
     "TJB_DEPOK": ["depok_bus", "pgc_tj", "cawang_uki_tj"],
+    "TJB_ALAM_SUTERA": ["alam_sutera_tj", "kebon_jeruk_tj", "bundaran_senayan_tj", "blok_m_tj"],
+    "TJB_PIK": ["pik2_tj", "pik_tj", "pluit_tj", "grogol_tj", "bundaran_senayan_tj", "blok_m_tj"],
+    "TJB_SAWANGAN": ["sawangan_tj", "lebak_bulus_tj"],
 }
 
 TRANSFER_JALAN_KAKI = [

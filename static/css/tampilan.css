@@ -1274,6 +1274,8 @@ select.isian {
 
 .tabel-gulir {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
 }
 
 .tabel-gulir.tinggi-terbatas {
@@ -1289,7 +1291,7 @@ select.isian {
 
 .tabel th,
 .tabel td {
-    padding: 0.45rem 0.6rem;
+    padding: 0.55rem 0.7rem;
     border-bottom: 1px solid var(--garis-tipis);
     text-align: left;
     vertical-align: top;
@@ -1497,11 +1499,12 @@ select.isian {
 }
 
 .prosa {
-    max-width: 980px;
+    width: 100%;
 }
 
 .prosa p,
 .prosa li {
+    max-width: 85ch;
     line-height: 1.65;
 }
 
@@ -1790,10 +1793,17 @@ select.isian {
 .matriks-konfusi {
     width: 100%;
     margin-top: 12px;
+    border: 1px solid var(--garis-tipis);
+}
+
+.matriks-konfusi th,
+.matriks-konfusi td {
+    border: 1px solid var(--garis-tipis);
+    padding: 0.6rem 0.75rem;
 }
 
 .matriks-konfusi td {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     font-weight: 700;
 }
 
@@ -1825,6 +1835,10 @@ select.isian {
     padding: 0.05rem 0.4rem;
     border-radius: 6px;
     vertical-align: middle;
+}
+
+.tabel-penelitian {
+    min-width: 640px;
 }
 
 .tabel-penelitian td {
@@ -2037,6 +2051,65 @@ select.isian {
 .tombol-tambah-singgah:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.kepala-label,
+.baris-aksi-tujuan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.tombol-teks {
+    border: 0;
+    background: none;
+    color: var(--warna-utama);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.15rem 0.25rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.tombol-teks:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tombol-teks:focus-visible {
+    outline: 2px solid var(--warna-utama);
+    outline-offset: 2px;
+}
+
+.tombol-teks:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.status-memuat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--tinta-kedua);
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    background: var(--latar-halus, rgba(0, 0, 0, 0.04));
+}
+
+.spinner-kecil {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: putar-spinner 0.7s linear infinite;
+}
+
+@keyframes putar-spinner {
+    to { transform: rotate(360deg); }
 }
 
 .lencana-ml {

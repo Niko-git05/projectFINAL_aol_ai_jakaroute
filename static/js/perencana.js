@@ -13,6 +13,9 @@
         grupAturUrutan: document.getElementById("grup-atur-urutan"),
         tombolTukar: document.getElementById("tombol-tukar"),
         tombolTambahSinggah: document.getElementById("tombol-tambah-singgah"),
+        tombolLokasiSaya: document.getElementById("tombol-lokasi-saya"),
+        tombolReset: document.getElementById("tombol-reset"),
+        statusMemuat: document.getElementById("status-memuat"),
         daftarSinggah: document.getElementById("daftar-singgah"),
         pilihanTahap: document.getElementById("pilihan-tahap"),
         pilihanRute: document.getElementById("pilihan-rute"),
@@ -227,8 +230,15 @@
         ["ai", "baseline", "penanda"].forEach((nama) => peta.hapusRute(nama));
     }
 
+    function perbaruiTombolReset() {
+        if (!elemen.tombolReset) return;
+        const adaIsi = Boolean(pilihAsal.ambil() || pilihTujuan.ambil() || pemilihSinggah.length);
+        elemen.tombolReset.hidden = !adaIsi;
+    }
+
     function jadwalkanCari(jeda = 250) {
         clearTimeout(pengatur);
+        perbaruiTombolReset();
         if (!pilihAsal.ambil() || !pilihTujuan.ambil()) {
             kosongkanHasil();
             return;
@@ -262,6 +272,7 @@
         const nomor = ++nomorPermintaan;
         const waktu = jamDanTanggal();
         elemen.hasil.classList.add("memuat");
+        if (elemen.statusMemuat) elemen.statusMemuat.hidden = false;
         try {
             const hasil = await J.kirimJson("/api/rute", {
                 asal: titik[0],
@@ -280,10 +291,16 @@
             alternatifAktif = null;
             render(hasilTerakhir);
             simpanKeUrl(titik);
+            if (window.innerWidth <= 1100) {
+                elemen.hasil.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
         } catch (galat) {
             if (nomor === nomorPermintaan) tampilkanError(galat.message);
         } finally {
-            if (nomor === nomorPermintaan) elemen.hasil.classList.remove("memuat");
+            if (nomor === nomorPermintaan) {
+                elemen.hasil.classList.remove("memuat");
+                if (elemen.statusMemuat) elemen.statusMemuat.hidden = true;
+            }
         }
     }
 
@@ -662,7 +679,51 @@
     elemen.pilihPrioritas.addEventListener("change", () => { aturPrioritas(elemen.pilihPrioritas.value); jadwalkanCari(0); });
     elemen.saklarRamah.addEventListener("change", () => jadwalkanCari(0));
     elemen.saklarAturUrutan.addEventListener("change", () => jadwalkanCari(0));
-    elemen.tombolTambahSinggah.addEventListener("click", () => tambahSinggah());
+    elemen.tombolTambahSinggah.addEventListener("click", () => { tambahSinggah(); perbaruiTombolReset(); });
+    if (elemen.tombolLokasiSaya) {
+        elemen.tombolLokasiSaya.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                tampilkanError("Browser tidak mendukung akses lokasi GPS.");
+                return;
+            }
+            const tombol = elemen.tombolLokasiSaya;
+            const teksAsli = tombol.textContent;
+            tombol.disabled = true;
+            tombol.textContent = "Mencari GPS…";
+            tampilkanError("");
+            navigator.geolocation.getCurrentPosition(
+                (posisi) => {
+                    tombol.disabled = false;
+                    tombol.textContent = teksAsli;
+                    const { latitude: lat, longitude: lng } = posisi.coords;
+                    if (lat < -6.9 || lat > -5.8 || lng < 106.2 || lng > 107.4) {
+                        tampilkanError("Lokasimu terdeteksi di luar wilayah Jabodetabek.");
+                        return;
+                    }
+                    pilihAsal.atur(`osm:${lat.toFixed(6)},${lng.toFixed(6)}:Lokasi saya`);
+                    jadwalkanCari(0);
+                },
+                () => {
+                    tombol.disabled = false;
+                    tombol.textContent = teksAsli;
+                    tampilkanError("Gagal mengambil lokasi GPS. Pastikan izin lokasi diaktifkan.");
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        });
+    }
+    if (elemen.tombolReset) {
+        elemen.tombolReset.addEventListener("click", () => {
+            pilihAsal.kosongkan();
+            pilihTujuan.kosongkan();
+            pemilihSinggah.splice(0).forEach((pemilih) => pemilih.elemen.remove());
+            perbaruiNomorSinggah();
+            tampilkanError("");
+            kosongkanHasil();
+            perbaruiTombolReset();
+            history.replaceState(null, "", window.location.pathname);
+        });
+    }
     elemen.tombolTukar.addEventListener("click", () => {
         const titik = [pilihAsal.ambil(), ...pemilihSinggah.map((pemilih) => pemilih.ambil()), pilihTujuan.ambil()].reverse();
         if (titik[0]) pilihAsal.atur(titik[0]); else pilihAsal.kosongkan();

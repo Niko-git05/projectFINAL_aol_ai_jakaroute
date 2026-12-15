@@ -3,7 +3,7 @@
 **Asisten rute angkutan umum se-Jabodetabek yang menggabungkan machine learning dan algoritma pencarian.** Model ML memperkirakan waktu tempuh dan kepadatan tiap segmen perjalanan. Perkiraan itu langsung menjadi biaya ruas (*edge cost*) untuk Weighted A\* (rute) dan Simulated Annealing (urutan singgah).
 
 - **Dari pintu ke pintu:** ketik mal, kampus, kantor, rumah sakit, atau alamat mana pun (146 tempat populer + pencarian OpenStreetMap). JakaRoute menambahkan jalan kaki atau ojek online ke stasiun/halte terdekat. Bila kedua tempat berdekatan, disarankan ojek langsung beserta pilihan angkutan umumnya. Garis ojek, jalan kaki, dan bus di peta mengikuti jalan sebenarnya.
-- **167 titik** (stasiun, halte, terminal), **30 lin**, **13 kota/kabupaten**: KRL, MRT, LRT Jabodebek & LRT Jakarta, 12 koridor TransJakarta, 7 rute Transjabodetabek.
+- **172 titik** (stasiun, halte, terminal), **33 lin**, **13 kota/kabupaten**: KRL, MRT, LRT Jabodebek & LRT Jakarta, 12 koridor TransJakarta, 10 rute Transjabodetabek (termasuk Alam Sutera S61, PIK 2 T31, Sawangan D41, Summarecon Bekasi).
 - **Sampai 3 pilihan rute** sekaligus (Tercepat, Termurah, Paling sepi, Sedikit transit), lengkap dengan waktu, jam tiba, ongkos, transit, dan prediksi kepadatan.
 - **Satu halaman** untuk rute biasa, rute dengan beberapa tujuan, dan **urutan tujuan otomatis** (Simulated Annealing, dicek dengan brute force).
 - **Berangkat sekarang** (jam WIB) atau atur jam & hari sendiri. Lalu lintas jalan raya **live dari TomTom** bila kunci API diatur.
@@ -119,7 +119,7 @@ Setiap perjalanan uji dinilai sebagai keputusan **Pindah** dari rute standar ata
 | Uji | Akurasi | Macro F1 |
 |---|---:|---:|
 | Latih | 93,7% | 0,934 |
-| **Uji (pasangan & hari baru)** | **94,0%** | **0,939** |
+| **Uji (pasangan & hari baru)** | **92,0%** | **0,914** |
 | Dummy "selalu tetap" | 57,7% | 0,366 |
 
 Optimalitas nyata terhadap rute terbaik yang baru diketahui setelah hari itu selesai: 98,99%.

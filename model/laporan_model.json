@@ -1,7 +1,7 @@
 {
   "nama_model": "JakaRoute A* + ambang keputusan",
   "biaya_dari_prediksi_ml": true,
-  "ambang_keputusan_menit": 10.0,
+  "ambang_keputusan_menit": 7.5,
   "definisi_label": {
     "Pindah": "Pada hari simulasi itu rute terpendek ternyata ≥ 10% dan ≥ 5 menit-ekuivalen lebih buruk daripada rute terbaik yang baru bisa diketahui setelah perjalanan (hindsight).",
     "Tetap": "Rute terpendek sudah cukup baik pada hari itu, jadi berpindah rute tidak sepadan."
@@ -11,8 +11,8 @@
     "Pindah"
   ],
   "skema_evaluasi": {
-    "jumlah_simpul": 167,
-    "jumlah_pasangan_total": 27722,
+    "jumlah_simpul": 172,
+    "jumlah_pasangan_total": 29412,
     "pasangan_disampel": 1500,
     "jumlah_pasangan_latih": 1050,
     "jumlah_pasangan_uji": 450,
@@ -27,88 +27,88 @@
     "jumlah_data_latih": 25200,
     "jumlah_data_uji": 10800,
     "sebaran_data_latih": {
-      "Tetap": 15295,
-      "Pindah": 9905
+      "Tetap": 16358,
+      "Pindah": 8842
     },
     "sebaran_data_uji": {
-      "Tetap": 6236,
-      "Pindah": 4564
+      "Tetap": 6916,
+      "Pindah": 3884
     },
     "jumlah_lipatan": 5
   },
-  "akurasi": 0.9398,
-  "macro_f1": 0.9385,
+  "akurasi": 0.9198,
+  "macro_f1": 0.9138,
   "evaluasi_latih": {
     "jumlah_data": 25200,
-    "akurasi": 0.9373,
-    "macro_f1": 0.9343,
+    "akurasi": 0.9396,
+    "macro_f1": 0.9341,
     "laporan_per_kelas": {
       "Tetap": {
-        "precision": 0.9486,
-        "recall": 0.9482,
-        "f1": 0.9484,
-        "support": 15295
+        "precision": 0.9605,
+        "recall": 0.9459,
+        "f1": 0.9531,
+        "support": 16358
       },
       "Pindah": {
-        "precision": 0.92,
-        "recall": 0.9206,
-        "f1": 0.9203,
-        "support": 9905
+        "precision": 0.9026,
+        "recall": 0.928,
+        "f1": 0.9151,
+        "support": 8842
       }
     },
     "matriks_konfusi": [
       [
-        14502,
-        793
+        15473,
+        885
       ],
       [
-        786,
-        9119
+        637,
+        8205
       ]
     ],
-    "persen_disarankan_pindah": 39.33,
-    "rasio_optimalitas_realisasi": 98.78,
-    "rasio_optimalitas_p10": 96.0,
-    "akurasi_rute_tepat": 0.8062,
-    "persen_tidak_lebih_buruk": 99.04,
-    "rata_waktu_realisasi_menit": 78.33,
-    "rata_hemat_waktu_menit": 11.49
+    "persen_disarankan_pindah": 36.07,
+    "rasio_optimalitas_realisasi": 98.81,
+    "rasio_optimalitas_p10": 95.99,
+    "akurasi_rute_tepat": 0.8158,
+    "persen_tidak_lebih_buruk": 98.85,
+    "rata_waktu_realisasi_menit": 79.26,
+    "rata_hemat_waktu_menit": 8.26
   },
   "evaluasi_uji": {
     "jumlah_data": 10800,
-    "akurasi": 0.9398,
-    "macro_f1": 0.9385,
+    "akurasi": 0.9198,
+    "macro_f1": 0.9138,
     "laporan_per_kelas": {
       "Tetap": {
-        "precision": 0.955,
-        "recall": 0.94,
-        "f1": 0.9475,
-        "support": 6236
+        "precision": 0.9497,
+        "recall": 0.9237,
+        "f1": 0.9365,
+        "support": 6916
       },
       "Pindah": {
-        "precision": 0.9198,
-        "recall": 0.9395,
-        "f1": 0.9295,
-        "support": 4564
+        "precision": 0.8704,
+        "recall": 0.913,
+        "f1": 0.8912,
+        "support": 3884
       }
     },
     "matriks_konfusi": [
       [
-        5862,
-        374
+        6388,
+        528
       ],
       [
-        276,
-        4288
+        338,
+        3546
       ]
     ],
-    "persen_disarankan_pindah": 43.17,
-    "rasio_optimalitas_realisasi": 98.99,
-    "rasio_optimalitas_p10": 96.74,
-    "akurasi_rute_tepat": 0.8351,
-    "persen_tidak_lebih_buruk": 99.04,
-    "rata_waktu_realisasi_menit": 79.92,
-    "rata_hemat_waktu_menit": 12.75
+    "persen_disarankan_pindah": 37.72,
+    "rasio_optimalitas_realisasi": 98.68,
+    "rasio_optimalitas_p10": 95.06,
+    "akurasi_rute_tepat": 0.7839,
+    "persen_tidak_lebih_buruk": 98.61,
+    "rata_waktu_realisasi_menit": 80.49,
+    "rata_hemat_waktu_menit": 7.1
   },
   "evaluasi_jam_baru": {
     "jam_latih": [
@@ -119,164 +119,164 @@
       "17:30",
       "21:00"
     ],
-    "ambang": 10.0,
+    "ambang": 7.5,
     "jumlah_data": 5400,
-    "akurasi": 0.9361,
-    "macro_f1": 0.9345,
+    "akurasi": 0.9187,
+    "macro_f1": 0.9122,
     "laporan_per_kelas": {
       "Tetap": {
-        "precision": 0.9514,
-        "recall": 0.9384,
-        "f1": 0.9449,
-        "support": 3151
+        "precision": 0.9434,
+        "recall": 0.9289,
+        "f1": 0.9361,
+        "support": 3461
       },
       "Pindah": {
-        "precision": 0.9154,
-        "recall": 0.9329,
-        "f1": 0.924,
-        "support": 2249
+        "precision": 0.8765,
+        "recall": 0.9005,
+        "f1": 0.8883,
+        "support": 1939
       }
     },
     "matriks_konfusi": [
       [
-        2957,
-        194
+        3215,
+        246
       ],
       [
-        151,
-        2098
+        193,
+        1746
       ]
     ],
-    "persen_disarankan_pindah": 42.44,
-    "rasio_optimalitas_realisasi": 98.95,
-    "rasio_optimalitas_p10": 96.89,
-    "akurasi_rute_tepat": 0.832,
-    "persen_tidak_lebih_buruk": 99.06,
-    "rata_waktu_realisasi_menit": 80.32,
-    "rata_hemat_waktu_menit": 12.48
+    "persen_disarankan_pindah": 36.89,
+    "rasio_optimalitas_realisasi": 98.59,
+    "rasio_optimalitas_p10": 94.54,
+    "akurasi_rute_tepat": 0.7789,
+    "persen_tidak_lebih_buruk": 98.85,
+    "rata_waktu_realisasi_menit": 80.66,
+    "rata_hemat_waktu_menit": 7.26
   },
   "evaluasi_gangguan_berat": {
     "jumlah_data": 10800,
-    "akurasi": 0.9209,
-    "macro_f1": 0.9194,
+    "akurasi": 0.9038,
+    "macro_f1": 0.8979,
     "laporan_per_kelas": {
       "Tetap": {
-        "precision": 0.9308,
-        "recall": 0.9302,
-        "f1": 0.9305,
-        "support": 6142
+        "precision": 0.9184,
+        "recall": 0.9265,
+        "f1": 0.9224,
+        "support": 6667
       },
       "Pindah": {
-        "precision": 0.908,
-        "recall": 0.9088,
-        "f1": 0.9084,
-        "support": 4658
+        "precision": 0.8797,
+        "recall": 0.8672,
+        "f1": 0.8734,
+        "support": 4133
       }
     },
     "matriks_konfusi": [
       [
-        5713,
-        429
+        6177,
+        490
       ],
       [
-        425,
-        4233
+        549,
+        3584
       ]
     ],
-    "persen_disarankan_pindah": 43.17,
-    "rasio_optimalitas_realisasi": 98.32,
-    "rasio_optimalitas_p10": 94.1,
-    "akurasi_rute_tepat": 0.8093,
-    "persen_tidak_lebih_buruk": 98.19,
-    "rata_waktu_realisasi_menit": 80.16,
-    "rata_hemat_waktu_menit": 13.46
+    "persen_disarankan_pindah": 37.72,
+    "rasio_optimalitas_realisasi": 97.77,
+    "rasio_optimalitas_p10": 91.6,
+    "akurasi_rute_tepat": 0.7461,
+    "persen_tidak_lebih_buruk": 97.56,
+    "rata_waktu_realisasi_menit": 80.36,
+    "rata_hemat_waktu_menit": 7.61
   },
   "dummy_selalu_tetap": {
     "jumlah_data": 10800,
-    "akurasi": 0.5774,
-    "macro_f1": 0.366,
+    "akurasi": 0.6404,
+    "macro_f1": 0.3904,
     "laporan_per_kelas": {
       "Tetap": {
-        "precision": 0.5774,
+        "precision": 0.6404,
         "recall": 1.0,
-        "f1": 0.7321,
-        "support": 6236
+        "f1": 0.7808,
+        "support": 6916
       },
       "Pindah": {
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0,
-        "support": 4564
+        "support": 3884
       }
     },
     "matriks_konfusi": [
       [
-        6236,
+        6916,
         0
       ],
       [
-        4564,
+        3884,
         0
       ]
     ],
     "persen_disarankan_pindah": 0.0,
-    "rasio_optimalitas_realisasi": 87.85,
-    "rasio_optimalitas_p10": 64.58,
-    "akurasi_rute_tepat": 0.478,
+    "rasio_optimalitas_realisasi": 90.35,
+    "rasio_optimalitas_p10": 68.91,
+    "akurasi_rute_tepat": 0.5161,
     "persen_tidak_lebih_buruk": 100.0,
-    "rata_waktu_realisasi_menit": 92.67,
+    "rata_waktu_realisasi_menit": 87.59,
     "rata_hemat_waktu_menit": 0.0
   },
   "kurva_ambang": [
     {
       "ambang": 0.0,
-      "macro_f1_cv": 0.9047,
-      "simpangan_cv": 0.0153
+      "macro_f1_cv": 0.9093,
+      "simpangan_cv": 0.0059
     },
     {
       "ambang": 1.0,
-      "macro_f1_cv": 0.9137,
-      "simpangan_cv": 0.0127
+      "macro_f1_cv": 0.9198,
+      "simpangan_cv": 0.0045
     },
     {
       "ambang": 2.0,
-      "macro_f1_cv": 0.9179,
-      "simpangan_cv": 0.0123
+      "macro_f1_cv": 0.9227,
+      "simpangan_cv": 0.0033
     },
     {
       "ambang": 3.0,
-      "macro_f1_cv": 0.9232,
-      "simpangan_cv": 0.0103
+      "macro_f1_cv": 0.9268,
+      "simpangan_cv": 0.0048
     },
     {
       "ambang": 4.0,
-      "macro_f1_cv": 0.9251,
-      "simpangan_cv": 0.0103
+      "macro_f1_cv": 0.9279,
+      "simpangan_cv": 0.0048
     },
     {
       "ambang": 5.0,
-      "macro_f1_cv": 0.9261,
-      "simpangan_cv": 0.0102
+      "macro_f1_cv": 0.9291,
+      "simpangan_cv": 0.0043
     },
     {
       "ambang": 7.5,
-      "macro_f1_cv": 0.9308,
-      "simpangan_cv": 0.0099
+      "macro_f1_cv": 0.9339,
+      "simpangan_cv": 0.0056
     },
     {
       "ambang": 10.0,
-      "macro_f1_cv": 0.9343,
-      "simpangan_cv": 0.008
+      "macro_f1_cv": 0.9325,
+      "simpangan_cv": 0.0071
     },
     {
       "ambang": 15.0,
-      "macro_f1_cv": 0.9286,
-      "simpangan_cv": 0.0086
+      "macro_f1_cv": 0.9267,
+      "simpangan_cv": 0.0075
     },
     {
       "ambang": 20.0,
-      "macro_f1_cv": 0.9116,
-      "simpangan_cv": 0.0073
+      "macro_f1_cv": 0.9063,
+      "simpangan_cv": 0.0101
     }
   ],
   "per_jam": [
@@ -285,68 +285,68 @@
       "jam_teks": "07:30",
       "periode": "jam sibuk pagi",
       "sebaran": {
-        "Tetap": 1585,
-        "Pindah": 1115
+        "Tetap": 1745,
+        "Pindah": 955
       },
       "jumlah_data": 2700,
-      "akurasi": 0.9456,
-      "macro_f1": 0.9444,
-      "rasio_optimalitas_realisasi": 99.3,
-      "persen_disarankan_pindah": 44.22,
-      "rata_hemat_waktu_menit": 13.35,
-      "precision_pindah": 0.9054,
-      "recall_pindah": 0.9695
+      "akurasi": 0.9204,
+      "macro_f1": 0.9145,
+      "rasio_optimalitas_realisasi": 98.91,
+      "persen_disarankan_pindah": 38.44,
+      "rata_hemat_waktu_menit": 7.78,
+      "precision_pindah": 0.8565,
+      "recall_pindah": 0.9309
     },
     {
       "jam": 12.0,
       "jam_teks": "12:00",
       "periode": "jam normal",
       "sebaran": {
-        "Tetap": 1500,
-        "Pindah": 1200
+        "Tetap": 1710,
+        "Pindah": 990
       },
       "jumlah_data": 2700,
-      "akurasi": 0.9415,
-      "macro_f1": 0.9406,
-      "rasio_optimalitas_realisasi": 98.74,
-      "persen_disarankan_pindah": 43.56,
-      "rata_hemat_waktu_menit": 12.68,
-      "precision_pindah": 0.943,
-      "recall_pindah": 0.9242
+      "akurasi": 0.9215,
+      "macro_f1": 0.9164,
+      "rasio_optimalitas_realisasi": 98.64,
+      "persen_disarankan_pindah": 38.67,
+      "rata_hemat_waktu_menit": 6.12,
+      "precision_pindah": 0.8726,
+      "recall_pindah": 0.9202
     },
     {
       "jam": 17.5,
       "jam_teks": "17:30",
       "periode": "jam sibuk sore",
       "sebaran": {
-        "Tetap": 1555,
-        "Pindah": 1145
+        "Tetap": 1727,
+        "Pindah": 973
       },
       "jumlah_data": 2700,
-      "akurasi": 0.933,
-      "macro_f1": 0.9319,
-      "rasio_optimalitas_realisasi": 99.07,
-      "persen_disarankan_pindah": 45.11,
-      "rata_hemat_waktu_menit": 15.87,
-      "precision_pindah": 0.8957,
-      "recall_pindah": 0.9528
+      "akurasi": 0.9181,
+      "macro_f1": 0.9126,
+      "rasio_optimalitas_realisasi": 98.78,
+      "persen_disarankan_pindah": 38.67,
+      "rata_hemat_waktu_menit": 8.93,
+      "precision_pindah": 0.8602,
+      "recall_pindah": 0.9229
     },
     {
       "jam": 21.0,
       "jam_teks": "21:00",
       "periode": "malam hari yang sepi",
       "sebaran": {
-        "Tetap": 1596,
-        "Pindah": 1104
+        "Tetap": 1734,
+        "Pindah": 966
       },
       "jumlah_data": 2700,
-      "akurasi": 0.9393,
-      "macro_f1": 0.9369,
-      "rasio_optimalitas_realisasi": 98.83,
-      "persen_disarankan_pindah": 39.78,
-      "rata_hemat_waktu_menit": 9.1,
-      "precision_pindah": 0.9376,
-      "recall_pindah": 0.9121
+      "akurasi": 0.9193,
+      "macro_f1": 0.9118,
+      "rasio_optimalitas_realisasi": 98.4,
+      "persen_disarankan_pindah": 35.11,
+      "rata_hemat_waktu_menit": 5.58,
+      "precision_pindah": 0.8945,
+      "recall_pindah": 0.8778
     }
   ],
   "perbandingan_model": [
@@ -355,216 +355,216 @@
       "nama": "Dijkstra jarak terpendek",
       "jenis": "Uninformed search",
       "keterangan": "Rute konvensional: hanya jarak fisik (km). Tidak pernah menyarankan pindah rute.",
-      "macro_f1_validasi_silang": 0.3777,
-      "simpangan_validasi_silang": 0.0052,
-      "akurasi_latih": 0.6069,
-      "macro_f1_latih": 0.3777,
-      "akurasi": 0.5774,
-      "macro_f1": 0.366,
+      "macro_f1_validasi_silang": 0.3935,
+      "simpangan_validasi_silang": 0.0113,
+      "akurasi_latih": 0.6491,
+      "macro_f1_latih": 0.3936,
+      "akurasi": 0.6404,
+      "macro_f1": 0.3904,
       "precision_pindah": 0.0,
       "recall_pindah": 0.0,
-      "macro_f1_gangguan_berat": 0.3625,
-      "rasio_optimalitas_realisasi": 87.85,
-      "rasio_optimalitas_p10": 64.58,
-      "akurasi_rute_tepat": 0.478,
+      "macro_f1_gangguan_berat": 0.3817,
+      "rasio_optimalitas_realisasi": 90.35,
+      "rasio_optimalitas_p10": 68.91,
+      "akurasi_rute_tepat": 0.5161,
       "persen_tidak_lebih_buruk": 100.0,
-      "rata_waktu_realisasi_menit": 92.67,
+      "rata_waktu_realisasi_menit": 87.59,
       "rata_hemat_waktu_menit": 0.0,
       "persen_disarankan_pindah": 0.0,
-      "rata_ekspansi": 83.55,
-      "rata_ms": 0.1578
+      "rata_ekspansi": 87.36,
+      "rata_ms": 0.2928
     },
     {
       "kode": "bfs_halte",
       "nama": "BFS jumlah halte",
       "jenis": "Uninformed search",
       "keterangan": "Jumlah halte/stasiun paling sedikit, tanpa bobot.",
-      "macro_f1_validasi_silang": 0.5373,
-      "simpangan_validasi_silang": 0.0203,
-      "akurasi_latih": 0.5378,
-      "macro_f1_latih": 0.5378,
-      "akurasi": 0.5363,
-      "macro_f1": 0.5355,
-      "precision_pindah": 0.4667,
-      "recall_pindah": 0.6823,
-      "macro_f1_gangguan_berat": 0.538,
-      "rasio_optimalitas_realisasi": 71.4,
-      "rasio_optimalitas_p10": 42.61,
-      "akurasi_rute_tepat": 0.2405,
-      "persen_tidak_lebih_buruk": 45.48,
-      "rata_waktu_realisasi_menit": 121.34,
-      "rata_hemat_waktu_menit": -28.66,
-      "persen_disarankan_pindah": 61.78,
-      "rata_ekspansi": 82.82,
-      "rata_ms": 0.0398
+      "macro_f1_validasi_silang": 0.4964,
+      "simpangan_validasi_silang": 0.0347,
+      "akurasi_latih": 0.4978,
+      "macro_f1_latih": 0.4975,
+      "akurasi": 0.4891,
+      "macro_f1": 0.4887,
+      "precision_pindah": 0.3869,
+      "recall_pindah": 0.7196,
+      "macro_f1_gangguan_berat": 0.5023,
+      "rasio_optimalitas_realisasi": 70.83,
+      "rasio_optimalitas_p10": 40.61,
+      "akurasi_rute_tepat": 0.2263,
+      "persen_tidak_lebih_buruk": 41.25,
+      "rata_waktu_realisasi_menit": 123.15,
+      "rata_hemat_waktu_menit": -35.56,
+      "persen_disarankan_pindah": 66.89,
+      "rata_ekspansi": 86.93,
+      "rata_ms": 0.0642
     },
     {
       "kode": "dijkstra_statis",
       "nama": "Dijkstra waktu jadwal statis",
       "jenis": "Uninformed search",
       "keterangan": "Waktu tempuh jadwal tanpa jam sibuk, kemacetan, dan kepadatan (seperti peta rute statis).",
-      "macro_f1_validasi_silang": 0.892,
-      "simpangan_validasi_silang": 0.0176,
-      "akurasi_latih": 0.895,
-      "macro_f1_latih": 0.8919,
-      "akurasi": 0.9024,
-      "macro_f1": 0.9012,
-      "precision_pindah": 0.8482,
-      "recall_pindah": 0.9367,
-      "macro_f1_gangguan_berat": 0.8918,
-      "rasio_optimalitas_realisasi": 97.93,
-      "rasio_optimalitas_p10": 92.12,
-      "akurasi_rute_tepat": 0.7856,
-      "persen_tidak_lebih_buruk": 95.86,
-      "rata_waktu_realisasi_menit": 80.28,
-      "rata_hemat_waktu_menit": 12.39,
-      "persen_disarankan_pindah": 46.67,
-      "rata_ekspansi": 129.59,
-      "rata_ms": 0.7342
+      "macro_f1_validasi_silang": 0.9047,
+      "simpangan_validasi_silang": 0.0095,
+      "akurasi_latih": 0.9116,
+      "macro_f1_latih": 0.905,
+      "akurasi": 0.8935,
+      "macro_f1": 0.8871,
+      "precision_pindah": 0.8147,
+      "recall_pindah": 0.9112,
+      "macro_f1_gangguan_berat": 0.8832,
+      "rasio_optimalitas_realisasi": 97.63,
+      "rasio_optimalitas_p10": 90.88,
+      "akurasi_rute_tepat": 0.7236,
+      "persen_tidak_lebih_buruk": 95.43,
+      "rata_waktu_realisasi_menit": 80.94,
+      "rata_hemat_waktu_menit": 6.65,
+      "persen_disarankan_pindah": 40.22,
+      "rata_ekspansi": 139.52,
+      "rata_ms": 1.3796
     },
     {
       "kode": "dijkstra_waktu",
       "nama": "Dijkstra waktu dinamis",
       "jenis": "Uninformed search",
       "keterangan": "Waktu per jam (kemacetan + headway), tanpa penalti kepadatan dan transit.",
-      "macro_f1_validasi_silang": 0.8954,
-      "simpangan_validasi_silang": 0.0157,
-      "akurasi_latih": 0.8976,
-      "macro_f1_latih": 0.8954,
-      "akurasi": 0.8876,
-      "macro_f1": 0.887,
-      "precision_pindah": 0.8078,
-      "recall_pindah": 0.9632,
-      "macro_f1_gangguan_berat": 0.8834,
-      "rasio_optimalitas_realisasi": 98.52,
-      "rasio_optimalitas_p10": 94.62,
-      "akurasi_rute_tepat": 0.8092,
-      "persen_tidak_lebih_buruk": 94.59,
-      "rata_waktu_realisasi_menit": 79.24,
-      "rata_hemat_waktu_menit": 13.44,
-      "persen_disarankan_pindah": 50.39,
-      "rata_ekspansi": 127.09,
-      "rata_ms": 1.4587
+      "macro_f1_validasi_silang": 0.9087,
+      "simpangan_validasi_silang": 0.0024,
+      "akurasi_latih": 0.9148,
+      "macro_f1_latih": 0.9091,
+      "akurasi": 0.89,
+      "macro_f1": 0.8841,
+      "precision_pindah": 0.8008,
+      "recall_pindah": 0.924,
+      "macro_f1_gangguan_berat": 0.879,
+      "rasio_optimalitas_realisasi": 98.16,
+      "rasio_optimalitas_p10": 92.84,
+      "akurasi_rute_tepat": 0.7475,
+      "persen_tidak_lebih_buruk": 95.75,
+      "rata_waktu_realisasi_menit": 80.02,
+      "rata_hemat_waktu_menit": 7.57,
+      "persen_disarankan_pindah": 41.5,
+      "rata_ekspansi": 136.96,
+      "rata_ms": 2.9698
     },
     {
       "kode": "greedy",
       "nama": "Greedy Best-First Search",
       "jenis": "Informed search",
       "keterangan": "Hanya h(n), mengabaikan g(n). Cepat, tetapi tidak menjamin optimal.",
-      "macro_f1_validasi_silang": 0.5903,
-      "simpangan_validasi_silang": 0.0381,
-      "akurasi_latih": 0.5906,
-      "macro_f1_latih": 0.5904,
-      "akurasi": 0.5948,
-      "macro_f1": 0.5938,
-      "precision_pindah": 0.5139,
-      "recall_pindah": 0.7634,
-      "macro_f1_gangguan_berat": 0.5962,
-      "rasio_optimalitas_realisasi": 76.17,
-      "rasio_optimalitas_p10": 44.87,
-      "akurasi_rute_tepat": 0.3265,
-      "persen_tidak_lebih_buruk": 53.59,
-      "rata_waktu_realisasi_menit": 110.25,
-      "rata_hemat_waktu_menit": -17.58,
-      "persen_disarankan_pindah": 62.78,
-      "rata_ekspansi": 18.37,
-      "rata_ms": 0.2272
+      "macro_f1_validasi_silang": 0.5859,
+      "simpangan_validasi_silang": 0.0372,
+      "akurasi_latih": 0.5871,
+      "macro_f1_latih": 0.5863,
+      "akurasi": 0.5535,
+      "macro_f1": 0.5529,
+      "precision_pindah": 0.4282,
+      "recall_pindah": 0.7196,
+      "macro_f1_gangguan_berat": 0.5676,
+      "rasio_optimalitas_realisasi": 75.22,
+      "rasio_optimalitas_p10": 45.03,
+      "akurasi_rute_tepat": 0.289,
+      "persen_tidak_lebih_buruk": 47.61,
+      "rata_waktu_realisasi_menit": 112.21,
+      "rata_hemat_waktu_menit": -24.62,
+      "persen_disarankan_pindah": 60.44,
+      "rata_ekspansi": 17.77,
+      "rata_ms": 0.4168
     },
     {
       "kode": "astar_w2",
       "nama": "Weighted A* (w = 2)",
       "jenis": "Informed search",
       "keterangan": "f = g + 2h. Lebih sedikit ekspansi, biaya ≤ 2 × optimal.",
-      "macro_f1_validasi_silang": 0.9043,
-      "simpangan_validasi_silang": 0.0152,
-      "akurasi_latih": 0.9063,
-      "macro_f1_latih": 0.9043,
-      "akurasi": 0.9039,
-      "macro_f1": 0.9034,
-      "precision_pindah": 0.8236,
-      "recall_pindah": 0.9831,
-      "macro_f1_gangguan_berat": 0.8955,
-      "rasio_optimalitas_realisasi": 99.25,
-      "rasio_optimalitas_p10": 98.03,
-      "akurasi_rute_tepat": 0.8569,
-      "persen_tidak_lebih_buruk": 96.77,
-      "rata_waktu_realisasi_menit": 79.74,
-      "rata_hemat_waktu_menit": 12.94,
-      "persen_disarankan_pindah": 50.44,
-      "rata_ekspansi": 73.98,
-      "rata_ms": 0.8976
+      "macro_f1_validasi_silang": 0.9101,
+      "simpangan_validasi_silang": 0.0074,
+      "akurasi_latih": 0.9156,
+      "macro_f1_latih": 0.9104,
+      "akurasi": 0.9009,
+      "macro_f1": 0.8964,
+      "precision_pindah": 0.8022,
+      "recall_pindah": 0.9616,
+      "macro_f1_gangguan_berat": 0.89,
+      "rasio_optimalitas_realisasi": 98.87,
+      "rasio_optimalitas_p10": 95.85,
+      "akurasi_rute_tepat": 0.7998,
+      "persen_tidak_lebih_buruk": 96.82,
+      "rata_waktu_realisasi_menit": 80.39,
+      "rata_hemat_waktu_menit": 7.19,
+      "persen_disarankan_pindah": 43.11,
+      "rata_ekspansi": 79.1,
+      "rata_ms": 1.8131
     },
     {
       "kode": "ucs",
       "nama": "Uniform Cost Search",
       "jenis": "Uninformed search",
       "keterangan": "Biaya dinamis yang sama dengan JakaRoute, tanpa heuristik.",
-      "macro_f1_validasi_silang": 0.9047,
-      "simpangan_validasi_silang": 0.0153,
-      "akurasi_latih": 0.9067,
-      "macro_f1_latih": 0.9047,
-      "akurasi": 0.9033,
-      "macro_f1": 0.9028,
-      "precision_pindah": 0.822,
-      "recall_pindah": 0.9844,
-      "macro_f1_gangguan_berat": 0.8951,
-      "rasio_optimalitas_realisasi": 99.26,
-      "rasio_optimalitas_p10": 98.06,
-      "akurasi_rute_tepat": 0.8576,
-      "persen_tidak_lebih_buruk": 96.72,
-      "rata_waktu_realisasi_menit": 79.74,
-      "rata_hemat_waktu_menit": 12.93,
-      "persen_disarankan_pindah": 50.61,
-      "rata_ekspansi": 125.45,
-      "rata_ms": 1.3896
+      "macro_f1_validasi_silang": 0.9093,
+      "simpangan_validasi_silang": 0.0059,
+      "akurasi_latih": 0.9147,
+      "macro_f1_latih": 0.9096,
+      "akurasi": 0.8987,
+      "macro_f1": 0.8942,
+      "precision_pindah": 0.7969,
+      "recall_pindah": 0.964,
+      "macro_f1_gangguan_berat": 0.8884,
+      "rasio_optimalitas_realisasi": 98.87,
+      "rasio_optimalitas_p10": 95.81,
+      "akurasi_rute_tepat": 0.7988,
+      "persen_tidak_lebih_buruk": 96.63,
+      "rata_waktu_realisasi_menit": 80.41,
+      "rata_hemat_waktu_menit": 7.18,
+      "persen_disarankan_pindah": 43.5,
+      "rata_ekspansi": 134.53,
+      "rata_ms": 2.827
     },
     {
       "kode": "jakaroute_tanpa_ambang",
       "nama": "JakaRoute A* tanpa ambang",
       "jenis": "Informed search",
       "keterangan": "A* (w = 1) biaya dinamis. Menyarankan pindah setiap kali rutenya berbeda.",
-      "macro_f1_validasi_silang": 0.9047,
-      "simpangan_validasi_silang": 0.0153,
-      "akurasi_latih": 0.9067,
-      "macro_f1_latih": 0.9047,
-      "akurasi": 0.9033,
-      "macro_f1": 0.9028,
-      "precision_pindah": 0.822,
-      "recall_pindah": 0.9844,
-      "macro_f1_gangguan_berat": 0.8951,
-      "rasio_optimalitas_realisasi": 99.26,
-      "rasio_optimalitas_p10": 98.06,
-      "akurasi_rute_tepat": 0.8576,
-      "persen_tidak_lebih_buruk": 96.72,
-      "rata_waktu_realisasi_menit": 79.74,
-      "rata_hemat_waktu_menit": 12.93,
-      "persen_disarankan_pindah": 50.61,
-      "rata_ekspansi": 98.6,
-      "rata_ms": 1.187
+      "macro_f1_validasi_silang": 0.9093,
+      "simpangan_validasi_silang": 0.0059,
+      "akurasi_latih": 0.9147,
+      "macro_f1_latih": 0.9096,
+      "akurasi": 0.8987,
+      "macro_f1": 0.8942,
+      "precision_pindah": 0.7969,
+      "recall_pindah": 0.964,
+      "macro_f1_gangguan_berat": 0.8884,
+      "rasio_optimalitas_realisasi": 98.87,
+      "rasio_optimalitas_p10": 95.81,
+      "akurasi_rute_tepat": 0.7988,
+      "persen_tidak_lebih_buruk": 96.63,
+      "rata_waktu_realisasi_menit": 80.41,
+      "rata_hemat_waktu_menit": 7.18,
+      "persen_disarankan_pindah": 43.5,
+      "rata_ekspansi": 105.5,
+      "rata_ms": 2.4115
     },
     {
       "kode": "jakaroute",
       "nama": "JakaRoute A* + ambang keputusan",
       "jenis": "Informed search + ambang",
       "keterangan": "A* (w = 1). Menyarankan pindah hanya bila prediksi hemat ≥ ambang hasil tuning.",
-      "macro_f1_validasi_silang": 0.9343,
-      "simpangan_validasi_silang": 0.008,
-      "akurasi_latih": 0.9373,
-      "macro_f1_latih": 0.9343,
-      "akurasi": 0.9398,
-      "macro_f1": 0.9385,
-      "precision_pindah": 0.9198,
-      "recall_pindah": 0.9395,
-      "macro_f1_gangguan_berat": 0.9194,
-      "rasio_optimalitas_realisasi": 98.99,
-      "rasio_optimalitas_p10": 96.74,
-      "akurasi_rute_tepat": 0.8351,
-      "persen_tidak_lebih_buruk": 99.04,
-      "rata_waktu_realisasi_menit": 79.92,
-      "rata_hemat_waktu_menit": 12.75,
-      "persen_disarankan_pindah": 43.17,
-      "rata_ekspansi": 98.6,
-      "rata_ms": 1.187
+      "macro_f1_validasi_silang": 0.9339,
+      "simpangan_validasi_silang": 0.0056,
+      "akurasi_latih": 0.9396,
+      "macro_f1_latih": 0.9341,
+      "akurasi": 0.9198,
+      "macro_f1": 0.9138,
+      "precision_pindah": 0.8704,
+      "recall_pindah": 0.913,
+      "macro_f1_gangguan_berat": 0.8979,
+      "rasio_optimalitas_realisasi": 98.68,
+      "rasio_optimalitas_p10": 95.06,
+      "akurasi_rute_tepat": 0.7839,
+      "persen_tidak_lebih_buruk": 98.61,
+      "rata_waktu_realisasi_menit": 80.49,
+      "rata_hemat_waktu_menit": 7.1,
+      "persen_disarankan_pindah": 37.72,
+      "rata_ekspansi": 105.5,
+      "rata_ms": 2.4115
     }
   ],
   "uji_optimalitas_w": [
@@ -575,56 +575,56 @@
       "minimum_optimalitas": 100.0,
       "jumlah_di_bawah_100": 0,
       "jumlah_di_bawah_85": 0,
-      "rata_ekspansi": 99.21,
-      "rata_ekspansi_ucs": 125.96
+      "rata_ekspansi": 101.33,
+      "rata_ekspansi_ucs": 129.88
     },
     {
       "w": 1.5,
       "jumlah_rute": 2400,
       "rata_optimalitas": 100.0,
-      "minimum_optimalitas": 99.14,
-      "jumlah_di_bawah_100": 1,
+      "minimum_optimalitas": 100.0,
+      "jumlah_di_bawah_100": 0,
       "jumlah_di_bawah_85": 0,
-      "rata_ekspansi": 85.41,
-      "rata_ekspansi_ucs": 125.96
+      "rata_ekspansi": 87.15,
+      "rata_ekspansi_ucs": 129.88
     },
     {
       "w": 2.0,
       "jumlah_rute": 2400,
-      "rata_optimalitas": 99.99,
-      "minimum_optimalitas": 93.24,
-      "jumlah_di_bawah_100": 12,
-      "jumlah_di_bawah_85": 0,
-      "rata_ekspansi": 74.62,
-      "rata_ekspansi_ucs": 125.96
+      "rata_optimalitas": 99.977,
+      "minimum_optimalitas": 80.41,
+      "jumlah_di_bawah_100": 19,
+      "jumlah_di_bawah_85": 1,
+      "rata_ekspansi": 75.78,
+      "rata_ekspansi_ucs": 129.88
     },
     {
       "w": 3.0,
       "jumlah_rute": 2400,
-      "rata_optimalitas": 99.872,
-      "minimum_optimalitas": 82.74,
-      "jumlah_di_bawah_100": 81,
-      "jumlah_di_bawah_85": 4,
-      "rata_ekspansi": 60.53,
-      "rata_ekspansi_ucs": 125.96
+      "rata_optimalitas": 99.753,
+      "minimum_optimalitas": 71.57,
+      "jumlah_di_bawah_100": 94,
+      "jumlah_di_bawah_85": 10,
+      "rata_ekspansi": 61.27,
+      "rata_ekspansi_ucs": 129.88
     },
     {
       "w": 5.0,
       "jumlah_rute": 2400,
-      "rata_optimalitas": 98.757,
-      "minimum_optimalitas": 57.18,
-      "jumlah_di_bawah_100": 274,
-      "jumlah_di_bawah_85": 93,
-      "rata_ekspansi": 44.31,
-      "rata_ekspansi_ucs": 125.96
+      "rata_optimalitas": 98.47,
+      "minimum_optimalitas": 57.23,
+      "jumlah_di_bawah_100": 296,
+      "jumlah_di_bawah_85": 97,
+      "rata_ekspansi": 44.6,
+      "rata_ekspansi_ucs": 129.88
     }
   ],
-  "tanggal_dibuat": "2026-12-14",
-  "durasi_detik": 133.7,
+  "tanggal_dibuat": "2026-12-16",
+  "durasi_detik": 256.8,
   "jaringan": {
-    "jumlah_simpul": 167,
-    "jumlah_ruas": 224,
-    "jumlah_line": 30,
+    "jumlah_simpul": 172,
+    "jumlah_ruas": 237,
+    "jumlah_line": 33,
     "kecepatan_maksimum_kmj": 55.3
   }
 }

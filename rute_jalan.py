@@ -8,6 +8,7 @@ from pathlib import Path
 import mesin_rute
 
 ALAMAT_VALHALLA = "https://valhalla1.openstreetmap.de"
+ALAMAT_OSRM = "https://router.project-osrm.org/route/v1"
 AGEN_PENGGUNA = "JakaRoute/1.0 (proyek edukasi)"
 JEDA_MINIMUM_DETIK = 1.1
 ANTREAN_MAKSIMUM_DETIK = 3.5
@@ -205,6 +206,29 @@ def isi_permintaan_garis(asal, tujuan, moda):
     return {"locations": [titik_valhalla(asal), titik_valhalla(tujuan)], "costing": PROFIL_MODA[moda], "directions_type": "none", "units": "kilometers"}
 
 
+def minta_osrm_garis(asal, tujuan, moda):
+    profil = "foot" if moda == "JALAN" else "driving"
+    url = (
+        f"{ALAMAT_OSRM}/{profil}/"
+        f"{asal[1]:.6f},{asal[0]:.6f};{tujuan[1]:.6f},{tujuan[0]:.6f}"
+        "?overview=full&geometries=geojson"
+    )
+    permintaan = urllib.request.Request(url, headers={"User-Agent": AGEN_PENGGUNA})
+    with urllib.request.urlopen(permintaan, timeout=BATAS_WAKTU_GARIS_DETIK) as respons:
+        data = json.loads(respons.read().decode("utf-8"))
+    if data.get("code") != "Ok":
+        raise ValueError("OSRM gagal")
+    rute = data["routes"][0]
+    titik = [(float(lat), float(lng)) for lng, lat in rute["geometry"]["coordinates"]]
+    garis = [tuple(asal), *sederhanakan_garis(titik, TOLERANSI_GARIS_DERAJAT), tuple(tujuan)]
+    koordinat = []
+    for lat, lng in garis:
+        pasangan = [round(lat, 5), round(lng, 5)]
+        if not koordinat or koordinat[-1] != pasangan:
+            koordinat.append(pasangan)
+    return {"koordinat": koordinat, "jarak_km": round(float(rute["distance"]) / 1000.0, 3)}
+
+
 def muat_garis_jalan(asal, tujuan, moda, peminta=None):
     muat_cache_berkas()
     kunci = kunci_pasangan(asal, tujuan, moda)
@@ -215,8 +239,15 @@ def muat_garis_jalan(asal, tujuan, moda, peminta=None):
     try:
         garis = susun_garis((peminta or minta_valhalla)("route", isi_permintaan_garis(asal, tujuan, moda), BATAS_WAKTU_GARIS_DETIK), asal, tujuan)
     except Exception:
-        _STATUS["gagal_terakhir"] = time.monotonic()
-        return None
+        if peminta is None:
+            try:
+                garis = minta_osrm_garis(asal, tujuan, moda)
+            except Exception:
+                _STATUS["gagal_terakhir"] = time.monotonic()
+                return None
+        else:
+            _STATUS["gagal_terakhir"] = time.monotonic()
+            return None
     simpan_cache("garis", {kunci: garis})
     return garis
 

@@ -107,10 +107,10 @@
                 <h3>Matriks konfusi level kepadatan</h3>
                 {% set m = kp.uji.matriks_konfusi %}
                 {% set label = laporan_ml.level_kepadatan %}
-                <table class="tabel matriks-konfusi">
+                <div class="tabel-gulir"><table class="tabel matriks-konfusi">
                     <thead><tr><th>Aktual ↓ / Prediksi →</th>{% for item in label %}<th class="angka">{{ item.label }}</th>{% endfor %}</tr></thead>
                     <tbody>{% for baris in m %}{% set i = loop.index0 %}<tr><th>{{ label[i].label }}</th>{% for nilai in baris %}<td class="angka {{ 'benar' if loop.index0 == i else 'salah' }}">{{ nilai | angka(0) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-                </table>
+                </table></div>
                 <p class="catatan-kecil">Sepi &lt; 50%, Sedang 50–74%, Padat ≥ 75% kapasitas. Hampir semua kesalahan terjadi antar level yang bersebelahan; Sepi tertukar Padat hanya {{ (m[0][2] + m[2][0]) | angka(0) }} kali.</p>
             </article>
             <article class="kartu">
@@ -161,13 +161,13 @@
                 <h3>Matriks konfusi keputusan</h3>
                 <p class="catatan-kecil">Dari {{ uji.jumlah_data | angka(0) }} perjalanan uji. Kotak hijau berarti keputusan model benar, kotak merah berarti keliru. Isinya dua kolom karena keputusannya hanya dua: tetap di rute standar atau pindah ke rute JakaRoute.</p>
                 {% set m = uji.matriks_konfusi %}
-                <table class="tabel matriks-konfusi">
+                <div class="tabel-gulir"><table class="tabel matriks-konfusi">
                     <thead><tr><th>Aktual ↓ / Prediksi →</th><th class="angka">Tetap</th><th class="angka">Pindah</th></tr></thead>
                     <tbody>
                         <tr><th>Tetap</th><td class="angka benar">{{ m[0][0] | angka(0) }}</td><td class="angka salah">{{ m[0][1] | angka(0) }}</td></tr>
                         <tr><th>Pindah</th><td class="angka salah">{{ m[1][0] | angka(0) }}</td><td class="angka benar">{{ m[1][1] | angka(0) }}</td></tr>
                     </tbody>
-                </table>
+                </table></div>
             </article>
             <article class="kartu">
                 <h3>Dibanding algoritma lain</h3>
