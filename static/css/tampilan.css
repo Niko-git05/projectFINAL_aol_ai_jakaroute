@@ -564,6 +564,7 @@ select.isian {
     color: var(--tinta-utama);
     font: inherit;
     font-size: 0.82rem;
+    text-decoration: none;
     cursor: pointer;
 }
 
