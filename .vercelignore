@@ -7,5 +7,6 @@ dokumen
 skrip
 model/*.pkl
 data/cache_geocode.json
+data/cache_jalan.json
 product_requirements_document_prd_ai_transit_route_optimizer.md
 requirements-ml.txt

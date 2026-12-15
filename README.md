@@ -2,10 +2,10 @@
 
 **Asisten rute angkutan umum se-Jabodetabek yang menggabungkan machine learning dan algoritma pencarian.** Model ML memperkirakan waktu tempuh dan kepadatan tiap segmen perjalanan. Perkiraan itu langsung menjadi biaya ruas (*edge cost*) untuk Weighted A\* (rute) dan Simulated Annealing (urutan singgah).
 
-- **Dari pintu ke pintu:** ketik mal, kampus, kantor, rumah sakit, atau alamat mana pun (146 tempat populer + pencarian OpenStreetMap). JakaRoute menambahkan jalan kaki atau ojek online ke stasiun/halte terdekat.
+- **Dari pintu ke pintu:** ketik mal, kampus, kantor, rumah sakit, atau alamat mana pun (146 tempat populer + pencarian OpenStreetMap). JakaRoute menambahkan jalan kaki atau ojek online ke stasiun/halte terdekat. Bila kedua tempat berdekatan, disarankan ojek langsung beserta pilihan angkutan umumnya. Garis ojek, jalan kaki, dan bus di peta mengikuti jalan sebenarnya.
 - **167 titik** (stasiun, halte, terminal), **30 lin**, **13 kota/kabupaten**: KRL, MRT, LRT Jabodebek & LRT Jakarta, 12 koridor TransJakarta, 7 rute Transjabodetabek.
 - **Sampai 3 pilihan rute** sekaligus (Tercepat, Termurah, Paling sepi, Sedikit transit), lengkap dengan waktu, jam tiba, ongkos, transit, dan prediksi kepadatan.
-- **Satu halaman** untuk rute biasa, rute dengan titik singgah, dan **urutan singgah otomatis** (Simulated Annealing, dicek dengan brute force).
+- **Satu halaman** untuk rute biasa, rute dengan beberapa tujuan, dan **urutan tujuan otomatis** (Simulated Annealing, dicek dengan brute force).
 - **Berangkat sekarang** (jam WIB) atau atur jam & hari sendiri. Lalu lintas jalan raya **live dari TomTom** bila kunci API diatur.
 - Perbandingan **5 model ML** (Ridge, Random Forest, LightGBM, XGBoost, CatBoost); yang terbaik dipilih otomatis.
 
@@ -51,7 +51,7 @@ asal, singgah, tujuan, prioritas ───────────────�
 | Pencarian rute | Weighted A\* pada ruang keadaan (simpul, lin aktif, sudah naik) |
 | Pilihan rute | Preset prioritas + metode penalti (ruas terpakai ×1,6), maksimal 3 rute berbeda |
 | Rute berantai | A\* per tahap; jam berangkat tahap berikutnya digeser sesuai perkiraan tiba |
-| Urutan singgah otomatis | Simulated Annealing dengan tujuan akhir tetap (diverifikasi brute force) |
+| Urutan tujuan otomatis | Simulated Annealing dengan tujuan akhir tetap (diverifikasi brute force) |
 | Keputusan pindah/tetap | Ambang hemat hasil validasi silang |
 
 **Biaya ruas:** `Cost = α·Waktu + β·Kepadatan + γ·Transit (+ δ·Tangga)`. Waktu dan kepadatan diambil dari tabel prediksi ML (`model/prediksi_segmen.json`, 48 slot setengah jam × 2 kategori hari, diinterpolasi). Faktor kemacetan di-*clip* ≥ 1, dan kecepatan ojek di bawah v_max, sehingga heuristik `h(n) = α·Haversine/v_max` tetap **admissible dan consistent**. A\* dengan w = 1 tetap optimal (diuji otomatis, termasuk dari/ke tempat).
@@ -133,6 +133,7 @@ Optimalitas nyata terhadap rute terbaik yang baru diketahui setelah hari itu sel
 | Kemacetan jalan untuk bus TransJakarta, Transjabodetabek tol, dan ojek | **TomTom Traffic Flow** (18 titik sampel, cache 15 menit) | **Ya**, bila `TOMTOM_API_KEY` diatur dan pengguna memilih "Berangkat sekarang". Bila API gagal, otomatis kembali ke prediksi ML. |
 | Waktu tempuh kereta (KRL, MRT, LRT) | Prediksi ML | Tidak. Tidak ada API posisi kereta yang terbuka. |
 | Kepadatan penumpang | Prediksi ML | Tidak. Operator tidak membuka data tap-in/kepadatan secara live. |
+| Jarak dan garis jalan untuk ojek & jalan kaki | **Valhalla (FOSSGIS)** dari data OpenStreetMap | Diminta saat rute dicari, lalu disimpan di cache. Isinya bentuk dan jarak jalan, bukan kondisi macet. Bila layanan gagal, dipakai perkiraan garis lurus × 1,6. |
 | Koordinat tempat & alamat | Daftar tempat + OpenStreetMap (Nominatim) | Pencarian alamat langsung ke OSM. |
 
 Google Maps tidak dipakai karena API-nya berbayar dan syaratnya melarang menampilkan datanya di atas peta selain Google Maps. Badge **"Lalu lintas live"** hanya muncul bila data TomTom benar-benar dipakai.
@@ -158,18 +159,20 @@ Model ML dan laporan sudah tersedia di `model/`. Untuk membangun ulang semuanya,
 pip install -r requirements-ml.txt     # numpy, scikit-learn, lightgbm, xgboost, catboost, joblib
 python skrip/buat_dataset_graf.py      # data/simpul.json, jalur.json, profil_kepadatan.json
 python skrip/buat_dataset_lokasi.py    # data/lokasi_populer.json (--tanpa-osm untuk melewati cek OSM)
+python skrip/buat_garis_jalan.py       # data/garis_jalan.json: bentuk jalan untuk bus & jalan kaki antarhalte (butuh internet, ±3 menit)
 python skrip/latih_model_ml.py         # ±4 menit (5 model × 2 target) → model/*.pkl, prediksi_segmen.json, laporan_ml.json
 python skrip/latih_evaluasi_model.py   # model/laporan_model.json
 python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (--cepat untuk melewati uji menyeluruh)
 ```
 
-**Automated test:** `python -m unittest discover -s tests -v` (57 test). Cakupannya:
+**Automated test:** `python -m unittest discover -s tests -v` (71 test). Cakupannya:
 
 - dataset, cakupan 13 kota/kabupaten, dan tempat populer;
 - heuristik konsisten & admissible (termasuk dengan biaya ML, akhir pekan, dan dari/ke tempat);
 - A\* = UCS pada sampel pasangan, termasuk rute mal → mal;
 - rute berantai, rute alternatif yang berbeda, SA dengan tujuan tetap = brute force;
 - tabel prediksi ML, cadangan profil, faktor live hanya untuk bus/tol/ojek (TomTom di-*mock*);
+- ojek langsung, tidak ada ojek yang disambung ojek, jarak dan garis jalan (Valhalla di-*mock*), dan rute tetap keluar saat layanan mati;
 - pencarian tempat (OSM di-*mock*), semua halaman dan endpoint API.
 
 **Alamat demo:**
@@ -187,32 +190,33 @@ python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (-
 
 File yang sudah disiapkan: `api/index.py` (mengekspor `app`), `vercel.json` (semua alamat → Flask, menyertakan `data/`, `model/`, `templates/`, `static/`), `.vercelignore`, dan `requirements.txt` yang hanya berisi Flask.
 
-1. Push folder ini ke repositori GitHub (pastikan `.venv/` dan `data/cache_geocode.json` tidak ikut; sudah ada di `.gitignore`).
+1. Push folder ini ke repositori GitHub (pastikan `.venv/`, `data/cache_geocode.json`, dan `data/cache_jalan.json` tidak ikut; sudah ada di `.gitignore`).
 2. Di <https://vercel.com> → **Add New → Project** → impor repositori. Framework preset: **Other**. Tidak perlu build command.
 3. **Settings → Environment Variables:** tambahkan `TOMTOM_API_KEY` (Production & Preview). Tanpa variabel ini situs tetap jalan, hanya tanpa data live.
 4. Deploy. Buka `/api/status-live` untuk memastikan `"dikonfigurasi": true`.
 
 Catatan Vercel:
 
-- Fungsi serverless tidak bisa menulis ke folder proyek. Cache pencarian OSM otomatis dipindah ke `/tmp` (hilang saat instance baru dibuat).
+- Fungsi serverless tidak bisa menulis ke folder proyek. Cache pencarian OSM dan rute jalan otomatis dipindah ke `/tmp` (hilang saat instance baru dibuat).
 - Cache TomTom tersimpan per instance selama 15 menit. Satu kali pembaruan = 18 permintaan, jadi kuota gratis TomTom (2.500 permintaan/hari) cukup untuk ±130 pembaruan per hari.
-- Nominatim membatasi 1 permintaan/detik. Untuk lalu lintas ramai, sebaiknya pakai geocoder sendiri atau berbayar.
+- Nominatim dan Valhalla FOSSGIS masing-masing membatasi 1 permintaan/detik. Untuk lalu lintas ramai, sebaiknya pakai server sendiri atau layanan berbayar.
 
 ---
 
 ## Fitur setiap halaman
 
 1. **Perencana Rute (`/`)**: satu halaman untuk semua jenis perjalanan (halaman Multi-Tujuan lama otomatis dialihkan ke sini).
-   - Kolom Dari/Ke kosong dengan contoh di placeholder. Pencarian dikelompokkan: Tempat populer, Stasiun & halte, Hasil OpenStreetMap. Klik peta untuk memilih titik mana pun.
-   - Titik singgah bisa ditambah, dihapus, dan diurutkan. Saklar **Atur urutan singgah otomatis** muncul bila singgah ≥ 2.
-   - **Berangkat:** Sekarang (jam WIB) atau Atur jam (hari kerja/akhir pekan, preset, slider). **Utamakan:** dropdown Seimbang, Tercepat, Paling sepi, Sedikit transit.
+   - Kolom Dari/Ke kosong dengan contoh di placeholder. Saat kolom diklik, muncul 3 saran acak lalu semua lokasi A–Z. Hasil ketikan dikelompokkan: Tempat populer, Stasiun & halte, Hasil OpenStreetMap. Klik peta untuk memilih titik mana pun.
+   - Tombol **+ Tambah tujuan** menambah tujuan lain yang bisa dihapus dan diurutkan. Saklar **Atur urutan tujuan otomatis** muncul bila tujuan tambahan ≥ 2. Di kode, API, dan URL namanya tetap `singgah`.
+   - **Berangkat:** Berangkat sekarang (jam WIB) atau Pilih waktu (kalender Tanggal, hari ini sampai 14 hari ke depan, dan dropdown Jam tiap 30 menit; jam sibuk diberi tulisan). Ini perkiraan menurut pola, bukan ramalan kejadian: model ML mengenal dua pola, hari kerja dan akhir pekan. Libur nasional dan cuti bersama (SKB 3 Menteri, `data/hari_libur.json`, perlu diperbarui tiap tahun) memakai pola akhir pekan. **Utamakan:** dropdown Seimbang, Tercepat, Paling sepi, Sedikit transit.
+   - **Jenis peta:** Standar, Jalan, Satelit, dan Kemacetan. Warna Kemacetan adalah perkiraan model ML untuk koridor bus pada hari dan jam yang dipilih (lancar < 1,25× waktu dasar, ramai < 1,65×, macet di atasnya), bukan data lalu lintas langsung. Ikon tempat (mall, kampus, rumah sakit, dan lainnya) tampil penuh mulai zoom 12; klik untuk menjadikannya asal, tujuan, atau tujuan tambahan. Gambar peta diunduh dari server Esri, jadi kecepatannya bergantung pada koneksi internet.
    - Hasil: kartu **Pilihan rute**, kartu optimasi urutan (termasuk **Waktu dihemat vs urutan awal** dalam format waktu), ringkasan dengan alasan, tabel **Rincian perjalanan**, perbandingan dengan rute standar, dan langkah perjalanan.
 2. **Evaluasi (`/evaluasi`)**
    - 4 kartu: **Saran rute yang tepat** (akurasi keputusan pindah/tetap), **Tebakan kepadatan yang tepat** (akurasi model ML), Rata-rata waktu dihemat, dan Cakupan Jabodetabek (termasuk kecepatan hitung rute).
    - Tabel 15 skenario (Rute standar, Rute JakaRoute, Waktu dihemat) yang bisa diunduh sebagai CSV.
 3. **Tentang JakaRoute (`/tentang`)**
-   - Latar belakang & SDG 11, Arsitektur hybrid AI, Etika & transparansi (termasuk catatan privasi pencarian OSM).
-   - Analisis model dalam 4 tab: Model ML (dengan **tabel perbandingan 5 model**), Keputusan rute, Penelitian terdahulu, Data (status live hanya tampil bila TomTom aktif).
+   - Paling atas: Analisis model dalam 4 tab: Model ML (dengan **tabel perbandingan 5 model**), Keputusan rute, Penelitian terdahulu, Data (status live hanya tampil bila TomTom aktif).
+   - Di bawahnya: Tentang JakaRoute, Latar belakang & SDG 11, Arsitektur hybrid AI, Etika & transparansi (termasuk catatan privasi pencarian OSM).
 
 Tema terang/gelap tersedia di semua halaman (tombol kanan atas atau `?tema=gelap`).
 
@@ -225,9 +229,10 @@ Tema terang/gelap tersedia di semua halaman (tombol kanan atas atau `?tema=gelap
 | `GET` | `/api/jaringan` | – | `simpul`, `line`, `jalur`, `preset_prioritas`, `jam_preset`, `prediksi_ml` |
 | `GET` | `/api/lokasi` | – | 146 tempat populer |
 | `GET` | `/api/cari-lokasi` | `?q=alam sutera&osm=1` | hasil simpul, tempat populer, dan OpenStreetMap |
-| `GET` | `/api/kepadatan` | `?jam=17.5&kategori_hari=akhir_pekan` | kepadatan 0–100 tiap titik |
-| `POST` | `/api/rute` | `asal`, `tujuan`, `singgah`, `jam`, `kategori_hari`, `berangkat_sekarang`, `prioritas`, `ramah_disabilitas`, `atur_urutan` | `tahapan`, `total`, `titik`, `prediksi_ml`, `alternatif`, `optimasi_urutan`, `waktu_berangkat`, `status_live` |
+| `GET` | `/api/kepadatan` | `?jam=17.5&tanggal=2026-12-25` (hari ini sampai +14 hari) atau `kategori_hari` (nama hari, `hari_kerja`, `akhir_pekan`) | kepadatan 0–100 tiap titik dan faktor kemacetan tiap koridor bus |
+| `POST` | `/api/rute` | `asal`, `tujuan`, `singgah`, `jam`, `tanggal` atau `kategori_hari`, `berangkat_sekarang`, `prioritas`, `ramah_disabilitas`, `atur_urutan` | `tahapan`, `total`, `titik`, `prediksi_ml`, `alternatif`, `optimasi_urutan`, `waktu_berangkat`, `status_live` |
 | `POST` | `/api/multi-tujuan` | `asal`, `singgah` (2–6), `tujuan` (opsional), `jam`, `kategori_hari`, `prioritas` | urutan SA + HC + brute force (untuk pengujian) |
+| `GET` | `/api/garis-jalan` | `?moda=OJEK&asal=-6.17,106.79&tujuan=-6.14,106.81` (`OJEK` atau `JALAN`, hanya Jabodetabek) | `koordinat` garis jalan, atau `null` bila layanan tidak tersedia |
 | `GET` | `/api/status-live` | – | status TomTom, jam WIB sekarang |
 | `GET` | `/api/evaluasi`, `/api/evaluasi.csv` | – | skenario, ringkasan, KPI / CSV |
 | `GET` | `/api/laporan-ml`, `/api/laporan-model` | – | isi laporan model |
@@ -243,18 +248,20 @@ ai_transit_route_optimizer/
 ├── aplikasi.py               Server Flask: 3 halaman + API
 ├── mesin_rute.py             Graf, titik tempat & ojek, biaya dinamis (ML / live / profil), A*, UCS, alternatif, rute berantai, HC, SA, tarif, XAI
 ├── pencarian_lokasi.py       Pencarian tempat populer + OpenStreetMap (Nominatim)
+├── rute_jalan.py             Jarak & garis jalan dari Valhalla (OpenStreetMap), cache, cadangan perkiraan
+├── kalender.py               Pilihan tanggal 14 hari, hari libur nasional
 ├── lalu_lintas_live.py       TomTom Traffic Flow, cache 15 menit, cadangan ML
 ├── fitur_model.py            Fitur ML & pembangkit data observasi segmen (hanya untuk pelatihan)
 ├── evaluasi_model.py         Evaluasi keputusan pindah/tetap terhadap hari acak
 ├── requirements.txt          Runtime (Flask)
 ├── requirements-ml.txt       Library pelatihan ML
 ├── api/index.py, vercel.json, .vercelignore   Deploy Vercel
-├── data/                     simpul.json, jalur.json, profil_kepadatan.json, lokasi_populer.json
+├── data/                     simpul.json, jalur.json, profil_kepadatan.json, lokasi_populer.json, hari_libur.json, garis_jalan.json
 ├── model/                    model_*.pkl, prediksi_segmen.json, laporan_ml.json, laporan_model.json
-├── skrip/                    buat_dataset_graf.py, buat_dataset_lokasi.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
+├── skrip/                    buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
 ├── templates/                dasar, beranda, evaluasi, tentang
-├── static/                   css/tampilan.css, js/ (umum, peta, perencana, evaluasi, tentang)
-├── tests/test_aplikasi.py    57 automated test
+├── static/                   css/tampilan.css, js/ (umum, peta, kalender, perencana, evaluasi, tentang)
+├── tests/test_aplikasi.py    71 automated test
 └── dokumen/                  PENJELASAN_KODE.md, naskah_video_promo.md, hasil_evaluasi.*, gambar/
 ```
 
@@ -267,7 +274,8 @@ Kode ditulis tanpa inline comment; penjelasan ada di [`dokumen/PENJELASAN_KODE.m
 - **Koordinat** stasiun dan tempat populer berasal dari OpenStreetMap (dicek otomatis). Sebagian halte TransJakarta dan beberapa tempat memakai koordinat manual.
 - **Data latih ML berasal dari simulator kami sendiri**, karena tidak ada data tap-in atau GPS operator yang terbuka. Akurasi ML mengukur kemampuan menangkap pola simulasi, bukan kondisi nyata hari ini. Data live (bila aktif) hanya kemacetan jalan raya.
 - **Pencarian nama tempat bukan machine learning**, melainkan pencocokan teks dan geocoding. ML bekerja di bagian angkutan umum.
-- **Ojek online:** waktu = jarak jalan (≈ garis lurus × 1,35) ÷ 24 km/jam × faktor macet + 4 menit menunggu; tarif perkiraan (minimal Rp11.000 untuk 4 km, lalu Rp2.700/km). Bukan harga resmi aplikasi.
+- **Ojek online:** waktu = jarak jalan motor tanpa tol dari Valhalla (cadangan: garis lurus × 1,6, median dari 451 pasangan titik contoh) ÷ 24 km/jam × faktor macet + 4 menit menunggu; tarif perkiraan (minimal Rp11.000 untuk 4 km, lalu Rp2.700/km). Bukan harga resmi aplikasi. Ojek langsung ditawarkan bila jarak lurusnya ≤ 5 km atau lebih dekat daripada total jarak ke stasiun/halte di kedua ujung.
+- **Garis di peta:** 93 dari 99 ruas bus dan jalan kaki antarhalte mengikuti jalan; 6 ruas tetap lurus karena hasil rutenya memutar tidak wajar. Garis kereta ditarik lurus antar stasiun. Garis ini hanya tampilan, jadi waktu dan jarak bus tidak berubah.
 - **Tarif angkutan** disederhanakan: KRL Rp3.000 untuk 25 km pertama +Rp1.000/10 km; MRT maks. Rp14.000; LRT Rp5.000 + Rp700/km; TJ Rp3.500 (Rp2.000 pukul 05–07); integrasi JakLingko maks. Rp10.000.
 - Angkot/mikrotrans dan kereta bandara belum dimasukkan. Lin Rangkasbitung dibatasi sampai Tigaraksa.
 
@@ -287,6 +295,6 @@ Kode ditulis tanpa inline comment; penjelasan ada di [`dokumen/PENJELASAN_KODE.m
 
 ---
 
-**Sumber:** peta dasar © Esri, HERE, Garmin, © OpenStreetMap contributors; geocoding Nominatim (OpenStreetMap); lalu lintas TomTom Traffic (opsional). Library: Flask, Leaflet.js; untuk pelatihan scikit-learn, LightGBM, XGBoost, CatBoost. Rujukan algoritma: Russell & Norvig, *AIMA* (4th ed.).
+**Sumber:** peta dasar © Esri, HERE, Garmin, © OpenStreetMap contributors; geocoding Nominatim (OpenStreetMap); rute jalan Valhalla dari FOSSGIS (OpenStreetMap); lalu lintas TomTom Traffic (opsional). Library: Flask, Leaflet.js; untuk pelatihan scikit-learn, LightGBM, XGBoost, CatBoost. Rujukan algoritma: Russell & Norvig, *AIMA* (4th ed.).
 
 > **Disclaimer:** JakaRoute adalah prototipe edukasi dengan data simulasi. Periksa informasi resmi KAI Commuter, MRT Jakarta, LRT Jabodebek, dan TransJakarta sebelum bepergian.

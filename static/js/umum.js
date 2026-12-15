@@ -60,6 +60,10 @@ const JakaRoute = (() => {
         return "Jam normal";
     }
 
+    function kategoriHari(hari) {
+        return hari === "sabtu" || hari === "minggu" ? "akhir_pekan" : "hari_kerja";
+    }
+
     function formatRupiah(nilai) {
         return "Rp" + Math.round(nilai).toLocaleString("id-ID");
     }
@@ -108,7 +112,8 @@ const JakaRoute = (() => {
     }
 
     const IKON_KATEGORI = { mall: "🛍️", belanja: "🛒", kampus: "🎓", rumah_sakit: "🏥", wisata: "📍", transportasi: "✈️", kantor: "🏢", perumahan: "🏘️", osm: "🌐" };
-    const SARAN_AWAL = ["lokasi:mall_alam_sutera", "lokasi:summarecon_mall_bekasi", "lokasi:grand_indonesia", "lokasi:universitas_indonesia", "lokasi:monas", "bogor", "sudirman", "lokasi:bandara_soetta"];
+    const JUMLAH_SARAN = 3;
+    const NAMA_HARI = { senin: "Senin", selasa: "Selasa", rabu: "Rabu", kamis: "Kamis", jumat: "Jumat", sabtu: "Sabtu", minggu: "Minggu" };
     let daftarTitikJanji = null;
     const titikOsmTersimpan = new Map();
 
@@ -173,6 +178,20 @@ const JakaRoute = (() => {
         let pengaturOsm = null;
         let kataOsm = "";
         let memuatOsm = false;
+        let saranAcak = [];
+        let jelajah = true;
+
+        function acakSaran() {
+            const kandidat = daftarSimpul.filter((item) => item.jenis === "tempat");
+            saranAcak = [];
+            while (kandidat.length && saranAcak.length < JUMLAH_SARAN) {
+                saranAcak.push(kandidat.splice(Math.floor(Math.random() * kandidat.length), 1)[0]);
+            }
+        }
+
+        function kataCari() {
+            return jelajah ? "" : normalisasiTeks(input.value);
+        }
 
         function cariTitik(kode) {
             return daftarSimpul.find((item) => item.id === kode) || hasilOsm.find((item) => item.id === kode) || titikDariKodeOsm(kode);
@@ -180,8 +199,7 @@ const JakaRoute = (() => {
 
         function kelompokkan(kata) {
             if (!kata) {
-                const saran = SARAN_AWAL.map((kode) => daftarSimpul.find((item) => item.id === kode)).filter(Boolean);
-                return [{ judul: "Saran lokasi", item: saran }];
+                return [{ judul: "Saran lokasi", item: saranAcak }, { judul: "Semua lokasi", item: daftarSimpul }].filter((grup) => grup.item.length);
             }
             const cocok = daftarSimpul.map((item) => ({ item, skor: skorTitik(item, kata) })).filter((pasangan) => pasangan.skor > 0)
                 .sort((a, b) => b.skor - a.skor || a.item.nama.localeCompare(b.item.nama, "id")).map((pasangan) => pasangan.item);
@@ -194,7 +212,7 @@ const JakaRoute = (() => {
         }
 
         function render() {
-            const kata = normalisasiTeks(input.value);
+            const kata = kataCari();
             const kelompok = kelompokkan(kata);
             hasilSaring = kelompok.flatMap((grup) => grup.item);
             let indeks = -1;
@@ -237,10 +255,30 @@ const JakaRoute = (() => {
             }, 450);
         }
 
+        function sorot(indeks) {
+            const opsi = daftar.querySelectorAll("li[data-kode]");
+            if (opsi[indeksSorot]) {
+                opsi[indeksSorot].classList.remove("sorot");
+                opsi[indeksSorot].setAttribute("aria-selected", "false");
+            }
+            indeksSorot = Math.max(0, Math.min(opsi.length - 1, indeks));
+            if (!opsi[indeksSorot]) return;
+            opsi[indeksSorot].classList.add("sorot");
+            opsi[indeksSorot].setAttribute("aria-selected", "true");
+            opsi[indeksSorot].scrollIntoView({ block: "nearest" });
+        }
+
+        function bukaJelajah() {
+            jelajah = true;
+            acakSaran();
+            buka();
+        }
+
         function buka() {
             indeksSorot = -1;
             render();
             daftar.hidden = false;
+            daftar.scrollTop = 0;
             input.setAttribute("aria-expanded", "true");
         }
 
@@ -259,14 +297,16 @@ const JakaRoute = (() => {
             return true;
         }
 
-        input.addEventListener("focus", () => { input.select(); buka(); });
-        input.addEventListener("input", () => { kodeTerpilih = null; jadwalkanOsm(); buka(); });
+        input.addEventListener("focus", () => { input.select(); bukaJelajah(); });
+        input.addEventListener("click", () => { if (daftar.hidden) bukaJelajah(); });
+        input.addEventListener("input", () => { kodeTerpilih = null; jelajah = !normalisasiTeks(input.value); jadwalkanOsm(); buka(); });
         input.addEventListener("keydown", (kejadian) => {
-            if (daftar.hidden && (kejadian.key === "ArrowDown" || kejadian.key === "Enter")) { buka(); return; }
-            if (kejadian.key === "ArrowDown") { indeksSorot = Math.min(hasilSaring.length - 1, indeksSorot + 1); render(); kejadian.preventDefault(); }
-            else if (kejadian.key === "ArrowUp") { indeksSorot = Math.max(0, indeksSorot - 1); render(); kejadian.preventDefault(); }
+            if (daftar.hidden && (kejadian.key === "ArrowDown" || kejadian.key === "Enter")) { kejadian.preventDefault(); bukaJelajah(); return; }
+            if (kejadian.key === "ArrowDown") { sorot(indeksSorot + 1); kejadian.preventDefault(); }
+            else if (kejadian.key === "ArrowUp") { sorot(indeksSorot - 1); kejadian.preventDefault(); }
             else if (kejadian.key === "Enter") {
                 kejadian.preventDefault();
+                if (jelajah && indeksSorot < 0) { tutup(); return; }
                 const target = hasilSaring[Math.max(0, indeksSorot)];
                 if (target) pilih(target.id);
             } else if (kejadian.key === "Escape") { tutup(); }
@@ -279,8 +319,9 @@ const JakaRoute = (() => {
             }
         }, 150));
         daftar.addEventListener("mousedown", (kejadian) => {
+            kejadian.preventDefault();
             const item = kejadian.target.closest("li[data-kode]");
-            if (item) { kejadian.preventDefault(); pilih(item.dataset.kode); }
+            if (item) pilih(item.dataset.kode);
         });
 
         return {
@@ -388,7 +429,7 @@ const JakaRoute = (() => {
 
     return {
         NAMA_MODA_SINGKAT, IKON_MODA, ambilTema, warnaCss, ambilJson, kirimJson, ambilJaringan,
-        formatJam, labelPeriode, formatRupiah, formatAngka, formatMenit, formatDurasi, lencanaLevel, tingkatKepadatan, warnaKepadatan,
+        NAMA_HARI, kategoriHari, formatJam, labelPeriode, formatRupiah, formatAngka, formatMenit, formatDurasi, lencanaLevel, tingkatKepadatan, warnaKepadatan,
         lencanaKepadatan, amankanHtml, buatPilihSimpul, ambilDaftarTitik, titikDariKodeOsm, IKON_KATEGORI, unduhTeks, keCsv, keMarkdown, salinTeks,
         tampilkanNotifikasi, gayaGrafik, aturDefaultGrafik, bacaParameterUrl,
     };

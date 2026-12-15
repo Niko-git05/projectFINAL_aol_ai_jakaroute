@@ -9,5 +9,6 @@ __pycache__/
 Thumbs.db
 
 data/cache_geocode.json
+data/cache_jalan.json
 .vercel
 .env

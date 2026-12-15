@@ -3,50 +3,13 @@
 {% block judul %}Tentang JakaRoute{% endblock %}
 
 {% block konten %}
-<section class="pembuka">
-    <h1>Tentang JakaRoute</h1>
-    <p class="teks-kedua">Asisten rute angkutan umum se-Jabodetabek: {{ jumlah_simpul }} stasiun, halte, dan terminal, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kabupaten. Machine learning memperkirakan seberapa macet dan padat tiap segmen, lalu algoritma pencarian memilih rute terbaik dari perkiraan itu.</p>
-</section>
-
-<section class="grid-tentang">
-    <article class="kartu prosa kartu-tentang kotak-sdg">
-        <span class="ikon-fitur" aria-hidden="true">🏙️</span>
-        <h2>Latar belakang &amp; SDG 11</h2>
-        <p>Setiap hari jutaan pekerja dan pelajar dari Bogor, Depok, Tangerang, dan Bekasi masuk ke Jakarta. Aplikasi rute biasa memilih jalur <em>terpendek</em> (rute standar), padahal saat jam sibuk jalur itu sering lebih lama: peron penuh, kereta harus ditunggu, bus terjebak macet tol.</p>
-        <p>JakaRoute mendukung <strong>SDG 11: Sustainable Cities and Communities</strong>, khususnya <strong>Target 11.2</strong>: transportasi yang aman, terjangkau, mudah diakses, dan berkelanjutan untuk semua orang, termasuk penyandang disabilitas, lansia, dan warga kota penyangga.</p>
-    </article>
-
-    <article class="kartu prosa kartu-tentang">
-        <span class="ikon-fitur" aria-hidden="true">🧠</span>
-        <h2>Arsitektur hybrid AI (ML + pencarian rute)</h2>
-        <ol class="alur-sederhana">
-            <li><strong>Belajar dari pola perjalanan.</strong> Model machine learning ({{ perbandingan_ml.terpilih if perbandingan_ml else "gradient boosting" }}) mempelajari kapan dan di mana jalur biasanya macet atau padat, dari jam berangkat, hari kerja/akhir pekan, jenis moda, jarak, dan riwayat koridor.</li>
-            <li><strong>Memperkirakan tiap segmen.</strong> Untuk jam dan hari yang kamu pilih, model menebak berapa lama tiap potongan perjalanan dan seberapa penuh kendaraannya.</li>
-            <li><strong>Mencari rute terbaik.</strong> Perkiraan itu menjadi "harga" tiap segmen. Algoritma A* mencari rute dengan harga total paling kecil; Simulated Annealing mengatur urutan bila tujuanmu banyak.</li>
-            <li><strong>Menjelaskan hasilnya.</strong> JakaRoute menyebutkan kenapa rute itu dipilih dan apa ruginya, misalnya lebih lama tapi lebih sepi.</li>
-        </ol>
-    </article>
-
-    <article class="kartu prosa kartu-tentang">
-        <span class="ikon-fitur" aria-hidden="true">🛡️</span>
-        <h2>Etika &amp; transparansi</h2>
-        <ul>
-            <li><strong>Privacy-first:</strong> tidak ada pelacakan GPS, tidak ada akun, dan tidak menyimpan riwayat perjalanan. Yang dikirim hanya titik yang kamu pilih.</li>
-            <li><strong>Pencarian alamat:</strong> bila tempat tidak ada di daftar {{ jumlah_lokasi }} tempat populer, teks yang kamu ketik dikirim ke OpenStreetMap (Nominatim) untuk dicari koordinatnya. Tidak ada data lain yang ikut dikirim.</li>
-            <li><strong>Setara untuk wilayah penyangga:</strong> titik di Kabupaten Bogor, Tangerang, dan Bekasi diperlakukan sama dengan pusat Jakarta; tidak ada wilayah yang diprioritaskan.</li>
-            <li><strong>Estimasi yang terbuka:</strong> setiap waktu tempuh adalah perkiraan. Akurasi model ditampilkan apa adanya dari pengujian pada data simulasi.</li>
-            <li><strong>Inklusif:</strong> mode ramah disabilitas menghindari tangga dan JPO.</li>
-        </ul>
-    </article>
-</section>
-
 <section id="analisis-model" class="tumpuk">
-    <div class="kepala-bagian">
-        <h2>Analisis model</h2>
+    <div class="pembuka kepala-analisis">
+        <h1>Analisis model</h1>
         <p class="teks-kedua">Semua angka di bawah berasal dari pengujian otomatis, bukan diketik manual.</p>
     </div>
 
-    <div class="tab-mini daftar-tab-halaman" role="tablist" id="tab-tentang">
+    <div class="tab-besar" role="tablist" id="tab-tentang">
         <button type="button" role="tab" class="aktif" data-halaman="model-ml" aria-selected="true">Model ML</button>
         <button type="button" role="tab" data-halaman="keputusan-rute" aria-selected="false">Keputusan rute</button>
         <button type="button" role="tab" data-halaman="penelitian" aria-selected="false">Penelitian terdahulu</button>
@@ -196,6 +159,7 @@
         <div class="grid-dua">
             <article class="kartu">
                 <h3>Matriks konfusi keputusan</h3>
+                <p class="catatan-kecil">Dari {{ uji.jumlah_data | angka(0) }} perjalanan uji. Kotak hijau berarti keputusan model benar, kotak merah berarti keliru. Isinya dua kolom karena keputusannya hanya dua: tetap di rute standar atau pindah ke rute JakaRoute.</p>
                 {% set m = uji.matriks_konfusi %}
                 <table class="tabel matriks-konfusi">
                     <thead><tr><th>Aktual ↓ / Prediksi →</th><th class="angka">Tetap</th><th class="angka">Pindah</th></tr></thead>
@@ -266,6 +230,7 @@
                     <li><strong>{{ jumlah_simpul }} titik</strong> dengan koordinat OpenStreetMap: stasiun KRL (Bogor, Nambo, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok), MRT, LRT Jabodebek &amp; LRT Jakarta, halte TransJakarta, dan terminal Transjabodetabek.</li>
                     <li><strong>{{ jumlah_jalur }} ruas</strong> termasuk transfer jalan kaki antar-stasiun/halte yang berdekatan.</li>
                     <li><strong>Profil hari kerja &amp; akhir pekan</strong>: kepadatan, kemacetan, dan frekuensi per jam per moda.</li>
+                    <li><strong>Kalender libur</strong>: libur nasional dan cuti bersama dari SKB 3 Menteri. Hari libur diperkirakan dengan pola akhir pekan.</li>
                     <li><strong>{{ jumlah_lokasi }} tempat populer</strong> (mal, kampus, rumah sakit, wisata, perkantoran, perumahan) yang koordinatnya dicek ke OpenStreetMap, ditambah pencarian OpenStreetMap untuk alamat lain. Dari/ke tempat itu JakaRoute menambahkan jalan kaki (≤ 1,2 km) atau ojek online ke stasiun/halte terdekat.</li>
                     {% if status_live.dikonfigurasi %}<li><strong>Lalu lintas live</strong>: lewat {{ status_live.sumber }} untuk bus TransJakarta, Transjabodetabek tol, dan ojek; diperbarui tiap {{ status_live.umur_cache_menit }} menit.</li>{% endif %}
                     <li><strong>Data latih ML</strong>: simulasi perjalanan yang meniru pola jam sibuk tiap moda, variasi kemacetan harian, gangguan layanan, dan kepadatan per lin.</li>
@@ -273,6 +238,44 @@
             </article>
         </div>
     </section>
+</section>
+
+<section id="tentang-jakaroute" class="bagian-tentang">
+    <h2>Tentang JakaRoute</h2>
+    <p class="teks-kedua">Asisten rute angkutan umum se-Jabodetabek: {{ jumlah_simpul }} stasiun, halte, dan terminal, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kabupaten. Machine learning memperkirakan seberapa macet dan padat tiap segmen, lalu algoritma pencarian memilih rute terbaik dari perkiraan itu.</p>
+</section>
+
+<section class="grid-tentang">
+    <article class="kartu prosa kartu-tentang kotak-sdg">
+        <span class="ikon-fitur" aria-hidden="true">🏙️</span>
+        <h2>Latar belakang &amp; SDG 11</h2>
+        <p>Setiap hari jutaan pekerja dan pelajar dari Bogor, Depok, Tangerang, dan Bekasi masuk ke Jakarta. Aplikasi rute biasa memilih jalur <em>terpendek</em> (rute standar), padahal saat jam sibuk jalur itu sering lebih lama: peron penuh, kereta harus ditunggu, bus terjebak macet tol.</p>
+        <p>JakaRoute mendukung <strong>SDG 11: Sustainable Cities and Communities</strong>, khususnya <strong>Target 11.2</strong>: transportasi yang aman, terjangkau, mudah diakses, dan berkelanjutan untuk semua orang, termasuk penyandang disabilitas, lansia, dan warga kota penyangga.</p>
+    </article>
+
+    <article class="kartu prosa kartu-tentang">
+        <span class="ikon-fitur" aria-hidden="true">🧠</span>
+        <h2>Arsitektur hybrid AI (ML + pencarian rute)</h2>
+        <ol class="alur-sederhana">
+            <li><strong>Belajar dari pola perjalanan.</strong> Model machine learning ({{ perbandingan_ml.terpilih if perbandingan_ml else "gradient boosting" }}) mempelajari kapan dan di mana jalur biasanya macet atau padat, dari jam berangkat, hari kerja/akhir pekan, jenis moda, jarak, dan riwayat koridor.</li>
+            <li><strong>Memperkirakan tiap segmen.</strong> Untuk tanggal dan jam yang kamu pilih (sampai 14 hari ke depan), model menebak berapa lama tiap potongan perjalanan dan seberapa penuh kendaraannya.</li>
+            <li><strong>Mencari rute terbaik.</strong> Perkiraan itu menjadi "harga" tiap segmen. Algoritma A* mencari rute dengan harga total paling kecil; Simulated Annealing mengatur urutan bila tujuanmu banyak.</li>
+            <li><strong>Menjelaskan hasilnya.</strong> JakaRoute menyebutkan kenapa rute itu dipilih dan apa ruginya, misalnya lebih lama tapi lebih sepi.</li>
+        </ol>
+    </article>
+
+    <article class="kartu prosa kartu-tentang">
+        <span class="ikon-fitur" aria-hidden="true">🛡️</span>
+        <h2>Etika &amp; transparansi</h2>
+        <ul>
+            <li><strong>Privacy-first:</strong> tidak ada pelacakan GPS, tidak ada akun, dan tidak menyimpan riwayat perjalanan. Yang dikirim hanya titik yang kamu pilih.</li>
+            <li><strong>Pencarian alamat:</strong> bila tempat tidak ada di daftar {{ jumlah_lokasi }} tempat populer, teks yang kamu ketik dikirim ke OpenStreetMap (Nominatim) untuk dicari koordinatnya.</li>
+            <li><strong>Rute jalan:</strong> supaya ojek dan jalan kaki mengikuti jalan sebenarnya, koordinat titik yang kamu pilih dikirim ke layanan rute OpenStreetMap (Valhalla dari FOSSGIS). Hasil hitungannya disimpan sementara tanpa identitas pengguna. Tidak ada data lain yang ikut dikirim.</li>
+            <li><strong>Setara untuk wilayah penyangga:</strong> titik di Kabupaten Bogor, Tangerang, dan Bekasi diperlakukan sama dengan pusat Jakarta; tidak ada wilayah yang diprioritaskan.</li>
+            <li><strong>Estimasi yang terbuka:</strong> setiap waktu tempuh adalah perkiraan. Akurasi model ditampilkan apa adanya dari pengujian pada data simulasi.</li>
+            <li><strong>Inklusif:</strong> mode ramah disabilitas menghindari tangga dan JPO.</li>
+        </ul>
+    </article>
 </section>
 {% endblock %}
 

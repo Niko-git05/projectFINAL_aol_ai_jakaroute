@@ -6,9 +6,11 @@ from pathlib import Path
 
 from flask import Flask, Response, jsonify, redirect, render_template, request, url_for
 
+import kalender
 import lalu_lintas_live
 import mesin_rute
 import pencarian_lokasi
+import rute_jalan
 
 FOLDER_PROYEK = Path(__file__).resolve().parent
 
@@ -27,6 +29,8 @@ KOLOM_CSV_EVALUASI = [
     "kategori_hari", "baseline_durasi_teks", "ai_durasi_teks", "hemat_durasi_teks",
     "rute_baseline", "rute_ai", "xai",
 ]
+
+NAMA_HARI = kalender.NAMA_HARI
 
 
 def alamat_statis(nama_file):
@@ -86,11 +90,19 @@ def baca_boolean(data, kunci):
     return bool(nilai)
 
 
+def hari_ini_wib():
+    return lalu_lintas_live.waktu_sekarang_wib().date()
+
+
 def baca_akhir_pekan(data):
+    if data.get("tanggal"):
+        return kalender.pola_akhir_pekan(kalender.baca_tanggal(data["tanggal"], hari_ini_wib()))
     kategori = str(data.get("kategori_hari", "")).strip().lower()
+    if kategori in NAMA_HARI:
+        return NAMA_HARI.index(kategori) >= 5
     if kategori:
         if kategori not in ("hari_kerja", "akhir_pekan"):
-            raise ValueError("'kategori_hari' harus 'hari_kerja' atau 'akhir_pekan'")
+            raise ValueError("'kategori_hari' harus nama hari (senin–minggu), 'hari_kerja', atau 'akhir_pekan'")
         return kategori == "akhir_pekan"
     return baca_boolean(data, "akhir_pekan")
 
@@ -111,7 +123,7 @@ def ambil_evaluasi_tersimpan():
 
 @aplikasi.route("/")
 def tampilkan_perencana():
-    return render_template("beranda.html", status_live=lalu_lintas_live.status_live())
+    return render_template("beranda.html", status_live=lalu_lintas_live.status_live(), daftar_tanggal=kalender.daftar_tanggal(hari_ini_wib()))
 
 
 @aplikasi.route("/multi-tujuan")
@@ -220,12 +232,19 @@ def api_kepadatan():
         return respons_error(str(galat))
 
 
+def hari_sesuai_hari_ini(data):
+    if data.get("tanggal"):
+        return kalender.baca_tanggal(data["tanggal"], hari_ini_wib()) == hari_ini_wib()
+    hari = str(data.get("kategori_hari", "")).strip().lower()
+    return hari not in NAMA_HARI or NAMA_HARI.index(hari) == lalu_lintas_live.waktu_sekarang_wib().weekday()
+
+
 def baca_waktu_berangkat(data):
     if baca_boolean(data, "berangkat_sekarang"):
         return round(lalu_lintas_live.jam_sekarang_wib() * 4) / 4 % 24, lalu_lintas_live.akhir_pekan_sekarang(), True
     jam = baca_bilangan(data, "jam")
     akhir_pekan = baca_akhir_pekan(data)
-    return jam, akhir_pekan, lalu_lintas_live.berangkat_sekarang(jam, akhir_pekan)
+    return jam, akhir_pekan, hari_sesuai_hari_ini(data) and lalu_lintas_live.berangkat_sekarang(jam, akhir_pekan)
 
 
 def data_live_untuk(sekarang):
@@ -239,12 +258,16 @@ def api_rute():
     try:
         data = ambil_json_permintaan()
         jam, akhir_pekan, sekarang = baca_waktu_berangkat(data)
-        with mesin_rute.pakai_lalu_lintas_live(data_live_untuk(sekarang)):
+        asal, tujuan, singgah = str(data.get("asal", "")), str(data.get("tujuan", "")), baca_daftar_kode(data, "singgah")
+        if len(singgah) > mesin_rute.BATAS_TITIK_SINGGAH:
+            raise ValueError(f"Maksimal {mesin_rute.BATAS_TITIK_SINGGAH} tujuan tambahan")
+        jarak_jalan = rute_jalan.muat_jarak_jalan([asal, *singgah, tujuan])
+        with mesin_rute.pakai_lalu_lintas_live(data_live_untuk(sekarang)), mesin_rute.pakai_jarak_jalan(jarak_jalan):
             hasil = mesin_rute.rencanakan_perjalanan(
-                asal=str(data.get("asal", "")),
-                tujuan=str(data.get("tujuan", "")),
+                asal=asal,
+                tujuan=tujuan,
                 jam=jam,
-                singgah=baca_daftar_kode(data, "singgah"),
+                singgah=singgah,
                 prioritas=str(data.get("prioritas", "seimbang")),
                 ramah_disabilitas=baca_boolean(data, "ramah_disabilitas"),
                 akhir_pekan=akhir_pekan,
@@ -269,6 +292,15 @@ def api_cari_lokasi():
     if not teks:
         return respons_error("'q' wajib diisi")
     return jsonify(pencarian_lokasi.cari_lokasi(teks, pakai_osm=request.args.get("osm", "1") != "0"))
+
+
+@aplikasi.route("/api/garis-jalan")
+def api_garis_jalan():
+    try:
+        garis = rute_jalan.garis_untuk_permintaan(request.args.get("asal"), request.args.get("tujuan"), str(request.args.get("moda", "")).upper())
+    except ValueError as galat:
+        return respons_error(str(galat))
+    return jsonify({"koordinat": garis["koordinat"] if garis else None})
 
 
 @aplikasi.route("/api/status-live")

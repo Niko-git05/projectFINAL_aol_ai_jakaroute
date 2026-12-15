@@ -2,11 +2,8 @@
     const J = JakaRoute;
     const elemen = {
         form: document.getElementById("form-rute"),
-        sliderJam: document.getElementById("slider-jam"),
-        labelJam: document.getElementById("label-jam"),
-        labelPeriode: document.getElementById("label-periode"),
-        presetJam: document.getElementById("preset-jam"),
-        pilihanHari: document.getElementById("pilihan-hari"),
+        pilihJam: document.getElementById("pilih-jam"),
+        pilihTanggal: document.getElementById("pilih-tanggal"),
         pilihanWaktu: document.getElementById("pilihan-waktu"),
         grupAturJam: document.getElementById("grup-atur-jam"),
         infoSekarang: document.getElementById("info-sekarang"),
@@ -20,7 +17,6 @@
         pilihanTahap: document.getElementById("pilihan-tahap"),
         pilihanRute: document.getElementById("pilihan-rute"),
         kartuOptimasi: document.getElementById("kartu-optimasi"),
-        keadaanKosong: document.getElementById("keadaan-kosong"),
         pesanError: document.getElementById("pesan-error"),
         hasil: document.getElementById("hasil"),
     };
@@ -40,15 +36,17 @@
     let alternatifAktif = null;
     let pengatur = null;
     let nomorPermintaan = 0;
-    let hariAktif = "hari_kerja";
+    let jamAktif = 7.5;
     let modeWaktu = "sekarang";
+    let nomorGaris = 0;
+    let petaDigeser = false;
+    const garisJalan = new Map();
     const pemilihSinggah = [];
 
-    const peta = PetaJakaRoute.buat("peta", jaringan, { tombolPopup: true, tombolSinggah: true, saatTemaBerubah: () => hasilTerakhir && renderPeta(hasilTerakhir, false) });
+    const peta = PetaJakaRoute.buat("peta", jaringan, { tombolPopup: true, tombolSinggah: true, tempat: daftarTitikMaster.filter((titik) => titik.jenis === "tempat"), saatTemaBerubah: () => hasilTerakhir && renderPeta(hasilTerakhir, false) });
     const pilihAsal = J.buatPilihSimpul(document.querySelector('[data-target="asal"]'), daftarTitikMaster, () => jadwalkanCari(0));
     const pilihTujuan = J.buatPilihSimpul(document.querySelector('[data-target="tujuan"]'), daftarTitikMaster, () => jadwalkanCari(0));
 
-    elemen.presetJam.innerHTML = jaringan.jam_preset.map((item) => `<button type="button" class="chip" role="radio" data-jam="${item.jam}">${item.label}</button>`).join("");
     elemen.pilihPrioritas.innerHTML = Object.entries(jaringan.preset_prioritas).map(([kode, item]) => `<option value="${kode}">${J.amankanHtml(item.label)}</option>`).join("");
 
     function aturChip(wadah, atribut, nilai) {
@@ -59,21 +57,58 @@
         });
     }
 
+    function isiPilihanJam() {
+        const hariKerja = opsiAktif().dataset.kategori === "hari_kerja";
+        const kelompok = [["Dini hari", 0, 5], ["Pagi", 5, 11], ["Siang", 11, 15], ["Sore", 15, 18], ["Malam", 18, 24]];
+        elemen.pilihJam.innerHTML = kelompok.map(([nama, mulai, selesai]) => {
+            const pilihan = Array.from({ length: (selesai - mulai) * 2 }, (_, indeks) => {
+                const jam = mulai + indeks / 2;
+                const sibuk = hariKerja && J.labelPeriode(jam).startsWith("Jam sibuk");
+                return `<option value="${jam}">${J.formatJam(jam)}${sibuk ? " · jam sibuk" : ""}</option>`;
+            });
+            return `<optgroup label="${nama}">${pilihan.join("")}</optgroup>`;
+        }).join("");
+        elemen.pilihJam.value = String(jamAktif);
+    }
+
+    function pilihJenisPeta(jenis) {
+        const terpasang = peta.aturJenisPeta(jenis);
+        document.querySelectorAll("#pilih-peta button").forEach((tombol) => tombol.setAttribute("aria-pressed", String(tombol.dataset.peta === terpasang)));
+        if (terpasang === "kemacetan") {
+            document.getElementById("tampil-jaringan").checked = true;
+            peta.aturTampil("jaringan", true);
+        }
+        localStorage.setItem("jakaroute-peta", terpasang);
+    }
+
     function aturPrioritas(kode) {
         const valid = jaringan.preset_prioritas[kode] ? kode : kode === "terlengang" ? "paling_sepi" : "seimbang";
         elemen.pilihPrioritas.value = valid;
         document.getElementById("keterangan-prioritas").textContent = jaringan.preset_prioritas[valid].keterangan;
     }
 
-    function aturHari(kode) {
-        hariAktif = kode;
-        aturChip(elemen.pilihanHari, "hari", kode);
+    const kalender = KalenderJakaRoute.buat(document.getElementById("kalender"), () => {
+        perbaruiJam();
+        jadwalkanCari(0);
+    });
+    const opsiTanggal = () => [...elemen.pilihTanggal.options];
+    const opsiAktif = () => elemen.pilihTanggal.selectedOptions[0];
+
+    function aturTanggal(tanggal, hari) {
+        const daftar = opsiTanggal();
+        const tersedia = daftar.find((opsi) => opsi.value === tanggal);
+        const waktu = /^\d{4}-\d{2}-\d{2}$/.test(tanggal || "") ? new Date(`${tanggal}T00:00:00Z`) : null;
+        const dicari = waktu && !Number.isNaN(waktu.getTime()) ? Object.keys(J.NAMA_HARI)[(waktu.getUTCDay() + 6) % 7] : hari;
+        const sejenis = J.NAMA_HARI[dicari]
+            ? daftar.find((opsi) => opsi.dataset.hari === dicari && opsi.dataset.kategori === J.kategoriHari(dicari)) || daftar.find((opsi) => opsi.dataset.hari === dicari)
+            : daftar.find((opsi) => opsi.dataset.kategori === dicari);
+        elemen.pilihTanggal.value = (tersedia || sejenis || daftar[0]).value;
+        kalender.segarkan();
     }
 
     function waktuJakarta() {
-        const bagian = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date()).map((item) => [item.type, item.value]));
-        const jam = Number(bagian.hour) + Number(bagian.minute) / 60;
-        return { jam, akhirPekan: bagian.weekday === "Sat" || bagian.weekday === "Sun" };
+        const bagian = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((item) => [item.type, item.value]));
+        return { jam: Number(bagian.hour) + Number(bagian.minute) / 60, tanggal: `${bagian.year}-${bagian.month}-${bagian.day}` };
     }
 
     function aturModeWaktu(mode) {
@@ -85,12 +120,14 @@
     }
 
     function perbaruiInfoSekarang() {
+        elemen.infoSekarang.hidden = modeWaktu !== "sekarang";
         if (modeWaktu !== "sekarang") {
             elemen.infoSekarang.textContent = "";
             return;
         }
         const sekarang = waktuJakarta();
-        elemen.infoSekarang.textContent = `Pukul ${J.formatJam(sekarang.jam)} WIB · ${sekarang.akhirPekan ? "akhir pekan" : "hari kerja"} · ${J.labelPeriode(sekarang.jam)}`;
+        const opsi = opsiTanggal().find((item) => item.value === sekarang.tanggal) || opsiTanggal()[0];
+        elemen.infoSekarang.textContent = `Pukul ${J.formatJam(sekarang.jam)} WIB · ${opsi.dataset.teks}${opsi.dataset.libur ? ` · ${opsi.dataset.libur}` : ""}`;
     }
 
     function tampilkanError(pesan) {
@@ -98,33 +135,21 @@
         elemen.pesanError.hidden = !pesan;
     }
 
-    function labelPeriodeHari(jam) {
-        if (hariAktif === "akhir_pekan") return jam >= 21 || jam < 5 ? "Akhir pekan · malam sepi" : "Akhir pekan · tanpa arus pekerja kantoran, ramai siang–sore";
-        return J.labelPeriode(jam);
-    }
-
-    function jamDanHari() {
+    function jamDanTanggal() {
         if (modeWaktu === "sekarang") {
             const sekarang = waktuJakarta();
-            return { jam: Math.round(sekarang.jam * 4) / 4 % 24, hari: sekarang.akhirPekan ? "akhir_pekan" : "hari_kerja" };
+            return { jam: Math.round(sekarang.jam * 4) / 4 % 24, tanggal: sekarang.tanggal };
         }
-        return { jam: Number(elemen.sliderJam.value), hari: hariAktif };
+        return { jam: jamAktif, tanggal: elemen.pilihTanggal.value };
     }
 
     async function perbaruiJam(muatKepadatan = true) {
-        const jam = Number(elemen.sliderJam.value);
-        elemen.labelJam.textContent = J.formatJam(jam);
-        elemen.labelPeriode.textContent = labelPeriodeHari(jam);
-        elemen.presetJam.querySelectorAll(".chip").forEach((chip) => {
-            const aktif = Number(chip.dataset.jam) === jam;
-            chip.classList.toggle("aktif", aktif);
-            chip.setAttribute("aria-checked", String(aktif));
-        });
+        isiPilihanJam();
         if (muatKepadatan) {
-            const waktu = jamDanHari();
+            const waktu = jamDanTanggal();
             try {
-                const data = await J.ambilJson(`/api/kepadatan?jam=${waktu.jam}&kategori_hari=${waktu.hari}`);
-                peta.perbaruiKepadatan(data.simpul);
+                const data = await J.ambilJson(`/api/kepadatan?jam=${waktu.jam}&tanggal=${waktu.tanggal}`);
+                peta.perbaruiKepadatan(data.simpul, data.kemacetan);
             } catch (galat) {
                 tampilkanError(galat.message);
             }
@@ -133,7 +158,7 @@
 
     function tambahSinggah(kode = null, cari = true) {
         if (pemilihSinggah.length >= jaringan.batas_titik_singgah) {
-            tampilkanError(`Maksimal ${jaringan.batas_titik_singgah} titik singgah.`);
+            tampilkanError(`Maksimal ${jaringan.batas_titik_singgah} tujuan tambahan.`);
             return;
         }
         const nomor = pemilihSinggah.length + 1;
@@ -142,13 +167,13 @@
         li.innerHTML = `
             <span class="nomor-singgah" aria-hidden="true">${nomor}</span>
             <div class="pilih-simpul">
-                <input class="isian" type="text" placeholder="Mampir ke… Contoh: Universitas Indonesia" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Titik singgah ${nomor}">
+                <input class="isian" type="text" placeholder="Tujuan berikutnya… Contoh: Universitas Indonesia" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Tujuan ${nomor}">
                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
             </div>
             <div class="aksi-singgah">
                 <button type="button" class="tombol-ikon" data-geser="-1" aria-label="Naikkan urutan" title="Naikkan">↑</button>
                 <button type="button" class="tombol-ikon" data-geser="1" aria-label="Turunkan urutan" title="Turunkan">↓</button>
-                <button type="button" class="tombol-ikon" data-hapus aria-label="Hapus singgah" title="Hapus">✕</button>
+                <button type="button" class="tombol-ikon" data-hapus aria-label="Hapus tujuan" title="Hapus">✕</button>
             </div>`;
         elemen.daftarSinggah.appendChild(li);
         const pemilih = J.buatPilihSimpul(li.querySelector(".pilih-simpul"), daftarTitikMaster, () => jadwalkanCari(0));
@@ -167,7 +192,7 @@
     function perbaruiNomorSinggah() {
         pemilihSinggah.forEach((pemilih, indeks) => {
             pemilih.elemen.querySelector(".nomor-singgah").textContent = indeks + 1;
-            pemilih.input.setAttribute("aria-label", `Titik singgah ${indeks + 1}`);
+            pemilih.input.setAttribute("aria-label", `Tujuan ${indeks + 1}`);
         });
         elemen.tombolTambahSinggah.disabled = pemilihSinggah.length >= jaringan.batas_titik_singgah;
         elemen.grupAturUrutan.hidden = pemilihSinggah.length < 2;
@@ -196,30 +221,27 @@
         return [pilihAsal.ambil(), ...pemilihSinggah.map((pemilih) => pemilih.ambil()).filter(Boolean), pilihTujuan.ambil()];
     }
 
-    function aturKeadaanKosong(kosong) {
-        elemen.keadaanKosong.hidden = !kosong;
-        if (kosong) {
-            elemen.hasil.hidden = true;
-            hasilTerakhir = null;
-            ["ai", "baseline", "penanda"].forEach((nama) => peta.hapusRute(nama));
-        }
+    function kosongkanHasil() {
+        elemen.hasil.hidden = true;
+        hasilTerakhir = null;
+        ["ai", "baseline", "penanda"].forEach((nama) => peta.hapusRute(nama));
     }
 
     function jadwalkanCari(jeda = 250) {
         clearTimeout(pengatur);
         if (!pilihAsal.ambil() || !pilihTujuan.ambil()) {
-            aturKeadaanKosong(true);
+            kosongkanHasil();
             return;
         }
         pengatur = setTimeout(cariRute, jeda);
     }
 
     function simpanKeUrl(titik) {
-        const waktu = jamDanHari();
+        const waktu = jamDanTanggal();
         const parameter = new URLSearchParams({ asal: titik[0], tujuan: titik[titik.length - 1], prioritas: elemen.pilihPrioritas.value, ramah: elemen.saklarRamah.checked ? "1" : "0" });
         if (modeWaktu === "atur") {
             parameter.set("jam", String(waktu.jam));
-            parameter.set("hari", waktu.hari);
+            parameter.set("tanggal", waktu.tanggal);
         }
         if (titik.length > 2) parameter.set("singgah", titik.slice(1, -1).join("|"));
         if (titik.length > 3 && elemen.saklarAturUrutan.checked) parameter.set("atur", "1");
@@ -229,7 +251,7 @@
     async function cariRute() {
         const titik = daftarTitik();
         if (!titik[0] || !titik[titik.length - 1]) {
-            aturKeadaanKosong(true);
+            kosongkanHasil();
             return;
         }
         if (titik.some((kode, indeks) => indeks > 0 && kode === titik[indeks - 1])) {
@@ -237,9 +259,8 @@
             return;
         }
         tampilkanError("");
-        aturKeadaanKosong(false);
         const nomor = ++nomorPermintaan;
-        const waktu = jamDanHari();
+        const waktu = jamDanTanggal();
         elemen.hasil.classList.add("memuat");
         try {
             const hasil = await J.kirimJson("/api/rute", {
@@ -247,17 +268,17 @@
                 tujuan: titik[titik.length - 1],
                 singgah: titik.slice(1, -1),
                 jam: waktu.jam,
-                kategori_hari: waktu.hari,
+                tanggal: waktu.tanggal,
                 berangkat_sekarang: modeWaktu === "sekarang",
                 prioritas: elemen.pilihPrioritas.value,
                 ramah_disabilitas: elemen.saklarRamah.checked,
                 atur_urutan: titik.length > 3 && elemen.saklarAturUrutan.checked,
             });
             if (nomor !== nomorPermintaan) return;
-            hasilTerakhir = hasil;
+            hasilTerakhir = { ...hasil, teks_tanggal: (opsiTanggal().find((opsi) => opsi.value === waktu.tanggal) || opsiAktif()).dataset.teks };
             tahapAktif = 0;
             alternatifAktif = null;
-            render(hasil);
+            render(hasilTerakhir);
             simpanKeUrl(titik);
         } catch (galat) {
             if (nomor === nomorPermintaan) tampilkanError(galat.message);
@@ -272,7 +293,9 @@
 
     function render(hasil) {
         elemen.hasil.hidden = false;
+        petaDigeser = false;
         renderPeta(hasil, true);
+        lengkapiGaris(hasil);
         renderLencana(hasil);
         renderPilihanRute(hasil);
         renderKartuOptimasi(hasil);
@@ -288,7 +311,7 @@
             const awal = indeks === 0;
             const akhir = indeks === titik.length - 1;
             const sama = akhir && item.kode === titik[0].kode;
-            return { kode: item.kode, lat: item.lat, lng: item.lng, label: awal ? "A" : akhir ? (sama ? "A" : "B") : String(indeks), kelas: awal || sama ? "asal" : akhir ? "tujuan" : "singgah", judul: `${awal ? "Asal" : akhir ? "Tujuan" : `Singgah ${indeks}`}: ${item.nama}`, permanen: true };
+            return { kode: item.kode, lat: item.lat, lng: item.lng, label: awal ? "A" : akhir ? (sama ? "A" : "B") : String(indeks), kelas: awal || sama ? "asal" : akhir ? "tujuan" : "singgah", judul: `${awal ? "Asal" : akhir ? (titik.length > 2 ? "Tujuan akhir" : "Tujuan") : `Tujuan ${indeks}`}: ${item.nama}`, permanen: true };
         }).filter((item, indeks, semua) => indeks === semua.findIndex((lain) => lain.kode === item.kode && lain.label === item.label));
     }
 
@@ -309,6 +332,41 @@
         }
     }
 
+    function adaKendaraanUmum(langkah) {
+        return langkah.some((item) => item.line !== "OJEK" && item.line !== "JALAN");
+    }
+
+    function kunciGaris(segmen) {
+        const ujung = (titik) => titik.map((nilai) => nilai.toFixed(6)).join(",");
+        return [segmen.moda, ujung(segmen.koordinat[0]), ujung(segmen.koordinat[segmen.koordinat.length - 1])];
+    }
+
+    async function lengkapiGaris(hasil) {
+        const nomor = ++nomorGaris;
+        const detail = daftarDetailTahap(hasil);
+        const aktif = alternatifAktif !== null ? hasil.alternatif[alternatifAktif].segmen_peta : detail.flatMap((tahap) => tahap.ai.segmen_peta);
+        const daftar = [...aktif, ...detail.flatMap((tahap) => tahap.baseline.segmen_peta)].filter((segmen) => segmen.cari_garis);
+        const diminta = daftar.map((segmen) => ({ segmen, bagian: kunciGaris(segmen) }));
+        for (const { segmen, bagian } of diminta) {
+            const kunci = bagian.join("|");
+            if (!garisJalan.has(kunci)) {
+                try {
+                    const jawaban = await J.ambilJson(`/api/garis-jalan?${new URLSearchParams({ moda: bagian[0], asal: bagian[1], tujuan: bagian[2] })}`);
+                    if (jawaban.koordinat) garisJalan.set(kunci, jawaban.koordinat);
+                } catch (galat) {
+                    continue;
+                }
+                if (nomor !== nomorGaris || hasil !== hasilTerakhir) return;
+            }
+            const koordinat = garisJalan.get(kunci);
+            if (!koordinat) continue;
+            segmen.koordinat = koordinat;
+            segmen.cari_garis = false;
+            const keluar = aktif.includes(segmen) && !peta.peta.getBounds().contains(L.latLngBounds(koordinat));
+            renderPeta(hasil, keluar && !petaDigeser);
+        }
+    }
+
     function renderLencana(hasil) {
         const ml = hasil.prediksi_ml || {};
         const live = hasil.lalu_lintas_live || {};
@@ -317,7 +375,7 @@
         const periode = p.akhir_pekan ? "Akhir Pekan" : p.periode.startsWith("jam sibuk") ? "Jam Sibuk" : "Jam Normal";
         const level = hasil.total.kepadatan_level;
         const kelas = J.tingkatKepadatan({ Sepi: 0, Lengang: 0, Sedang: 60, Padat: 90 }[level]).kelas;
-        const chipMl = ml.aktif
+        const chipMl = ml.aktif && daftarDetailTahap(hasil).some((tahap) => adaKendaraanUmum(tahap.ai.langkah))
             ? `<span class="chip-ml ${kelas}"><span class="label-ml">Prediksi ML</span> (${periode}, ${J.amankanHtml(p.jam_teks)}): Kepadatan <strong>${J.amankanHtml(level)}</strong> • Akurasi model ${J.formatAngka(ml.akurasi_level_persen)}% · ${J.amankanHtml((ml.model_kepadatan || "").replace(" (Gradient Boosting)", ""))}</span>`
             : "";
         let chipLive = "";
@@ -348,7 +406,7 @@
                 <span class="durasi-rute">${J.formatDurasi(item.waktu_menit)}</span>
                 <span class="catatan-kecil">tiba ±${item.waktu_tiba} · ${J.formatRupiah(item.tarif)} · ${item.transit}× transit</span>
                 <span class="ringkas-line">${chipLangkah(item.langkah)}</span>
-                ${J.lencanaLevel(item.kepadatan.level)}
+                ${adaKendaraanUmum(item.langkah) ? J.lencanaLevel(item.kepadatan.level) : ""}
             </button>`;
         }).join("")}</div>`;
     }
@@ -401,12 +459,12 @@
         if (satuTahap) {
             penjelasan = `<p>${status.teks()} ${J.amankanHtml(tahap.xai.ringkasan)}</p>${teksKeyakinan}<details class="alasan-xai"><summary>Kenapa rute ini?</summary><ul>${tahap.xai.alasan.map((alasan) => `<li>${J.amankanHtml(alasan)}</li>`).join("")}</ul></details>`;
         } else if (opt) {
-            penjelasan = `<p>${opt.urutan_berubah ? "JakaRoute mengubah urutan mampirmu" : "Urutan yang kamu masukkan sudah yang tercepat"}: ${hasil.titik.map((titik) => `<strong>${J.amankanHtml(titik.nama)}</strong>`).join(" → ")}.</p>
+            penjelasan = `<p>${opt.urutan_berubah ? "JakaRoute mengubah urutan tujuanmu" : "Urutan yang kamu masukkan sudah yang tercepat"}: ${hasil.titik.map((titik) => `<strong>${J.amankanHtml(titik.nama)}</strong>`).join(" → ")}.</p>
                 <p class="catatan-kecil">Urutan dicari dengan Simulated Annealing (${J.formatAngka(opt.jumlah_iterasi_sa, 0)} percobaan) dan ${opt.sama_dengan_brute_force ? `sudah dicek dengan memeriksa semua ${J.formatAngka(opt.jumlah_urutan_dicek_brute_force, 0)} kemungkinan urutan: hasilnya sama, jadi ini urutan terbaik.` : "hampir sama dengan urutan terbaik dari pemeriksaan semua kemungkinan."} Jam berangkat tiap tahap ikut bergeser sesuai perkiraan tiba.</p>`;
         } else {
             penjelasan = `<p>Rute disusun berurutan: ${hasil.titik.map((titik) => `<strong>${J.amankanHtml(titik.nama)}</strong>`).join(" → ")}. Jam berangkat tiap tahap otomatis digeser sesuai perkiraan tiba di tahap sebelumnya.</p>`;
         }
-        const waktuBerangkat = hasil.waktu_berangkat && hasil.waktu_berangkat.sekarang ? `berangkat sekarang (${p.jam_teks})` : `${J.amankanHtml(p.kategori_hari)} ${p.jam_teks}`;
+        const waktuBerangkat = hasil.waktu_berangkat && hasil.waktu_berangkat.sekarang ? `berangkat sekarang (${p.jam_teks})` : `${J.amankanHtml(hasil.teks_tanggal)} ${p.jam_teks}`;
         document.getElementById("ringkasan-hasil").innerHTML = `
             <div class="kepala-ringkasan">
                 <span class="lencana-keputusan ${status.kelas}">${status.judul}</span>
@@ -459,7 +517,7 @@
             baris = hasil.tahapan.map((tahap) => ({ nomor: tahap.nomor, rute: `${tahap.asal} → ${tahap.tujuan}`, moda: tahap.moda, waktu: tahap.waktu_menit, level: tahap.kepadatan.level, catatan: `berangkat ±${tahap.berangkat}` }));
         }
         document.getElementById("tabel-perjalanan").innerHTML = `
-            <thead><tr><th class="angka">Tahap</th><th>Asal → Tujuan</th><th>Moda / Koridor</th><th class="angka">Estimasi waktu</th><th>Status kepadatan ML</th></tr></thead>
+            <thead><tr><th class="angka">Tahap</th><th>Asal → Tujuan</th><th>Transportasi</th><th class="angka">Estimasi waktu</th><th>Status kepadatan ML</th></tr></thead>
             <tbody>${baris.map((item) => `<tr>
                 <td class="angka"><span class="nomor-urut">${item.nomor}</span></td>
                 <td><strong>${J.amankanHtml(item.rute)}</strong>${item.catatan ? `<span class="catatan-kecil blok">${J.amankanHtml(item.catatan)}</span>` : ""}</td>
@@ -467,7 +525,7 @@
                 <td class="angka">${J.formatDurasi(item.waktu)}</td>
                 <td>${item.level ? J.lencanaLevel(item.level) : '<span class="catatan-kecil">—</span>'}</td>
             </tr>`).join("")}</tbody>
-            <tfoot><tr><td></td><td><strong>Total</strong></td><td>${J.formatAngka(total.jarak_km)} km · ${total.transit}× transit · ${J.formatRupiah(total.tarif)}</td><td class="angka"><strong>${J.formatDurasi(total.waktu_menit)}</strong></td><td>${J.lencanaLevel(total.kepadatan_level)}</td></tr></tfoot>`;
+            <tfoot><tr><td></td><td><strong>Total</strong></td><td>${J.formatAngka(total.jarak_km)} km · ${total.transit}× transit · ${J.formatRupiah(total.tarif)}</td><td class="angka"><strong>${J.formatDurasi(total.waktu_menit)}</strong></td><td>${baris.some((item) => item.level) ? J.lencanaLevel(total.kepadatan_level) : ""}</td></tr></tfoot>`;
     }
 
     function renderPilihanTahap(hasil) {
@@ -556,7 +614,9 @@
             alternatifAktif = indeks;
         }
         renderPilihanRute(hasilTerakhir);
+        petaDigeser = false;
         renderPeta(hasilTerakhir, true);
+        lengkapiGaris(hasilTerakhir);
         renderTabelPerjalanan(hasilTerakhir);
     });
 
@@ -571,17 +631,6 @@
         jadwalkanCari(0);
     });
 
-    document.getElementById("contoh-rute").addEventListener("click", (kejadian) => {
-        const chip = kejadian.target.closest(".chip");
-        if (!chip) return;
-        hapusSemuaSinggah();
-        pilihAsal.atur(chip.dataset.asal);
-        pilihTujuan.atur(chip.dataset.tujuan);
-        (chip.dataset.singgah || "").split(",").filter(Boolean).forEach((kode) => tambahSinggah(kode, false));
-        elemen.saklarAturUrutan.checked = chip.dataset.atur === "1";
-        jadwalkanCari(0);
-    });
-
     elemen.pilihanTahap.addEventListener("click", (kejadian) => {
         const chip = kejadian.target.closest(".chip");
         if (!chip) return;
@@ -593,7 +642,7 @@
         document.querySelectorAll("[data-langkah]").forEach((lain) => { lain.classList.toggle("aktif", lain === tombol); lain.setAttribute("aria-selected", String(lain === tombol)); });
         renderTahap();
     }));
-    ["baseline", "ai", "jaringan"].forEach((nama) => document.getElementById(`tampil-${nama}`).addEventListener("change", (kejadian) => peta.aturTampil(nama, kejadian.target.checked)));
+    ["baseline", "ai", "jaringan", "tempat"].forEach((nama) => document.getElementById(`tampil-${nama}`).addEventListener("change", (kejadian) => peta.aturTampil(nama, kejadian.target.checked)));
 
     elemen.pilihanWaktu.addEventListener("click", (kejadian) => {
         const chip = kejadian.target.closest(".chip");
@@ -601,21 +650,15 @@
         aturModeWaktu(chip.dataset.waktu);
         jadwalkanCari(0);
     });
-    elemen.presetJam.addEventListener("click", (kejadian) => {
-        const chip = kejadian.target.closest(".chip");
-        if (!chip) return;
-        elemen.sliderJam.value = chip.dataset.jam;
+    elemen.pilihJam.addEventListener("change", () => {
+        jamAktif = Number(elemen.pilihJam.value);
         perbaruiJam();
         jadwalkanCari(0);
     });
-    elemen.pilihanHari.addEventListener("click", (kejadian) => {
-        const chip = kejadian.target.closest(".chip");
-        if (!chip) return;
-        aturHari(chip.dataset.hari);
-        perbaruiJam();
-        jadwalkanCari(0);
+    document.getElementById("pilih-peta").addEventListener("click", (kejadian) => {
+        const tombol = kejadian.target.closest("[data-peta]");
+        if (tombol) pilihJenisPeta(tombol.dataset.peta);
     });
-    elemen.sliderJam.addEventListener("input", () => { perbaruiJam(); jadwalkanCari(); });
     elemen.pilihPrioritas.addEventListener("change", () => { aturPrioritas(elemen.pilihPrioritas.value); jadwalkanCari(0); });
     elemen.saklarRamah.addEventListener("change", () => jadwalkanCari(0));
     elemen.saklarAturUrutan.addEventListener("change", () => jadwalkanCari(0));
@@ -631,7 +674,20 @@
         jadwalkanCari(0);
     });
     elemen.form.addEventListener("submit", (kejadian) => { kejadian.preventDefault(); cariRute(); });
-    setInterval(perbaruiInfoSekarang, 30000);
+    document.getElementById("peta").addEventListener("pointerdown", () => { petaDigeser = true; });
+    document.getElementById("peta").addEventListener("wheel", () => { petaDigeser = true; }, { passive: true });
+
+    const tanggalDibuka = waktuJakarta().tanggal;
+    function perbaruiWaktu() {
+        if (waktuJakarta().tanggal !== tanggalDibuka) {
+            location.reload();
+            return;
+        }
+        perbaruiInfoSekarang();
+    }
+    setInterval(perbaruiWaktu, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) perbaruiWaktu(); });
+    pilihJenisPeta(localStorage.getItem("jakaroute-peta"));
 
     const parameter = J.bacaParameterUrl();
     const kodeValid = (kode) => Boolean(kode) && (daftarTitikMaster.some((titik) => titik.id === kode) || Boolean(J.titikDariKodeOsm(kode)));
@@ -640,8 +696,9 @@
     if (kodeValid(parameter.tujuan)) pilihTujuan.atur(parameter.tujuan);
     pecahSinggah(parameter.singgah || "").filter(kodeValid).slice(0, jaringan.batas_titik_singgah).forEach((kode) => tambahSinggah(kode, false));
     elemen.saklarAturUrutan.checked = parameter.atur === "1";
-    if (parameter.jam && !Number.isNaN(Number(parameter.jam))) elemen.sliderJam.value = parameter.jam;
-    aturHari(parameter.hari === "akhir_pekan" ? "akhir_pekan" : "hari_kerja");
+    const jamUrl = Number(parameter.jam);
+    if (parameter.jam && jamUrl >= 0 && jamUrl < 24) jamAktif = (Math.round(jamUrl * 2) / 2) % 24;
+    aturTanggal(parameter.tanggal, parameter.hari);
     aturPrioritas(parameter.prioritas || "seimbang");
     elemen.saklarRamah.checked = parameter.ramah === "1";
     perbaruiNomorSinggah();

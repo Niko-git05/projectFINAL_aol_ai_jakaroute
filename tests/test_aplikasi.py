@@ -1,8 +1,11 @@
 import itertools
 import random
 import sys
+import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -10,10 +13,43 @@ import evaluasi_model
 import lalu_lintas_live
 import mesin_rute
 import pencarian_lokasi
+import rute_jalan
 from aplikasi import aplikasi
 
 JAM_UJI = [7.5, 12.0, 17.5, 21.0]
 TOLERANSI = 1e-6
+FOLDER_SEMENTARA = tempfile.TemporaryDirectory()
+PENGGANTI = [
+    mock.patch.object(rute_jalan, "minta_valhalla", side_effect=OSError("tanpa internet")),
+    mock.patch.object(rute_jalan, "lokasi_berkas_cache", return_value=Path(FOLDER_SEMENTARA.name) / "cache_jalan.json"),
+    mock.patch.object(rute_jalan, "JEDA_MINIMUM_DETIK", 0.0),
+]
+
+
+def setUpModule():
+    for pengganti in PENGGANTI:
+        pengganti.start()
+
+
+def tearDownModule():
+    for pengganti in PENGGANTI:
+        pengganti.stop()
+    FOLDER_SEMENTARA.cleanup()
+
+
+def kosongkan_rute_jalan():
+    for bagian in rute_jalan._CACHE.values():
+        bagian.clear()
+    rute_jalan._STATUS.update({"berikutnya": 0.0, "gagal_terakhir": -rute_jalan.JEDA_SETELAH_GAGAL_DETIK})
+
+
+def akses_sia_sia(daftar_jalur):
+    sudah_naik = False
+    for indeks, jalur in enumerate(daftar_jalur):
+        if jalur["line"] == mesin_rute.LINE_OJEK and indeks and not sudah_naik:
+            return True
+        sudah_naik = sudah_naik or mesin_rute.naik_kendaraan(jalur)
+    return len(daftar_jalur) > 1 and not sudah_naik
 
 
 def sampel_pasangan(jumlah, benih=3):
@@ -284,6 +320,100 @@ class UjiTitikTempat(unittest.TestCase):
         self.assertEqual(hasil["simulated_annealing"]["urutan_kode"][-1], "bekasi")
 
 
+class UjiOjek(unittest.TestCase):
+    def test_tempat_berdekatan_naik_ojek_langsung(self):
+        hasil = mesin_rute.rencanakan_perjalanan("lokasi:central_park", "lokasi:glodok", 17.5)
+        self.assertEqual([item["line"] for item in hasil["ai"]["langkah"]], ["OJEK"])
+        self.assertIn("ojek langsung", hasil["xai"]["ringkasan"])
+        umum = [item for item in hasil["alternatif"] if "Angkutan umum" in item["label"]]
+        self.assertEqual(len(umum), 1)
+        self.assertTrue(any(not item["akses"] for item in umum[0]["langkah"]))
+
+    def test_akses_selalu_disambung_angkutan_umum(self):
+        bobot = mesin_rute.buat_bobot()
+        tempat = [f"lokasi:{kode}" for kode in mesin_rute.muat_lokasi_populer()]
+        acak = random.Random(7)
+        for _ in range(120):
+            asal, tujuan = acak.sample(tempat, 2)
+            with mesin_rute.graf_dengan_titik(asal, tujuan):
+                cepat = mesin_rute.cari_rute_informasi(asal, tujuan, 7.5, bobot, simpan_log=False)["jalur"]
+                pendek = mesin_rute.cari_rute_jarak_terpendek(asal, tujuan)
+            self.assertFalse(akses_sia_sia(cepat), f"{asal} {tujuan}")
+            self.assertFalse(akses_sia_sia(pendek["jalur"]), f"{asal} {tujuan}")
+            self.assertAlmostEqual(sum(item["jarak_km"] for item in pendek["jalur"]), pendek["jarak_km"], places=6)
+
+    def test_ojek_tidak_melewati_tujuan(self):
+        self.assertEqual(mesin_rute.saring_akses({"a": 2.0, "b": 2.9, "c": 5.0}, 6.0), {"a": 2.0, "b": 2.9})
+        self.assertEqual(mesin_rute.saring_akses({"a": 4.0, "b": 5.0}, 6.0), {"a": 4.0})
+        hasil = mesin_rute.rencanakan_rute("lokasi:kota_tua", "lokasi:grand_indonesia", 9.5)
+        ojek = sum(item["jarak_km"] for item in hasil["ai"]["langkah"] if item["line"] == "OJEK")
+        self.assertLess(ojek, 5)
+
+    def test_perjalanan_jauh_tetap_naik_angkutan_umum(self):
+        hasil = mesin_rute.rencanakan_rute("lokasi:mall_alam_sutera", "lokasi:summarecon_mall_bekasi", 7.5)
+        self.assertTrue(any(not item["akses"] for item in hasil["ai"]["langkah"]))
+
+
+class UjiRuteJalan(unittest.TestCase):
+    def setUp(self):
+        kosongkan_rute_jalan()
+        self.addCleanup(kosongkan_rute_jalan)
+        self.klien = aplikasi.test_client()
+
+    def test_jarak_jalan_dipakai_untuk_ojek(self):
+        def peminta(layanan, isi, batas):
+            self.assertLessEqual(len(isi["sources"]) * len(isi["targets"]), rute_jalan.BATAS_SEL_MATRIKS)
+            return {"sources_to_targets": {"distances": [[8.5] * len(isi["targets"]) for _ in isi["sources"]]}}
+
+        titik = ["lokasi:central_park", "lokasi:glodok"]
+        jarak = rute_jalan.muat_jarak_jalan(titik, peminta)
+        with mesin_rute.pakai_jarak_jalan(jarak):
+            self.assertEqual(mesin_rute.rencanakan_rute(*titik, 12.0)["ai"]["jarak_km"], 8.5)
+        tiruan = mock.Mock(side_effect=AssertionError("seharusnya dari cache"))
+        self.assertEqual(rute_jalan.muat_jarak_jalan(titik, tiruan), jarak)
+        tiruan.assert_not_called()
+        banyak = [f"lokasi:{kode}" for kode in list(mesin_rute.muat_lokasi_populer())[:8]]
+        hasil = rute_jalan.muat_jarak_jalan(banyak, peminta)
+        self.assertEqual(hasil[(banyak[0], banyak[7])], hasil[(banyak[7], banyak[0])])
+
+    def test_layanan_mati_tetap_memberi_rute(self):
+        self.assertIsNone(rute_jalan.muat_jarak_jalan(["lokasi:central_park", "lokasi:glodok"]))
+        respons = self.klien.post("/api/rute", json={"asal": "lokasi:central_park", "tujuan": "lokasi:glodok", "jam": 9})
+        self.assertEqual(respons.status_code, 200)
+        self.assertGreater(respons.get_json()["total"]["jarak_km"], 5)
+        garis = self.klien.get("/api/garis-jalan?moda=OJEK&asal=-6.17,106.79&tujuan=-6.14,106.81")
+        self.assertEqual((garis.status_code, garis.get_json()), (200, {"koordinat": None}))
+
+    def test_garis_jalan_mengikuti_bentuk_jalan(self):
+        jawaban = {"trip": {"legs": [{"shape": ""}], "summary": {"length": 9.0}}}
+        with mock.patch.object(rute_jalan, "urai_polyline", return_value=[(-6.171, 106.79), (-6.171, 106.8), (-6.15, 106.8)]):
+            garis = rute_jalan.muat_garis_jalan((-6.17, 106.79), (-6.14, 106.81), "OJEK", lambda *_: jawaban)
+        self.assertEqual(garis["koordinat"][0], [-6.17, 106.79])
+        self.assertEqual(garis["koordinat"][-1], [-6.14, 106.81])
+        self.assertIn([-6.171, 106.8], garis["koordinat"])
+        self.assertEqual([tuple(round(nilai, 3) for nilai in titik) for titik in rute_jalan.urai_polyline("_p~iF~ps|U_ulLnnqC_mqNvxq`@", 5)], [(38.5, -120.2), (40.7, -120.95), (43.252, -126.453)])
+
+    def test_permintaan_garis_dibatasi(self):
+        for alamat in (
+            "moda=OJEK&asal=48.85,2.35&tujuan=-6.14,106.81", "moda=OJEK&asal=abc&tujuan=-6.14,106.81", "moda=OJEK&asal=nan,nan&tujuan=-6.14,106.81",
+            "moda=MOBIL&asal=-6.17,106.79&tujuan=-6.14,106.81", "moda=JALAN&asal=-6.17,106.79&tujuan=-6.6,106.8", "",
+        ):
+            self.assertEqual(self.klien.get(f"/api/garis-jalan?{alamat}").status_code, 400, alamat)
+
+    def test_garis_jaringan_menyambung_stasiun(self):
+        data = mesin_rute.ambil_data_jaringan()
+        simpul = {item["id"]: item for item in data["simpul"]}
+        panjang = 0
+        for jalur in data["jalur"]:
+            for kode, titik in ((jalur["asal"], jalur["koordinat"][0]), (jalur["tujuan"], jalur["koordinat"][-1])):
+                self.assertAlmostEqual(simpul[kode]["lat"], titik[0], places=4)
+                self.assertAlmostEqual(simpul[kode]["lng"], titik[1], places=4)
+            if jalur["moda"] in ("KRL", "MRT", "LRT"):
+                self.assertEqual(len(jalur["koordinat"]), 2)
+            panjang += jalur["moda"] == "TJ" and len(jalur["koordinat"]) > 2
+        self.assertGreater(panjang, 45)
+
+
 class UjiLaluLintasLive(unittest.TestCase):
     def tearDown(self):
         lalu_lintas_live._CACHE.update({"data": None, "waktu": 0.0, "gagal_terakhir": 0.0})
@@ -446,6 +576,16 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertIn('id="pilih-prioritas"', beranda)
         self.assertIn("Contoh: Mall Alam Sutera", beranda)
         self.assertNotIn("Terlengang", beranda)
+        self.assertEqual(beranda.count('data-kategori='), 15)
+        self.assertIn("+ Tambah tujuan", beranda)
+        self.assertIn('id="panel-kalender"', beranda)
+        self.assertNotIn("label-periode", beranda)
+        self.assertNotIn("Tambah singgah", beranda)
+        tentang = self.klien.get("/tentang").get_data(as_text=True)
+        self.assertLess(tentang.index('id="analisis-model"'), tentang.index('id="tentang-jakaroute"'))
+        self.assertIn('id="pilih-jam"', beranda)
+        self.assertIn('id="pilih-peta"', beranda)
+        self.assertNotIn("keadaan-kosong", beranda)
 
     def test_api_jaringan_dan_kepadatan(self):
         self.assertEqual(self.klien.get("/api/jaringan").status_code, 200)
@@ -455,6 +595,44 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertEqual(self.klien.get("/api/kepadatan?jam=7.5&kategori_hari=libur").status_code, 400)
         self.assertEqual(self.klien.get("/api/kepadatan?jam=abc").status_code, 400)
         self.assertEqual(self.klien.get("/api/kepadatan?jam=30").status_code, 400)
+
+    def test_kemacetan_koridor_bus(self):
+        jaringan = self.klien.get("/api/jaringan").get_json()
+        kunci = {"|".join([jalur["line"], *sorted((jalur["asal"], jalur["tujuan"]))]) for jalur in jaringan["jalur"] if jalur["moda"] == "TJ"}
+        sore = self.klien.get("/api/kepadatan?jam=17.5&kategori_hari=senin").get_json()["kemacetan"]
+        malam = self.klien.get("/api/kepadatan?jam=22&kategori_hari=senin").get_json()["kemacetan"]
+        self.assertEqual(set(sore), kunci)
+        self.assertGreaterEqual(min(malam.values()), 1.0)
+        self.assertGreater(sum(sore.values()), sum(malam.values()))
+
+    def test_nama_hari_dipetakan_ke_kategori(self):
+        for nama, akhir_pekan in (("senin", False), ("jumat", False), ("sabtu", True), ("Minggu", True)):
+            data = self.klien.get(f"/api/kepadatan?jam=7.5&kategori_hari={nama}").get_json()
+            self.assertEqual(data["akhir_pekan"], akhir_pekan, nama)
+
+    def test_tanggal_14_hari_ke_depan(self):
+        sekarang = datetime(2026, 12, 15, 10, 0, tzinfo=lalu_lintas_live.ZONA_WIB)
+        with mock.patch.object(lalu_lintas_live, "waktu_sekarang_wib", return_value=sekarang):
+            pola = {tanggal: self.klien.get(f"/api/kepadatan?jam=7.5&tanggal=2026-12-{tanggal}").get_json()["akhir_pekan"] for tanggal in (15, 19, 24, 25, 28, 29)}
+            self.assertEqual(pola, {15: False, 19: True, 24: True, 25: True, 28: False, 29: False})
+            for salah in ("2026-12-14", "2026-12-30", "25-12-2026", "besok"):
+                self.assertEqual(self.klien.get(f"/api/kepadatan?jam=7.5&tanggal={salah}").status_code, 400, salah)
+            isi = {"asal": "bogor", "tujuan": "sudirman", "jam": 10}
+            status = {tanggal: self.klien.post("/api/rute", json={**isi, "tanggal": tanggal}).get_json()["waktu_berangkat"]["sekarang"] for tanggal in ("2026-12-15", "2026-12-16", "2026-12-22")}
+        self.assertEqual(status, {"2026-12-15": True, "2026-12-16": False, "2026-12-22": False})
+
+    def test_berangkat_sekarang_saat_libur(self):
+        natal = datetime(2026, 12, 25, 8, 0, tzinfo=lalu_lintas_live.ZONA_WIB)
+        with mock.patch.object(lalu_lintas_live, "waktu_sekarang_wib", return_value=natal):
+            hasil = self.klien.post("/api/rute", json={"asal": "bogor", "tujuan": "sudirman", "berangkat_sekarang": True}).get_json()
+        self.assertTrue(hasil["waktu_berangkat"]["akhir_pekan"])
+
+    def test_hari_lain_tidak_dianggap_sekarang(self):
+        isi = {"asal": "bogor", "tujuan": "sudirman", "jam": 10}
+        selasa_pagi = datetime(2026, 12, 15, 10, 0, tzinfo=lalu_lintas_live.ZONA_WIB)
+        with mock.patch.object(lalu_lintas_live, "waktu_sekarang_wib", return_value=selasa_pagi):
+            sekarang = {hari: self.klien.post("/api/rute", json={**isi, "kategori_hari": hari}).get_json()["waktu_berangkat"]["sekarang"] for hari in ("selasa", "senin", "sabtu", "hari_kerja")}
+        self.assertEqual(sekarang, {"selasa": True, "senin": False, "sabtu": False, "hari_kerja": True})
 
     def test_api_rute(self):
         respons = self.klien.post("/api/rute", json={"asal": "bogor", "tujuan": "blok_m_mrt", "jam": 7.5, "prioritas": "seimbang"})

@@ -35,6 +35,7 @@ BATAS_LEVEL_KEPADATAN = ((0.50, "Sepi"), (0.75, "Sedang"), (2.0, "Padat"))
 _STATUS_PREDIKSI_ML = {"aktif": True}
 _GRAF_KONTEKS = ContextVar("graf_konteks", default=None)
 _LALU_LINTAS_LIVE = ContextVar("lalu_lintas_live", default=None)
+_JARAK_JALAN = ContextVar("jarak_jalan", default=None)
 LINE_OJEK = "OJEK"
 MODA_TANPA_NAIK = (LINE_JALAN, LINE_OJEK)
 PREFIKS_LOKASI = "lokasi:"
@@ -42,8 +43,10 @@ PREFIKS_OSM = "osm:"
 BATAS_JALAN_KAKI_AKSES_KM = 1.2
 FAKTOR_JALAN_KAKI = 1.3
 KECEPATAN_JALAN_KAKI_KMJ = 4.5
-FAKTOR_JALAN_OJEK = 1.35
+FAKTOR_JALAN_OJEK = 1.6
 KECEPATAN_OJEK_KMJ = 24.0
+BATAS_OJEK_LANGSUNG_KM = 5.0
+PORSI_OJEK_KE_STASIUN = 0.5
 RADIUS_AKSES_KM = 10.0
 JUMLAH_AKSES_TERDEKAT = 3
 PROFIL_JALAN_RAYA = "TJ"
@@ -52,6 +55,7 @@ TARIF_OJEK_MINIMUM = 11000
 TARIF_OJEK_PER_KM = 2700
 JARAK_TARIF_MINIMUM_OJEK_KM = 4.0
 PENGALI_PENALTI_ALTERNATIF = 1.6
+PENGALI_OJEK_ANGKUTAN_UMUM = 2.0
 JUMLAH_PERCOBAAN_ALTERNATIF = 5
 BATAS_WAKTU_ALTERNATIF = 1.5
 DATA_LINE_AKSES = {
@@ -182,6 +186,28 @@ def muat_lokasi_populer():
     return {item["id"]: item for item in json.loads(lokasi.read_text(encoding="utf-8"))["lokasi"]}
 
 
+@lru_cache(maxsize=1)
+def muat_garis_jaringan():
+    lokasi = FOLDER_DATA / "garis_jalan.json"
+    if not lokasi.exists():
+        return {}
+    return json.loads(lokasi.read_text(encoding="utf-8"))["garis"]
+
+
+def koordinat_jalur(jalur, asal, tujuan):
+    garis = muat_garis_jaringan()
+    if jalur["moda"] in ("TJ", "JALAN"):
+        searah = garis.get(f"{jalur['line']}|{jalur['asal']}|{jalur['tujuan']}")
+        berlawanan = garis.get(f"{jalur['line']}|{jalur['tujuan']}|{jalur['asal']}")
+        if searah or berlawanan:
+            return searah or berlawanan[::-1]
+    return [[asal["lat"], asal["lng"]], [tujuan["lat"], tujuan["lng"]]]
+
+
+def di_dalam_jabodetabek(lat, lng):
+    return -6.9 <= lat <= -5.8 and 106.2 <= lng <= 107.4
+
+
 def kode_osm(lat, lng, nama):
     return f"{PREFIKS_OSM}{float(lat):.6f},{float(lng):.6f}:{nama}"
 
@@ -199,7 +225,7 @@ def urai_titik_tempat(kode):
         lat, lng = float(lat_teks), float(lng_teks)
     except ValueError:
         raise ValueError(f"Koordinat '{kode}' tidak valid") from None
-    if not (-6.9 <= lat <= -5.8 and 106.2 <= lng <= 107.4):
+    if not di_dalam_jabodetabek(lat, lng):
         raise ValueError("Lokasi berada di luar wilayah Jabodetabek")
     return {"id": kode, "nama": nama.strip()[:120] or f"Titik {lat:.4f}, {lng:.4f}", "lat": lat, "lng": lng, "kota": "", "kategori": "osm"}
 
@@ -254,13 +280,40 @@ def buat_jalur_akses(asal, tujuan, jarak_garis_km, arah_masuk_kota):
         jarak = max(0.05, jarak_garis_km * FAKTOR_JALAN_KAKI)
         line, moda, kecepatan = LINE_JALAN, "JALAN", KECEPATAN_JALAN_KAKI_KMJ
     else:
-        jarak = jarak_garis_km * FAKTOR_JALAN_OJEK
+        jarak_nyata = (_JARAK_JALAN.get() or {}).get((asal, tujuan))
+        jarak = max(jarak_garis_km, jarak_nyata) if jarak_nyata else jarak_garis_km * FAKTOR_JALAN_OJEK
         line, moda, kecepatan = LINE_OJEK, "OJEK", KECEPATAN_OJEK_KMJ
     return {
         "asal": asal, "tujuan": tujuan, "line": line, "moda": moda,
         "jarak_km": round(jarak, 3), "waktu_dasar_menit": round(jarak / kecepatan * 60, 3), "tingkat_tangga": 0,
         "profil_kemacetan": PROFIL_JALAN_RAYA if line == LINE_OJEK else "JALAN", "arah_masuk_kota": arah_masuk_kota, "akses": True,
     }
+
+
+def saring_akses(akses, jarak_perjalanan_km):
+    terdekat = min(akses.values())
+    batas = max(BATAS_JALAN_KAKI_AKSES_KM, terdekat, jarak_perjalanan_km * PORSI_OJEK_KE_STASIUN)
+    return {kode: km for kode, km in akses.items() if km <= batas}
+
+
+def tambah_akses_langsung(graf, asal, tujuan, akses_asal, akses_tujuan):
+    if asal == tujuan or asal not in graf["simpul"] or tujuan not in graf["simpul"] or tujuan in akses_asal or asal in akses_tujuan:
+        return
+    awal, akhir = graf["simpul"][asal], graf["simpul"][tujuan]
+    km = hitung_jarak_haversine_km(awal["lat"], awal["lng"], akhir["lat"], akhir["lng"])
+    jarak_ke_stasiun = min(akses_asal.values(), default=0.0) + min(akses_tujuan.values(), default=0.0)
+    if km <= BATAS_OJEK_LANGSUNG_KM or km <= jarak_ke_stasiun:
+        graf["tetangga"][asal] = graf["tetangga"][asal] + [buat_jalur_akses(asal, tujuan, km, akhir["jarak_pusat_km"] < awal["jarak_pusat_km"])]
+
+
+def rute_memuat_tempat(graf, asal, tujuan):
+    return any(graf["simpul"][kode].get("virtual") for kode in (asal, tujuan))
+
+
+def langkah_sia_sia(jalur, tujuan, di_titik_awal, sudah_naik):
+    if di_titik_awal or sudah_naik or naik_kendaraan(jalur):
+        return False
+    return jalur["line"] == LINE_OJEK or jalur["tujuan"] == tujuan
 
 
 @contextmanager
@@ -276,26 +329,28 @@ def graf_dengan_titik(asal, tujuan):
     dasar = muat_graf_dasar()
     pusat = dasar["profil"]["pusat_kota"]
     graf = {**dasar, "simpul": dict(dasar["simpul"]), "tetangga": dict(dasar["tetangga"]), "line": {**dasar["line"], **DATA_LINE_AKSES}}
+    akses_asal = {}
+    akses_tujuan = {}
+    awal, akhir = info_titik(asal), info_titik(tujuan)
+    jarak_perjalanan = hitung_jarak_haversine_km(awal["lat"], awal["lng"], akhir["lat"], akhir["lng"])
     if adalah_titik_tempat(asal):
         data = urai_titik_tempat(asal)
         virtual = buat_simpul_virtual(data, pusat)
         graf["simpul"][asal] = virtual
+        akses_asal = saring_akses(pilih_simpul_akses(data["lat"], data["lng"], dasar), jarak_perjalanan)
         graf["tetangga"][asal] = [
             buat_jalur_akses(asal, kode, km, graf["simpul"][kode]["jarak_pusat_km"] < virtual["jarak_pusat_km"])
-            for kode, km in pilih_simpul_akses(data["lat"], data["lng"], dasar).items()
+            for kode, km in akses_asal.items()
         ]
     if adalah_titik_tempat(tujuan):
         data = urai_titik_tempat(tujuan)
         virtual = buat_simpul_virtual(data, pusat)
         graf["simpul"][tujuan] = virtual
         graf["tetangga"].setdefault(tujuan, [])
-        for kode, km in pilih_simpul_akses(data["lat"], data["lng"], dasar).items():
+        akses_tujuan = saring_akses(pilih_simpul_akses(data["lat"], data["lng"], dasar), jarak_perjalanan)
+        for kode, km in akses_tujuan.items():
             graf["tetangga"][kode] = graf["tetangga"][kode] + [buat_jalur_akses(kode, tujuan, km, virtual["jarak_pusat_km"] < graf["simpul"][kode]["jarak_pusat_km"])]
-        if adalah_titik_tempat(asal) and asal != tujuan:
-            asal_data = graf["simpul"][asal]
-            km = hitung_jarak_haversine_km(asal_data["lat"], asal_data["lng"], data["lat"], data["lng"])
-            if km <= BATAS_JALAN_KAKI_AKSES_KM:
-                graf["tetangga"][asal] = graf["tetangga"][asal] + [buat_jalur_akses(asal, tujuan, km, False)]
+    tambah_akses_langsung(graf, asal, tujuan, akses_asal, akses_tujuan)
     token = _GRAF_KONTEKS.set(graf)
     try:
         yield graf
@@ -310,6 +365,15 @@ def pakai_lalu_lintas_live(data_live):
         yield
     finally:
         _LALU_LINTAS_LIVE.reset(token)
+
+
+@contextmanager
+def pakai_jarak_jalan(jarak_jalan):
+    token = _JARAK_JALAN.set(jarak_jalan)
+    try:
+        yield
+    finally:
+        _JARAK_JALAN.reset(token)
 
 
 def info_lalu_lintas_live():
@@ -593,6 +657,7 @@ def cari_rute_informasi(asal, tujuan, jam, bobot, bobot_heuristik=1.0, pakai_heu
     graf = muat_graf()
     waktu_mulai = time.perf_counter()
     pencacah = itertools.count()
+    ada_tempat = rute_memuat_tempat(graf, asal, tujuan)
     keadaan_awal = (asal, None, False)
     nilai_h_awal = hitung_heuristik(asal, tujuan, bobot) if pakai_heuristik else 0.0
     antrean = [(bobot_heuristik * nilai_h_awal, next(pencacah), 0.0, keadaan_awal)]
@@ -632,6 +697,8 @@ def cari_rute_informasi(asal, tujuan, jam, bobot, bobot_heuristik=1.0, pakai_heu
         for jalur in graf["tetangga"][kode_simpul]:
             if jalur["line"] == LINE_JALAN and line_sekarang == LINE_JALAN:
                 continue
+            if ada_tempat and langkah_sia_sia(jalur, tujuan, line_sekarang is None, sudah_naik):
+                continue
             rincian = hitung_rincian_langkah(line_sekarang, sudah_naik, jalur, jam, bobot, kondisi)
             keadaan_baru = (jalur["tujuan"], jalur["line"], sudah_naik or naik_kendaraan(jalur))
             nilai_g_baru = nilai_g + rincian["biaya"] * (pengali_jalur.get((jalur["asal"], jalur["tujuan"], jalur["line"]), 1.0) if pengali_jalur else 1.0)
@@ -669,16 +736,20 @@ def cari_rute_jarak_terpendek(asal, tujuan):
     graf = muat_graf()
     waktu_mulai = time.perf_counter()
     pencacah = itertools.count()
-    antrean = [(0.0, next(pencacah), asal)]
-    jarak_terbaik = {asal: 0.0}
-    induk = {asal: None}
+    ada_tempat = rute_memuat_tempat(graf, asal, tujuan)
+    keadaan_awal = (asal, False)
+    antrean = [(0.0, next(pencacah), keadaan_awal)]
+    jarak_terbaik = {keadaan_awal: 0.0}
+    induk = {keadaan_awal: None}
+    keadaan_akhir = None
     sudah_diperluas = set()
     log_iterasi = []
     while antrean:
-        jarak, _, kode_simpul = heapq.heappop(antrean)
-        if kode_simpul in sudah_diperluas:
+        jarak, _, keadaan = heapq.heappop(antrean)
+        if keadaan in sudah_diperluas:
             continue
-        sudah_diperluas.add(kode_simpul)
+        sudah_diperluas.add(keadaan)
+        kode_simpul, sudah_naik = keadaan
         if len(log_iterasi) < BATAS_LOG_ITERASI:
             log_iterasi.append({
                 "langkah": len(sudah_diperluas),
@@ -692,26 +763,29 @@ def cari_rute_jarak_terpendek(asal, tujuan):
                 "tujuan_tercapai": kode_simpul == tujuan,
             })
         if kode_simpul == tujuan:
+            keadaan_akhir = keadaan
             break
         for jalur in graf["tetangga"][kode_simpul]:
+            if ada_tempat and langkah_sia_sia(jalur, tujuan, keadaan == keadaan_awal, sudah_naik):
+                continue
             jarak_baru = jarak + jalur["jarak_km"]
-            if jarak_baru + 1e-12 < jarak_terbaik.get(jalur["tujuan"], math.inf):
-                jarak_terbaik[jalur["tujuan"]] = jarak_baru
-                induk[jalur["tujuan"]] = kode_simpul
-                heapq.heappush(antrean, (jarak_baru, next(pencacah), jalur["tujuan"]))
+            keadaan_baru = (jalur["tujuan"], ada_tempat and (sudah_naik or naik_kendaraan(jalur)))
+            if jarak_baru + 1e-12 < jarak_terbaik.get(keadaan_baru, math.inf):
+                jarak_terbaik[keadaan_baru] = jarak_baru
+                induk[keadaan_baru] = keadaan
+                heapq.heappush(antrean, (jarak_baru, next(pencacah), keadaan_baru))
     durasi_ms = (time.perf_counter() - waktu_mulai) * 1000
-    if tujuan not in sudah_diperluas:
+    if keadaan_akhir is None:
         raise ValueError("Rute tidak ditemukan")
-    urutan = [tujuan]
+    urutan = [keadaan_akhir]
     while induk[urutan[-1]] is not None:
         urutan.append(induk[urutan[-1]])
-    urutan.reverse()
-    daftar_jalur = susun_jalur_dari_urutan(urutan)
+    daftar_jalur = susun_jalur_dari_urutan([kode for kode, _ in reversed(urutan)])
     return {
         "jalur": daftar_jalur,
-        "jarak_km": jarak_terbaik[tujuan],
+        "jarak_km": jarak_terbaik[keadaan_akhir],
         "jumlah_ekspansi": len(sudah_diperluas),
-        "jumlah_simpul_unik": len(sudah_diperluas),
+        "jumlah_simpul_unik": len({kode for kode, _ in sudah_diperluas}),
         "jumlah_dibangkitkan": next(pencacah),
         "durasi_ms": durasi_ms,
         "log_iterasi": log_iterasi,
@@ -894,7 +968,7 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
             jumlah_kepadatan_berbobot += rincian["kepadatan"] * rincian["waktu_tempuh"]
             waktu_berkepadatan += rincian["waktu_tempuh"]
         kandidat_padat = [(rincian["kepadatan"], jalur["asal"], "perjalanan")] if naik_kendaraan(jalur) else []
-        if rincian["naik_baru"]:
+        if rincian["naik_baru"] and naik_kendaraan(jalur):
             kandidat_padat.append((rincian["kepadatan_peron"], jalur["asal"], "transit" if rincian["transit"] else "naik"))
         for nilai, kode, jenis in kandidat_padat:
             if titik_terpadat is None or nilai > titik_terpadat["kepadatan"]:
@@ -976,11 +1050,13 @@ def susun_segmen_peta(langkah_detail):
         jalur = item["jalur"]
         asal = graf["simpul"][jalur["asal"]]
         tujuan = graf["simpul"][jalur["tujuan"]]
+        koordinat = koordinat_jalur(jalur, asal, tujuan)
         segmen.append({
             "line": jalur["line"],
             "moda": jalur["moda"],
             "warna": graf["line"][jalur["line"]]["warna"],
-            "koordinat": [[asal["lat"], asal["lng"]], [tujuan["lat"], tujuan["lng"]]],
+            "koordinat": koordinat,
+            "cari_garis": bool(jalur.get("akses")),
             "kepadatan": round(item["rincian"]["kepadatan"] * 100),
             "level": level_kepadatan(item["rincian"]["kepadatan"]),
         })
@@ -1103,6 +1179,12 @@ def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
             f"jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan {hasil_ai.get('jumlah_ekspansi', 0)} kemungkinan "
             f"dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan."
         )
+        if hasil_ai["langkah"] and all(langkah["line"] == LINE_OJEK for langkah in hasil_ai["langkah"]):
+            jarak_teks = f"{hasil_ai['jarak_km']:.1f}".replace(".", ",")
+            ringkasan = (
+                f"Naik ojek langsung ({jarak_teks} km) adalah pilihan terbaik pada pukul {jam_teks} ({periode}), "
+                f"karena kedua titik cukup dekat sehingga tidak perlu memutar ke stasiun atau halte dulu."
+            )
         if hasil_ai["titik_terpadat"]:
             alasan.append(f"Titik terpadat di rute ini {hasil_ai['titik_terpadat']['nama']} ({hasil_ai['titik_terpadat']['kepadatan']}%). Kalau bisa, berangkat di luar jam sibuk.")
     else:
@@ -1311,7 +1393,7 @@ def rencanakan_rute_berantai(daftar_titik, jam, prioritas="seimbang", ramah_disa
     if len(daftar_titik) < 2:
         raise ValueError("Minimal butuh titik asal dan tujuan")
     if len(daftar_titik) - 2 > BATAS_TITIK_SINGGAH:
-        raise ValueError(f"Maksimal {BATAS_TITIK_SINGGAH} titik singgah")
+        raise ValueError(f"Maksimal {BATAS_TITIK_SINGGAH} tujuan tambahan")
     for kode in daftar_titik:
         validasi_titik(kode)
     for kode_a, kode_b in zip(daftar_titik, daftar_titik[1:]):
@@ -1361,7 +1443,7 @@ def rute_alternatif(asal, tujuan, jam, prioritas_aktif="seimbang", ramah_disabil
     dilihat = {}
     pengali = {}
 
-    def tambah(jalur, kode, bobot):
+    def tambah(jalur, kode, bobot, wajib=False):
         kunci = kunci_rute(jalur)
         for langkah in kunci:
             pengali[langkah] = pengali.get(langkah, 1.0) * PENGALI_PENALTI_ALTERNATIF
@@ -1384,20 +1466,29 @@ def rute_alternatif(asal, tujuan, jam, prioritas_aktif="seimbang", ramah_disabil
             "kepadatan": hasil["status_kepadatan"],
             "segmen_peta": hasil["segmen_peta"],
         }
+        item["wajib"] = wajib
         dilihat[kunci] = item
         daftar.append(item)
 
-    with graf_dengan_titik(asal, tujuan):
+    with graf_dengan_titik(asal, tujuan) as graf:
         for kode in PRESET_PRIORITAS:
             bobot = buat_bobot(kode, ramah_disabilitas=ramah_disabilitas, akhir_pekan=akhir_pekan)
             tambah(cari_rute_informasi(asal, tujuan, jam, bobot, simpan_log=False)["jalur"], kode, bobot)
         bobot = buat_bobot(prioritas_aktif, ramah_disabilitas=ramah_disabilitas, akhir_pekan=akhir_pekan)
+        ojek_langsung = (asal, tujuan, LINE_OJEK)
+        if (ojek_langsung,) in dilihat:
+            hindari_ojek = {(jalur["asal"], jalur["tujuan"], LINE_OJEK): PENGALI_OJEK_ANGKUTAN_UMUM for daftar_jalur in graf["tetangga"].values() for jalur in daftar_jalur if jalur["line"] == LINE_OJEK}
+            hindari_ojek[ojek_langsung] = math.inf
+            try:
+                tambah(cari_rute_informasi(asal, tujuan, jam, bobot, simpan_log=False, pengali_jalur=hindari_ojek)["jalur"], None, bobot, wajib=True)
+            except ValueError:
+                pass
         for _ in range(JUMLAH_PERCOBAAN_ALTERNATIF):
             if len(daftar) >= batas + 1:
                 break
             tambah(cari_rute_informasi(asal, tujuan, jam, bobot, simpan_log=False, pengali_jalur=pengali)["jalur"], None, bobot)
     tercepat = min(item["waktu_menit"] for item in daftar)
-    daftar = [item for item in daftar if item["prioritas"] or item["waktu_menit"] <= tercepat * BATAS_WAKTU_ALTERNATIF]
+    daftar = [item for item in daftar if item["prioritas"] or item["wajib"] or item["waktu_menit"] <= tercepat * BATAS_WAKTU_ALTERNATIF]
     ukuran = {
         "Tercepat": lambda item: item["waktu_menit"],
         "Termurah": lambda item: item["tarif"],
@@ -1406,6 +1497,7 @@ def rute_alternatif(asal, tujuan, jam, prioritas_aktif="seimbang", ramah_disabil
     }
     for item in daftar:
         item["label"] = []
+    angkutan_umum = None
     if len(daftar) > 1:
         for label, fungsi in ukuran.items():
             nilai_terbaik = min(fungsi(item) for item in daftar)
@@ -1413,11 +1505,17 @@ def rute_alternatif(asal, tujuan, jam, prioritas_aktif="seimbang", ramah_disabil
                 for item in daftar:
                     if fungsi(item) == nilai_terbaik:
                         item["label"].append(label)
+    for item in daftar:
+        if item.pop("wajib"):
+            item["label"].append("Angkutan umum")
+            angkutan_umum = item
     daftar.sort(key=lambda item: item["waktu_menit"])
     aktif = next((item for item in daftar if prioritas_aktif in item["prioritas"]), None)
     terpilih = daftar[:batas]
-    if aktif and aktif not in terpilih:
-        terpilih = terpilih[:batas - 1] + [aktif]
+    penting = [item for item in (aktif, angkutan_umum) if item]
+    if any(item not in terpilih for item in penting):
+        lainnya = [item for item in daftar if item not in penting][:max(0, batas - len(penting))]
+        terpilih = [item for item in daftar if item in penting or item in lainnya]
     for item in terpilih:
         item["aktif"] = item is aktif
         item["label_prioritas"] = [PRESET_PRIORITAS[kode]["label"] for kode in item["prioritas"]]
@@ -1537,13 +1635,13 @@ def optimasi_multi_tujuan(asal, daftar_singgah, jam, prioritas="seimbang", ramah
     for kode in daftar_singgah:
         validasi_titik(kode)
     if asal in daftar_singgah:
-        raise ValueError("Titik singgah tidak boleh sama dengan titik asal")
+        raise ValueError("Tujuan tambahan tidak boleh sama dengan titik asal")
     if tujuan is not None:
         validasi_titik(tujuan)
         if tujuan in daftar_singgah:
-            raise ValueError("Titik singgah tidak boleh sama dengan tujuan akhir")
+            raise ValueError("Tujuan tambahan tidak boleh sama dengan tujuan akhir")
     if not 2 <= len(daftar_singgah) <= BATAS_TITIK_SINGGAH:
-        raise ValueError(f"Jumlah titik singgah harus 2 sampai {BATAS_TITIK_SINGGAH}")
+        raise ValueError(f"Jumlah tujuan tambahan harus 2 sampai {BATAS_TITIK_SINGGAH}")
     bobot = buat_bobot(prioritas, ramah_disabilitas=ramah_disabilitas, akhir_pekan=akhir_pekan)
     titik = [asal] + daftar_singgah
     if tujuan is not None and tujuan != asal:
@@ -1760,7 +1858,19 @@ def ambil_kepadatan_jaringan(jam, akhir_pekan=False):
         "periode": label_periode(jam),
         "akhir_pekan": bool(akhir_pekan),
         "simpul": {kode: round(hitung_kepadatan_simpul(kode, jam, akhir_pekan) * 100) for kode in graf["urutan_simpul"]},
+        "kemacetan": hitung_kemacetan_koridor(jam, akhir_pekan),
     }
+
+
+def hitung_kemacetan_koridor(jam, akhir_pekan=False):
+    koridor = {}
+    for daftar in muat_graf()["tetangga"].values():
+        for jalur in daftar:
+            if jalur["moda"] != "TJ":
+                continue
+            kunci = "|".join([jalur["line"], *sorted((jalur["asal"], jalur["tujuan"]))])
+            koridor[kunci] = max(koridor.get(kunci, 1.0), round(perkiraan_segmen(jalur, jam, akhir_pekan)["faktor"], 2))
+    return koridor
 
 
 def ringkas_kpi_evaluasi(evaluasi):
@@ -1794,7 +1904,7 @@ def ambil_data_jaringan():
     for jalur in graf["jalur"]:
         asal = graf["simpul"][jalur["asal"]]
         tujuan = graf["simpul"][jalur["tujuan"]]
-        jalur_peta.append({**jalur, "warna": graf["line"][jalur["line"]]["warna"], "koordinat": [[asal["lat"], asal["lng"]], [tujuan["lat"], tujuan["lng"]]]})
+        jalur_peta.append({**jalur, "warna": graf["line"][jalur["line"]]["warna"], "koordinat": koordinat_jalur(jalur, asal, tujuan)})
     return {
         "simpul": [{key: nilai for key, nilai in simpul.items() if key != "jarak_pusat_km"} for simpul in daftar_simpul],
         "line": graf["line"],

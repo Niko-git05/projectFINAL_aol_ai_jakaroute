@@ -8,6 +8,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
+import kalender
 import mesin_rute
 
 NAMA_VARIABEL_KUNCI = "TOMTOM_API_KEY"
@@ -41,7 +42,7 @@ def jam_sekarang_wib():
 
 
 def akhir_pekan_sekarang():
-    return waktu_sekarang_wib().weekday() >= 5
+    return kalender.pola_akhir_pekan(waktu_sekarang_wib().date())
 
 
 def berangkat_sekarang(jam, akhir_pekan):

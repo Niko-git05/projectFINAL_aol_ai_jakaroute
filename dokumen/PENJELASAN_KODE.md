@@ -45,7 +45,7 @@ model/laporan_ml.json        (metrik uji jujur, perbandingan model, feature impo
                      ┌──────────────────┼──────────────────────┐
                      ▼                  ▼                      ▼
               aplikasi.py        skrip/jalankan_evaluasi.py   tests/test_aplikasi.py
-         (Flask: 3 halaman +     (dokumen/hasil_evaluasi       (57 test: graf, heuristik,
+         (Flask: 3 halaman +     (dokumen/hasil_evaluasi       (71 test: graf, heuristik,
            11 endpoint JSON)       .md / .csv / .json)          optimalitas, ML, tempat, live, API)
                      │
                      ▼ JSON
@@ -234,7 +234,7 @@ Bila parameter `kondisi` diisi (dari `buat_kondisi_hari`), ruas memakai kondisi 
   - Lebih dari dua titik: `detail_tahap` (AI, baseline, keputusan, keyakinan, XAI per kaki), `tahapan`, dan `total` dengan `waktu_tiba`.
   - Titik berurutan yang sama ditolak.
 
-### 4.8 Urutan singgah terbaik
+### 4.8 Urutan tujuan terbaik
 
 - `hitung_biaya_urutan`, `daftar_tetangga_urutan` (swap + 2-opt).
 - `jalankan_hill_climbing`: pembanding *steepest-ascent*.
@@ -278,7 +278,8 @@ Selain model ML per ruas, keputusan akhir JakaRoute ("pindah dari rute terpendek
 - `tambah_header_keamanan`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`.
 - Validasi input:
   - `respons_error`, `ambil_json_permintaan`, `baca_bilangan`, `baca_boolean`;
-  - `baca_akhir_pekan` (`kategori_hari` harus `hari_kerja` atau `akhir_pekan`);
+  - `baca_akhir_pekan` (`kategori_hari` berisi nama hari `senin`–`minggu`, `hari_kerja`, atau `akhir_pekan`; nama hari dipetakan ke dua pola yang dikenal model ML). Bila ada `tanggal`, `kalender.baca_tanggal` memeriksa format dan rentang 14 hari, lalu libur nasional/cuti bersama dari `data/hari_libur.json` dihitung sebagai akhir pekan;
+  - `hari_sesuai_hari_ini` (hari yang dipilih harus sama dengan hari ini agar perjalanan dianggap "sekarang" dan memakai lalu lintas live);
   - `baca_daftar_kode` (daftar singgah).
 
   Semua `ValueError` diubah menjadi `400 {"pesan_error": ...}`.
@@ -290,11 +291,12 @@ Selain model ML per ruas, keputusan akhir JakaRoute ("pindah dari rute terpendek
   | Endpoint | Isi |
   |---|---|
   | `/api/jaringan` | simpul, ruas, lin, wilayah, info ML |
-  | `/api/kepadatan` | kepadatan per simpul pada `jam` dan `kategori_hari` |
-  | `/api/rute` | `asal`, `tujuan`, `singgah`, `jam`, `kategori_hari`, `berangkat_sekarang`, `prioritas`, `ramah_disabilitas`, `atur_urutan` → `rencanakan_perjalanan` di dalam `pakai_lalu_lintas_live`; menambah `waktu_berangkat` dan `status_live` |
+  | `/api/kepadatan` | kepadatan per simpul dan `kemacetan` per koridor bus (`hitung_kemacetan_koridor`, arah termacet) pada `jam` dan `tanggal` atau `kategori_hari` |
+  | `/api/rute` | `asal`, `tujuan`, `singgah`, `jam`, `tanggal` atau `kategori_hari`, `berangkat_sekarang`, `prioritas`, `ramah_disabilitas`, `atur_urutan` → `rencanakan_perjalanan` di dalam `pakai_lalu_lintas_live`; menambah `waktu_berangkat` dan `status_live` |
   | `/api/multi-tujuan` | urutan terbaik SA (ringkas) + HC + brute-force, untuk pengujian |
   | `/api/lokasi` | daftar tempat populer |
   | `/api/cari-lokasi` | `?q=…&osm=0/1` → hasil simpul, tempat populer, dan OpenStreetMap |
+  | `/api/garis-jalan` | `?moda=OJEK/JALAN&asal=lat,lng&tujuan=lat,lng` → bentuk jalan dari `rute_jalan.py`; di luar Jabodetabek `400`, layanan mati `null` |
   | `/api/status-live` | status TomTom, jam WIB sekarang, jenis hari |
   | `/api/evaluasi` | hasil 15 skenario + `kpi` + `daftar_skenario` |
   | `/api/evaluasi.csv` | CSV UTF-8 BOM `evaluasi_skenario_jakaroute.csv` |
@@ -332,15 +334,16 @@ Menghasilkan bahan **Bab 4 laporan PKM**:
 | Template | Isi |
 |---|---|
 | `dasar.html` | Layout, navigasi 3 halaman, lencana SDG 11, tombol tema. **Tanpa footer.** Disclaimer data simulasi dipindah ke kartu Etika di Tentang. Skrip kecil di `<head>` menerapkan tema sebelum render. |
-| `beranda.html` | Satu-satunya halaman perencana (gabungan Perencanaan Rute dan Multi-Tujuan): asal, daftar singgah, saklar "Atur urutan singgah otomatis" (muncul bila singgah ≥ 2), tujuan, Berangkat (Sekarang / Atur jam), dropdown Utamakan, ramah disabilitas. Kolom kosong dengan placeholder contoh; keadaan kosong menampilkan chip contoh rute. Hasil: kartu Pilihan rute (maks. 3), kartu optimasi urutan, Peta dengan seluruh rantai rute, badge prediksi ML, ringkasan hasil, tabel perjalanan (Tahap, Asal → Tujuan, Moda/Koridor, Estimasi waktu, Status kepadatan ML), pemilih tahap untuk perbandingan & linimasa, lalu 4 kartu fitur (Jaringan Terintegrasi, Prediksi ML, Optimasi & Multi-Singgah, SDG 11). |
+| `beranda.html` | Satu-satunya halaman perencana (gabungan Perencanaan Rute dan Multi-Tujuan): asal, daftar singgah, saklar "Atur urutan tujuan otomatis" (muncul bila singgah ≥ 2), tujuan, Berangkat (Berangkat sekarang / Pilih waktu dengan kalender Tanggal (hari ini sampai +14 hari, dari `kalender.daftar_tanggal`) dan dropdown Jam tiap 30 menit), dropdown Utamakan, ramah disabilitas. Kolom kosong dengan placeholder contoh; hasil baru muncul setelah asal dan tujuan dipilih. Hasil: kartu Pilihan rute (maks. 3), kartu optimasi urutan, Peta dengan seluruh rantai rute, badge prediksi ML, ringkasan hasil, tabel perjalanan (Tahap, Asal → Tujuan, Transportasi, Estimasi waktu, Status kepadatan ML), pemilih tahap untuk perbandingan & linimasa, lalu 4 kartu fitur (Jaringan Terintegrasi, Prediksi ML, Optimasi & Multi-Singgah, SDG 11). |
 | `evaluasi.html` | 4 kartu (Saran rute yang tepat, Tebakan kepadatan yang tepat, Rata-rata waktu dihemat, Cakupan Jabodetabek) dan satu tabel Skenario, Rute Standar, Rute JakaRoute, Waktu Dihemat, serta unduhan CSV. |
-| `tentang.html` | 3 kartu: Latar Belakang & SDG 11.2, Arsitektur Hybrid AI (bahasa sehari-hari), dan Etika & Transparansi. Di bawahnya ada tab analisis model: model ML (KPI, cara pelatihan, tabel perbandingan 5 model dengan waktu latih/prediksi, perbandingan per target, matriks konfusi, feature importance, ketahanan), keputusan rute, penelitian terdahulu, dan data. |
+| `tentang.html` | Paling atas tab analisis model: model ML (KPI, cara pelatihan, tabel perbandingan 5 model dengan waktu latih/prediksi, perbandingan per target, matriks konfusi, feature importance, ketahanan), keputusan rute, penelitian terdahulu, dan data. Di bawahnya pengantar Tentang JakaRoute dan 3 kartu: Latar Belakang & SDG 11.2, Arsitektur Hybrid AI (bahasa sehari-hari), Etika & Transparansi. |
 
 | Skrip | Isi |
 |---|---|
-| `umum.js` | Objek global `JakaRoute`:<br>• tema;<br>• `ambilJson`/`kirimJson`;<br>• `buatPilihSimpul`, combobox pencarian: kelompok Saran lokasi, Tempat populer, Stasiun & halte, dan Hasil OpenStreetMap (dipanggil setelah jeda 450 ms bila hasil lokal < 3);<br>• `formatDurasi` ("X jam Y menit"), format jam dan Rupiah;<br>• `lencanaLevel` untuk chip Sepi/Sedang/Padat;<br>• `amankanHtml` (escape XSS), ekspor, notifikasi, `bacaParameterUrl`. |
-| `peta.js` | `PetaJakaRoute.buat`:<br>• Leaflet dengan tile terang/gelap;<br>• jaringan per moda dan cincin kepadatan;<br>• popup "Jadikan asal/tujuan" dan "+ Singgah";<br>• rute AI dan rute standar; ojek digambar garis hijau putus-putus;<br>• klik di mana saja di peta untuk menjadikan titik itu asal/tujuan/singgah (kode `osm:`);<br>• tooltip "kepadatan ML x% (level)". |
-| `perencana.js` | Kelola singgah (tambah, hapus, naik/turun). Mode berangkat Sekarang (jam WIB lewat `Intl`) atau Atur jam. Membaca dan menulis parameter URL (`asal`, `tujuan`, `singgah` dipisah `|`, `atur`, `jam`, `hari`, `prioritas`, `ramah`). Kartu Pilihan rute: klik untuk ganti prioritas atau pratinjau rute alternatif. Lencana "Lalu lintas live" bila TomTom aktif. Hitung ulang otomatis dengan jeda. Menggambar rantai rute dengan penanda A/1/2/B, badge ML, tabel per segmen (satu kaki) atau per kaki (multi-kaki), dan perbandingan/linimasa per tahap. |
+| `umum.js` | Objek global `JakaRoute`:<br>• tema;<br>• `ambilJson`/`kirimJson`;<br>• `buatPilihSimpul`, combobox pencarian: saat dibuka menampilkan Saran lokasi (3 tempat acak) dan Semua lokasi (A–Z); saat mengetik menampilkan kelompok Tempat populer, Stasiun & halte, dan Hasil OpenStreetMap (dipanggil setelah jeda 450 ms bila hasil lokal < 3);<br>• `formatDurasi` ("X jam Y menit"), format jam dan Rupiah;<br>• `lencanaLevel` untuk chip Sepi/Sedang/Padat;<br>• `amankanHtml` (escape XSS), ekspor, notifikasi, `bacaParameterUrl`. |
+| `peta.js` | `PetaJakaRoute.buat`:<br>• empat jenis peta (Standar mengikuti tema, Jalan, Satelit, Kemacetan); tile lama dilepas setelah tile baru siap, dan tile gagal dicoba ulang;<br>• ikon tempat per kategori (titik kecil bila peta jauh);<br>• jaringan menyala per line (diredupkan saat ada rute) dan cincin kepadatan;<br>• popup "Jadikan asal/tujuan" dan "+ Tambah tujuan";<br>• rute AI dan rute standar; ojek digambar garis hijau putus-putus;<br>• klik di mana saja di peta untuk menjadikan titik itu asal/tujuan/singgah (kode `osm:`);<br>• tooltip "kepadatan ML x% (level)". |
+| `kalender.js` | `KalenderJakaRoute.buat`: panel kalender bulanan. Pilihannya dibaca dari `<select id="pilih-tanggal">` tersembunyi yang diisi server, jadi hanya hari ini sampai +14 hari yang bisa diklik. Libur diberi warna, titik, dan nama. Mendukung tombol panah, Enter, dan Esc. |
+| `perencana.js` | Kelola singgah (tambah, hapus, naik/turun). Mode Berangkat sekarang (jam WIB lewat `Intl`) atau Pilih waktu. Memilih jenis peta dan menyimpannya di `localStorage`. Membaca dan menulis parameter URL (`asal`, `tujuan`, `singgah` dipisah `|`, `atur`, `jam`, `tanggal` (tautan lama dengan `hari` tetap diterima), `prioritas`, `ramah`). Kartu Pilihan rute: klik untuk ganti prioritas atau pratinjau rute alternatif. Lencana "Lalu lintas live" bila TomTom aktif. Hitung ulang otomatis dengan jeda. Menggambar rantai rute dengan penanda A/1/2/B, badge ML, tabel per segmen (satu kaki) atau per kaki (multi-kaki), dan perbandingan/linimasa per tahap. |
 | `evaluasi.js` | Render KPI dan tabel skenario, dengan tautan "Buka ↗" ke perencana (termasuk `&hari=`). |
 | `tentang.js` | Navigasi tab dengan hash URL dan tombol panah. |
 
@@ -350,7 +353,7 @@ Chart.js tidak dipakai lagi. Feature importance di halaman Tentang memakai batan
 
 ## 9. Pengujian otomatis (`tests/test_aplikasi.py`)
 
-57 test, dijalankan dengan `python -m unittest discover -s tests`.
+71 test, dijalankan dengan `python -m unittest discover -s tests`.
 
 | Kelas | Yang diuji |
 |---|---|
@@ -366,9 +369,11 @@ Chart.js tidak dipakai lagi. Feature importance di halaman Tentang memakai batan
 | `UjiKeputusanDanKondisiAcak` | Hari acak deterministik; keputusan pindah/setara/sama; keyakinan dalam rentang |
 | `UjiEvaluasiModel` | Metrik klasifikasi; evaluasi pada subset kecil |
 | `UjiTitikTempat` | Rute mal → mal (akses + angkutan + akses); A\* = UCS dan admissible dari/ke tempat; titik OSM & validasi batas; alternatif berbeda; alias `terlengang`; SA dengan akhir tetap = brute-force |
+| `UjiOjek` | Tempat berdekatan = satu ojek langsung + pilihan Angkutan umum; ojek/jalan kaki ke stasiun selalu disambung angkutan umum pada 120 pasangan acak; perjalanan jauh tetap naik angkutan umum |
+| `UjiRuteJalan` | Jarak jalan dipakai ojek dan disimpan di cache; layanan mati tetap memberi rute; bentuk garis; batas wilayah dan jarak; garis jaringan menyambung ke stasiun (Valhalla di-*mock*, test tidak butuh internet) |
 | `UjiLaluLintasLive` | Faktor live hanya ke bus/tol/ojek, kereta tetap `ml`; pemuat di-*mock*; tanpa kunci = tidak live |
 | `UjiPencarianLokasi` | Pencarian lokal; OSM di-*mock* dan difilter ke batas Jabodetabek |
-| `UjiAplikasiWeb` | 3 halaman `200` tanpa `<footer>`, `/multi-tujuan` 301, dropdown Utamakan, placeholder kosong; API jaringan/kepadatan (dengan `kategori_hari`); rute biasa dan berantai akhir pekan; input salah `400`; multi-tujuan; evaluasi + KPI + CSV; `/api/laporan-ml` |
+| `UjiAplikasiWeb` | 3 halaman `200` tanpa `<footer>`, `/multi-tujuan` 301, dropdown Utamakan, kalender tanggal, dropdown jam, batas 14 hari, libur nasional, pemilih jenis peta, kemacetan koridor bus, placeholder kosong; nama hari dipetakan ke kategori; hari lain tidak dianggap "sekarang"; API jaringan/kepadatan (dengan `kategori_hari`); rute biasa dan berantai akhir pekan; input salah `400`; multi-tujuan; evaluasi + KPI + CSV; `/api/laporan-ml` |
 
 ---
 
@@ -408,18 +413,30 @@ Chart.js tidak dipakai lagi. Feature importance di halaman Tentang memakai batan
 
 ### 11.2 Simpul virtual & ojek (`mesin_rute.py`)
 - Kode titik `lokasi:<id>` dan `osm:<lat>,<lng>:<Nama>` (tanpa status di server). `graf_dengan_titik(asal, tujuan)` menyalin graf secara dangkal ke `ContextVar`, menambah simpul virtual, dan menghubungkannya ke 3 simpul terdekat, simpul terdekat tiap moda dalam 10 km, serta semua simpul dalam jarak jalan kaki.
-- Jarak ≤ 1,2 km: jalan kaki (×1,3, 4,5 km/jam). Lebih jauh: lin `OJEK` (×1,35, 24 km/jam dibagi faktor macet jalan raya, tunggu 4 menit). Tarif ojek minimal Rp11.000 untuk ≤ 4 km, lalu Rp2.700/km.
+- Jarak ≤ 1,2 km: jalan kaki (×1,3, 4,5 km/jam). Lebih jauh: lin `OJEK` (jarak jalan nyata dari `rute_jalan.py`, cadangannya garis lurus × 1,6; 24 km/jam dibagi faktor macet jalan raya, tunggu 4 menit). Tarif ojek minimal Rp11.000 untuk ≤ 4 km, lalu Rp2.700/km.
+- `tambah_akses_langsung`: ruas ojek langsung asal → tujuan bila jarak lurusnya ≤ 5 km, atau lebih dekat daripada total jarak ke stasiun terdekat di kedua ujung.
+- `saring_akses`: ojek ke stasiun/halte paling jauh setengah jarak lurus perjalanan (stasiun terdekat selalu boleh), supaya ojek tidak melewati tujuan lalu naik kereta balik.
+- `langkah_sia_sia`: rute yang tidak langsung harus naik angkutan umum minimal sekali. Aturan ini mencegah ojek → stasiun → ojek dan ojek → stasiun → jalan kaki, dan berlaku di A\* maupun Dijkstra. Untuk itu keadaan Dijkstra menyimpan `(simpul, sudah_naik)`; pada rute antar stasiun nilainya selalu sama, jadi hasil evaluasi tidak berubah.
 - Ojek tidak dihitung sebagai transit. Kecepatannya di bawah v_max, sehingga heuristik tetap admissible (diuji).
 
 ### 11.3 Rute alternatif
 `rute_alternatif` menjalankan setiap preset prioritas, lalu metode penalti: ruas yang sudah dipakai dikalikan 1,6 lewat `pengali_jalur`, hingga 5 percobaan. Rute yang lebih lambat dari 1,5× rute tercepat dibuang. Maksimal 3 rute berbeda, diberi label Tercepat, Termurah, Paling sepi, atau Sedikit transit.
+
+Bila rute terbaiknya ojek langsung, satu pilihan berlabel **Angkutan umum** selalu disertakan. Pilihan ini dicari dengan ruas ojek langsung ditutup dan biaya ojek lain dikalikan 2, supaya porsi angkutan umumnya lebih besar.
 
 ### 11.4 Lalu lintas live (`lalu_lintas_live.py`)
 - Sumber: TomTom Traffic Flow Segment API. Kunci diambil dari env var `TOMTOM_API_KEY` dan tidak pernah ditulis di kode.
 - Satu titik sampel per lin TransJakarta/tol (18 titik). Faktor = `currentTravelTime / freeFlowTravelTime`, dibatasi 1–4 (jalan ditutup = 4). Cache 15 menit, 8 permintaan paralel, timeout 4 detik; bila gagal, mundur 60 detik dan kembali ke prediksi ML.
 - Faktor dipakai di atas prediksi ML hanya bila pengguna memilih "Berangkat sekarang" (±45 menit dari jam WIB sekarang), dan hanya untuk bus TJ, Transjabodetabek tol, serta ojek (median faktor). **Kereta dan kepadatan penumpang selalu prediksi ML**, karena tidak ada data live yang terbuka untuk keduanya.
 
-### 11.5 Deploy Vercel
+### 11.5 Rute jalan (`rute_jalan.py`)
+- Sumber: Valhalla milik FOSSGIS (data OpenStreetMap, tanpa kunci). Profil `motor_scooter` untuk ojek (tidak lewat tol) dan `pedestrian` untuk jalan kaki.
+- `muat_jarak_jalan`: satu permintaan matriks (maksimal 100 sel) per pencarian. Untuk dua titik arahnya tepat; untuk banyak tujuan jarak pulang dianggap sama dengan jarak pergi. Hasilnya dipakai `buat_jalur_akses` lewat `pakai_jarak_jalan` (`ContextVar`).
+- `muat_garis_jalan`: bentuk jalan, diurai dari polyline6 lalu disederhanakan dengan Douglas-Peucker. Peramban memintanya setelah rute tampil, sehingga hasil tidak menunggu garis.
+- Jeda 1,1 detik antar permintaan. Cache memori + `data/cache_jalan.json` (`/tmp` di Vercel) berisi pasangan koordinat dan hasilnya, tanpa identitas pengguna. Bila gagal, layanan tidak dipanggil selama 60 detik dan jarak memakai perkiraan.
+- `skrip/buat_garis_jalan.py` membuat `data/garis_jalan.json` sekali saja untuk ruas bus dan jalan kaki antarhalte. Ruas yang memutar lebih dari 1,8× jarak lurus + 0,4 km tetap lurus.
+
+### 11.6 Deploy Vercel
 - `api/index.py` mengekspor `app` dari `aplikasi.py`; `vercel.json` mengarahkan semua alamat ke fungsi itu dan menyertakan folder `data`, `model`, `templates`, `static`.
 - `requirements.txt` hanya berisi Flask, karena runtime tidak memuat numpy/scikit-learn (membaca `model/prediksi_segmen.json`). Library ML ada di `requirements-ml.txt`, hanya untuk melatih ulang.
 - `.vercelignore` mengecualikan `.venv`, `tests`, `dokumen`, `skrip`, dan `model/*.pkl`.

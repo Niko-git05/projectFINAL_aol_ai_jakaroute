@@ -379,6 +379,12 @@ select.isian {
 .moda-TJ { background: var(--moda-TJ); }
 .moda-JALAN { background: var(--moda-JALAN); }
 
+.grup-asal-tujuan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 .tombol-tukar {
     align-self: flex-end;
     margin: -0.6rem 0 -0.6rem;
@@ -395,12 +401,6 @@ select.isian {
 
 .tombol-tukar:hover {
     background: var(--warna-utama-muda);
-}
-
-.nilai-jam {
-    font-variant-numeric: tabular-nums;
-    font-size: 1.15rem;
-    color: var(--warna-utama);
 }
 
 .pilihan-chip {
@@ -429,11 +429,6 @@ select.isian {
     background: var(--warna-utama);
     border-color: var(--warna-utama);
     color: #ffffff;
-}
-
-input[type="range"] {
-    width: 100%;
-    accent-color: var(--warna-utama);
 }
 
 .pilihan-prioritas {
@@ -590,30 +585,26 @@ input[type="range"] {
     padding: 0;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     min-height: 620px;
 }
 
 .peta {
     width: 100%;
-    height: 100%;
-    min-height: 620px;
+    flex: 1 1 auto;
+    min-height: 560px;
     background: var(--latar-lembut);
 }
 
 .kontrol-peta {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 1000;
     display: flex;
-    gap: 0.6rem;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
     flex-wrap: wrap;
-    background: var(--latar-kartu);
-    border: 1px solid var(--garis-tipis);
-    border-radius: 9px;
-    padding: 0.4rem 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--garis-tipis);
     font-size: 0.8rem;
-    box-shadow: var(--bayangan-kartu);
 }
 
 .kontrol-peta label {
@@ -622,6 +613,131 @@ input[type="range"] {
     align-items: center;
     cursor: pointer;
 }
+
+.pilih-peta {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border-radius: 9px;
+    background: var(--latar-lembut);
+}
+
+.pilih-peta button {
+    min-height: 2rem;
+    padding: 0.2rem 0.5rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--tinta-utama);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pilih-peta button:hover {
+    background: var(--warna-utama-muda);
+}
+
+.pilih-peta button[aria-pressed="true"] {
+    background: var(--warna-utama-gelap);
+    color: #ffffff;
+}
+
+.pilih-peta button:focus-visible {
+    outline: 2px solid var(--warna-utama);
+    outline-offset: 1px;
+}
+
+.leaflet-jaringan-pane {
+    transition: opacity 0.25s ease;
+}
+
+.ada-rute .leaflet-jaringan-pane {
+    opacity: 0.4;
+}
+
+.ada-rute.peta-kemacetan .leaflet-jaringan-pane {
+    opacity: 0.7;
+}
+
+.peta .leaflet-marker-icon.wadah-tempat {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.ikon-tempat {
+    --warna-tempat: #7a5af0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--warna-tempat);
+    border-radius: 50%;
+    background: var(--latar-kartu);
+    font-size: 13px;
+    line-height: 1;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.tempat-mall, .tempat-belanja { --warna-tempat: #d6408f; }
+.tempat-kampus { --warna-tempat: #2f6fd1; }
+.tempat-rumah_sakit { --warna-tempat: #d3343a; }
+.tempat-wisata { --warna-tempat: #1c9a4b; }
+.tempat-transportasi { --warna-tempat: #0f8f99; }
+.tempat-kantor { --warna-tempat: #6b7280; }
+.tempat-perumahan { --warna-tempat: #a06a2c; }
+
+.peta-jauh .ikon-tempat {
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--latar-kartu);
+    border-radius: 3px;
+    background: var(--warna-tempat);
+}
+
+.peta-jauh .ikon-tempat > span {
+    display: none;
+}
+
+.legenda-peta summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.leaflet-bottom .leaflet-control.tombol-sumber {
+    width: 26px;
+    height: 26px;
+    margin: 0 6px 6px 0;
+    padding: 0;
+    border: 1px solid var(--garis-tipis);
+    border-radius: 50%;
+    background: var(--latar-kartu);
+    color: var(--tinta-kedua);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sumber-tutup .leaflet-control-attribution {
+    display: none;
+}
+
+.legenda-kemacetan {
+    display: none;
+}
+
+.peta-kemacetan .legenda-kemacetan {
+    display: block;
+}
+
+.garis-legenda.macet { border-top: 4px solid; border-radius: 3px; }
+.garis-legenda.macet.lengang { border-color: var(--status-lengang); }
+.garis-legenda.macet.sedang { border-color: var(--status-sedang); }
+.garis-legenda.macet.padat { border-color: var(--status-padat); }
 
 .legenda-peta {
     background: var(--latar-kartu);
@@ -770,6 +886,26 @@ input[type="range"] {
     animation: alir-rute 1.2s linear infinite;
 }
 
+.jaringan-animasi {
+    animation: alir-jaringan 2.4s linear infinite;
+}
+
+.rute-pendar {
+    animation: denyut-pendar 2.4s ease-in-out infinite;
+}
+
+@keyframes alir-jaringan {
+    to {
+        stroke-dashoffset: -25;
+    }
+}
+
+@keyframes denyut-pendar {
+    50% {
+        stroke-opacity: 0.18;
+    }
+}
+
 @keyframes alir-rute {
     to {
         stroke-dashoffset: -17;
@@ -777,7 +913,9 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rute-animasi {
+    .rute-animasi,
+    .jaringan-animasi,
+    .rute-pendar {
         animation: none;
     }
 }
@@ -1473,6 +1611,19 @@ input[type="range"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .pilih-peta {
+        flex-basis: 100%;
+    }
+
+    .pilih-peta button {
+        flex: 1 1 auto;
+        padding: 0.2rem 0.3rem;
+    }
+
+    .pilih-peta button span {
+        display: none;
+    }
+
     .angka-utama .nilai {
         font-size: 2.1rem;
     }
@@ -1637,7 +1788,8 @@ input[type="range"] {
 }
 
 .matriks-konfusi {
-    max-width: 420px;
+    width: 100%;
+    margin-top: 12px;
 }
 
 .matriks-konfusi td {
@@ -1712,6 +1864,61 @@ input[type="range"] {
     font-size: 1.25rem;
 }
 
+.kepala-analisis h1 {
+    font-size: 2.1rem;
+}
+
+.tab-besar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.tab-besar button {
+    min-height: 4rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--garis-tipis);
+    border-radius: 12px;
+    background: var(--latar-kartu);
+    color: var(--tinta-utama);
+    font: inherit;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--bayangan-kartu);
+}
+
+.tab-besar button:hover {
+    border-color: var(--warna-utama);
+}
+
+.tab-besar button.aktif {
+    background: var(--warna-utama-gelap);
+    border-color: var(--warna-utama-gelap);
+    color: #ffffff;
+}
+
+.tab-besar button:focus-visible {
+    outline: 2px solid var(--warna-utama);
+    outline-offset: 2px;
+}
+
+.bagian-tentang {
+    margin: 2.5rem 0 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--garis-tipis);
+}
+
+.bagian-tentang h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.6rem;
+}
+
+.bagian-tentang p {
+    max-width: 880px;
+    margin: 0;
+}
+
 .grid-tentang {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1721,7 +1928,7 @@ input[type="range"] {
 
 .kartu-tentang h2 {
     margin: 0.5rem 0 0.5rem;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
 }
 
 .alur-sederhana {
@@ -1804,7 +2011,27 @@ input[type="range"] {
 
 .tombol-tambah-singgah {
     justify-self: start;
+    align-self: flex-start;
     width: auto;
+    padding: 0.35rem 0;
+    border: 0;
+    background: none;
+    color: var(--warna-utama);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tombol-tambah-singgah:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tombol-tambah-singgah:focus-visible {
+    outline: 2px solid var(--warna-utama);
+    outline-offset: 3px;
+    border-radius: 4px;
 }
 
 .tombol-tambah-singgah:disabled {
@@ -1931,6 +2158,19 @@ input[type="range"] {
 
 @media (max-width: 760px) {
     .grid-fitur,
+    .tab-besar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tab-besar button {
+        min-height: 3.5rem;
+        font-size: 1.05rem;
+    }
+
+    .kepala-analisis h1 {
+        font-size: 1.7rem;
+    }
+
     .grid-tentang {
         grid-template-columns: 1fr;
     }
@@ -1947,8 +2187,14 @@ input[type="range"] {
 }
 
 .daftar-pilihan li.judul-grup {
+    position: sticky;
+    top: -0.3rem;
+    z-index: 1;
     display: block;
-    padding: 0.5rem 0.55rem 0.2rem;
+    margin: 0 -0.3rem;
+    padding: 0.5rem 0.85rem 0.3rem;
+    border-radius: 0;
+    background: var(--latar-kartu);
     font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.05em;
@@ -1958,7 +2204,11 @@ input[type="range"] {
 }
 
 .daftar-pilihan li.judul-grup:hover {
-    background: none;
+    background: var(--latar-kartu);
+}
+
+.daftar-pilihan li[data-kode] {
+    scroll-margin-top: 2rem;
 }
 
 .daftar-pilihan li {
@@ -1976,27 +2226,155 @@ input[type="range"] {
     max-height: 360px;
 }
 
-.label-jam {
+.label-isian-kecil {
+    display: block;
     margin: 0.6rem 0 0.3rem;
     font-weight: 600;
 }
 
-.keadaan-kosong {
+.baris-waktu {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0.7rem 0 0.5rem;
+    font-weight: 600;
+}
+
+.pilih-tanggal {
+    position: relative;
+}
+
+.tombol-kalender {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+
+.teks-tanggal {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.panel-kalender {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 1500;
+    width: 19rem;
+    padding: 0.75rem;
+    border: 1px solid var(--garis-tipis);
+    border-radius: 12px;
+    background: var(--latar-kartu);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    font-weight: 400;
+}
+
+.kepala-kalender {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.kepala-kalender button,
+.kotak-tanggal {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tinta-utama);
+    font: inherit;
+    cursor: pointer;
+}
+
+.kepala-kalender button {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.grid-kalender {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
     text-align: center;
-    padding: 1.6rem 1.2rem;
 }
 
-.keadaan-kosong h2 {
-    margin: 0 0 0.3rem;
+.nama-hari {
+    padding-bottom: 0.25rem;
+    color: var(--tinta-kedua);
+    font-size: 0.75rem;
 }
 
-.keadaan-kosong .pilihan-chip {
-    justify-content: center;
-    margin-top: 0.8rem;
+.kotak-tanggal {
+    position: relative;
+    height: 2.35rem;
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
-.keadaan-kosong[hidden] {
-    display: none;
+.kotak-tanggal.merah {
+    color: var(--teks-buruk);
+}
+
+.kotak-tanggal.hari-ini {
+    border-color: var(--warna-utama);
+}
+
+.kotak-tanggal.libur::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.kepala-kalender button:not(:disabled):hover,
+.kotak-tanggal:not(:disabled):hover {
+    background: var(--warna-utama-muda);
+}
+
+.kotak-tanggal.terpilih,
+.kotak-tanggal.terpilih:hover {
+    background: var(--warna-utama-gelap);
+    color: #ffffff;
+}
+
+.kepala-kalender button:disabled,
+.kotak-tanggal:disabled {
+    color: var(--tinta-kedua);
+    font-weight: 400;
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.kepala-kalender button:focus-visible,
+.kotak-tanggal:focus-visible,
+.tombol-kalender:focus-visible {
+    outline: 2px solid var(--warna-utama);
+    outline-offset: 1px;
+}
+
+.daftar-libur {
+    margin: 0.6rem 0 0;
+    padding: 0.5rem 0 0;
+    border-top: 1px solid var(--garis-tipis);
+    list-style: none;
+    font-size: 0.8rem;
+}
+
+.daftar-libur strong {
+    color: var(--teks-buruk);
 }
 
 .judul-bagian {
