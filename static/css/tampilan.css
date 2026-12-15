@@ -265,6 +265,10 @@ code {
     align-items: stretch;
 }
 
+.panel-kontrol {
+    align-self: start;
+}
+
 .panel-kontrol form {
     display: flex;
     flex-direction: column;
