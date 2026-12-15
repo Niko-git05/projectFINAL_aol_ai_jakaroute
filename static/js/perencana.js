@@ -396,7 +396,7 @@
         const level = hasil.total.kepadatan_level;
         const kelas = J.tingkatKepadatan({ Sepi: 0, Lengang: 0, Sedang: 60, Padat: 90 }[level]).kelas;
         const chipMl = ml.aktif && daftarDetailTahap(hasil).some((tahap) => adaKendaraanUmum(tahap.ai.langkah))
-            ? `<span class="chip-ml ${kelas}"><span class="label-ml">Prediksi ML</span> (${periode}, ${J.amankanHtml(p.jam_teks)}): Kepadatan <strong>${J.amankanHtml(level)}</strong> • Akurasi model ${J.formatAngka(ml.akurasi_level_persen)}% · ${J.amankanHtml((ml.model_kepadatan || "").replace(" (Gradient Boosting)", ""))}</span>`
+            ? `<span class="chip-ml ${kelas}"><span class="label-ml">Prediksi ML</span><span>(${periode}, ${J.amankanHtml(p.jam_teks)}): Kepadatan <strong>${J.amankanHtml(level)}</strong></span><span class="meta-ml">Akurasi model ${J.formatAngka(ml.akurasi_level_persen)}% · ${J.amankanHtml((ml.model_kepadatan || "").replace(" (Gradient Boosting)", ""))}</span></span>`
             : "";
         let chipLive = "";
         if (live.aktif) chipLive = `<span class="chip-ml live"><span class="label-ml">Live</span> Lalu lintas jalan dari ${J.amankanHtml(live.sumber)} · diperbarui ${J.amankanHtml(live.diperbarui)} WIB</span>`;

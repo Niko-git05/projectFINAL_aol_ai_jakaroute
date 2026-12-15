@@ -2338,20 +2338,27 @@ select.isian {
 .lencana-ml {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.6rem;
 }
 
 .chip-ml {
-    display: inline-flex;
+    flex: 1 1 320px;
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.5rem 0.85rem;
-    border-radius: 999px;
+    gap: 0.4rem 0.65rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: 12px;
     border: 1.5px solid var(--garis-tipis);
     background: var(--latar-kartu);
     font-size: 0.9rem;
     color: var(--tinta-utama);
+}
+
+.meta-ml {
+    margin-left: auto;
+    color: var(--tinta-kedua);
+    font-size: 0.84rem;
 }
 
 .chip-ml.lengang { border-color: var(--status-lengang); }
