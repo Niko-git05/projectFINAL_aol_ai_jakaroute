@@ -262,7 +262,7 @@ ai_transit_route_optimizer/
 ├── templates/                dasar, beranda, evaluasi, tentang
 ├── static/                   css/tampilan.css, js/ (umum, peta, kalender, perencana, evaluasi, tentang)
 ├── tests/test_aplikasi.py    71 automated test
-└── dokumen/                  PENJELASAN_KODE.md, naskah_video_promo.md, hasil_evaluasi.*, gambar/
+└── dokumen/                  PENJELASAN_KODE.md, hasil_evaluasi.*, gambar/
 ```
 
 Kode ditulis tanpa inline comment; penjelasan ada di [`dokumen/PENJELASAN_KODE.md`](dokumen/PENJELASAN_KODE.md).
