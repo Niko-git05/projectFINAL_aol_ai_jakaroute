@@ -22,29 +22,33 @@
                     <span class="catatan-kecil">Rute perjalanan</span>
                     <button type="button" class="tombol-teks" id="tombol-lokasi-saya" title="Gunakan lokasi GPS saat ini">📍 Lokasi saya</button>
                 </div>
-                <div class="kotak-pencarian-rute">
-                    <div class="kolom-input-rute">
-                        <div class="baris-input-rute">
-                            <span class="pin-rute pin-asal" aria-hidden="true"></span>
+                <div class="kotak-rute-gmaps">
+                    <div class="daftar-input-gmaps">
+                        <div class="baris-rute-gmaps baris-asal">
+                            <span class="ikon-jalur-gmaps" aria-hidden="true"><span class="titik-asal-gmaps"></span></span>
                             <div class="pilih-simpul" data-target="asal">
-                                <input id="input-asal" class="isian isian-polos" type="text" placeholder="Dari mana? Contoh: Mall Alam Sutera" aria-label="Dari" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                                <input id="input-asal" class="isian isian-gmaps" type="text" placeholder="Titik awal… Contoh: Mall Alam Sutera" aria-label="Dari" role="combobox" aria-expanded="false" aria-autocomplete="list">
                                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
                             </div>
                         </div>
-                        <div class="garis-pemisah-rute" aria-hidden="true"></div>
-                        <div class="baris-input-rute">
-                            <span class="pin-rute pin-tujuan" aria-hidden="true"></span>
+                        <ol class="daftar-singgah-rute" id="daftar-singgah" aria-label="Tujuan tambahan"></ol>
+                        <div class="baris-rute-gmaps baris-tujuan">
+                            <span class="ikon-jalur-gmaps akhir" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2C7.86 2 4.5 5.36 4.5 9.5c0 5.4 6.3 11.7 7.02 12.4a.68.68 0 0 0 .96 0c.72-.7 7.02-7 7.02-12.4C19.5 5.36 16.14 2 12 2z" fill="#ea4335"/><circle cx="12" cy="9.5" r="2.8" fill="#ffffff"/></svg>
+                            </span>
                             <div class="pilih-simpul" data-target="tujuan">
-                                <input id="input-tujuan" class="isian isian-polos" type="text" placeholder="Mau ke mana? Contoh: Summarecon Mall Bekasi" aria-label="Ke" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                                <input id="input-tujuan" class="isian isian-gmaps" type="text" placeholder="Tujuan akhir… Contoh: Summarecon Mall Bekasi" aria-label="Ke" role="combobox" aria-expanded="false" aria-autocomplete="list">
                                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
                             </div>
                         </div>
                     </div>
                     <button type="button" class="tombol-tukar" id="tombol-tukar" title="Balik urutan perjalanan" aria-label="Balik urutan perjalanan">⇅</button>
                 </div>
-                <ol class="daftar-singgah-rute" id="daftar-singgah" aria-label="Tujuan tambahan"></ol>
                 <div class="baris-aksi-tujuan">
-                    <button type="button" class="tombol-tambah-singgah" id="tombol-tambah-singgah">+ Tambah tujuan</button>
+                    <button type="button" class="tombol-tambah-gmaps" id="tombol-tambah-singgah">
+                        <span class="ikon-tambah-bulat" aria-hidden="true">+</span>
+                        <span>Tambahkan tujuan</span>
+                    </button>
                     <button type="button" class="tombol-teks" id="tombol-reset" hidden>Reset</button>
                 </div>
                 <label class="saklar" id="grup-atur-urutan" hidden>

@@ -166,17 +166,17 @@
         }
         const nomor = pemilihSinggah.length + 1;
         const li = document.createElement("li");
-        li.className = "baris-singgah";
+        li.className = "baris-rute-gmaps baris-singgah";
         li.innerHTML = `
-            <span class="nomor-singgah" aria-hidden="true">${nomor}</span>
+            <span class="ikon-jalur-gmaps" aria-hidden="true"><span class="nomor-singgah">${nomor}</span></span>
             <div class="pilih-simpul">
-                <input class="isian" type="text" placeholder="Tujuan berikutnya… Contoh: Universitas Indonesia" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Tujuan ${nomor}">
+                <input class="isian isian-gmaps" type="text" placeholder="Perhentian… Contoh: Universitas Indonesia" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Tujuan ${nomor}">
                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
             </div>
             <div class="aksi-singgah">
-                <button type="button" class="tombol-ikon" data-geser="-1" aria-label="Naikkan urutan" title="Naikkan">↑</button>
-                <button type="button" class="tombol-ikon" data-geser="1" aria-label="Turunkan urutan" title="Turunkan">↓</button>
-                <button type="button" class="tombol-ikon" data-hapus aria-label="Hapus tujuan" title="Hapus">✕</button>
+                <button type="button" class="tombol-ikon-polos" data-geser="-1" aria-label="Naikkan urutan" title="Naikkan">↑</button>
+                <button type="button" class="tombol-ikon-polos" data-geser="1" aria-label="Turunkan urutan" title="Turunkan">↓</button>
+                <button type="button" class="tombol-ikon-polos hapus" data-hapus aria-label="Hapus tujuan" title="Hapus">✕</button>
             </div>`;
         elemen.daftarSinggah.appendChild(li);
         const pemilih = J.buatPilihSimpul(li.querySelector(".pilih-simpul"), daftarTitikMaster, () => jadwalkanCari(0));

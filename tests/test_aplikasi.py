@@ -577,7 +577,7 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertIn("Contoh: Mall Alam Sutera", beranda)
         self.assertNotIn("Terlengang", beranda)
         self.assertEqual(beranda.count('data-kategori='), 15)
-        self.assertIn("+ Tambah tujuan", beranda)
+        self.assertIn("Tambahkan tujuan", beranda)
         self.assertIn('id="panel-kalender"', beranda)
         self.assertNotIn("label-periode", beranda)
         self.assertNotIn("Tambah singgah", beranda)

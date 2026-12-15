@@ -215,10 +215,63 @@ const PetaJakaRoute = (() => {
             return grup;
         }
 
-        const IKON_PENANDA = {
-            asal: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="3.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.2"/></svg>',
-            tujuan: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>',
-        };
+        function buatIkonPenanda(titik) {
+            if (titik.kelas === "asal") {
+                return {
+                    ikon: L.divIcon({
+                        className: "",
+                        html: '<div class="gmaps-asal"><span class="gmaps-asal-inti"></span></div>',
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12],
+                    }),
+                    offset: [14, 0],
+                };
+            }
+            if (titik.kelas === "tujuan") {
+                return {
+                    ikon: L.divIcon({
+                        className: "",
+                        html: `<div class="gmaps-pin-wadah">
+                            <span class="gmaps-titik-dasar"></span>
+                            <svg class="gmaps-pin-svg" viewBox="0 0 32 42" width="32" height="42" aria-hidden="true">
+                                <path d="M16 1.5C8.54 1.5 2.5 7.54 2.5 15c0 9.6 11.4 22.7 12.72 24.18a1.05 1.05 0 0 0 1.56 0C18.1 37.7 29.5 24.6 29.5 15 29.5 7.54 23.46 1.5 16 1.5z" fill="#ea4335" stroke="#ffffff" stroke-width="2"/>
+                                <circle cx="16" cy="14.5" r="5" fill="#8c1d18"/>
+                            </svg>
+                        </div>`,
+                        iconSize: [34, 46],
+                        iconAnchor: [17, 41],
+                    }),
+                    offset: [15, -22],
+                };
+            }
+            if (titik.kelas === "singgah") {
+                return {
+                    ikon: L.divIcon({
+                        className: "",
+                        html: `<div class="gmaps-pin-wadah singgah">
+                            <span class="gmaps-titik-dasar kecil"></span>
+                            <svg class="gmaps-pin-svg" viewBox="0 0 32 42" width="28" height="37" aria-hidden="true">
+                                <path d="M16 1.5C8.54 1.5 2.5 7.54 2.5 15c0 9.6 11.4 22.7 12.72 24.18a1.05 1.05 0 0 0 1.56 0C18.1 37.7 29.5 24.6 29.5 15 29.5 7.54 23.46 1.5 16 1.5z" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+                                <circle cx="16" cy="14.5" r="7.4" fill="#ffffff"/>
+                            </svg>
+                            <span class="gmaps-angka-singgah">${JakaRoute.amankanHtml(titik.label)}</span>
+                        </div>`,
+                        iconSize: [30, 42],
+                        iconAnchor: [15, 37],
+                    }),
+                    offset: [14, -18],
+                };
+            }
+            return {
+                ikon: L.divIcon({
+                    className: "",
+                    html: `<div class="penanda-titik ${titik.kelas || ""}">${JakaRoute.amankanHtml(titik.label)}</div>`,
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15],
+                }),
+                offset: [14, 0],
+            };
+        }
 
         function tandaiTitik(nama, daftarTitik) {
             hapusRute(nama);
@@ -226,10 +279,9 @@ const PetaJakaRoute = (() => {
             daftarTitik.forEach((titik) => {
                 const simpul = petaSimpul[titik.kode] || (Number.isFinite(titik.lat) ? { lat: titik.lat, lng: titik.lng, nama: titik.judul } : null);
                 if (!simpul) return;
-                const isi = IKON_PENANDA[titik.kelas] || JakaRoute.amankanHtml(titik.label);
-                const ikon = L.divIcon({ className: "", html: `<div class="penanda-titik ${titik.kelas || ""}">${isi}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+                const { ikon, offset } = buatIkonPenanda(titik);
                 L.marker([simpul.lat, simpul.lng], { icon: ikon, zIndexOffset: 1000, keyboard: false })
-                    .bindTooltip(`<strong>${JakaRoute.amankanHtml(titik.judul || simpul.nama)}</strong>`, { direction: "right", offset: [14, 0], permanent: !!titik.permanen, className: "tooltip-titik" })
+                    .bindTooltip(`<strong>${JakaRoute.amankanHtml(titik.judul || simpul.nama)}</strong>`, { direction: "right", offset, permanent: !!titik.permanen, className: "tooltip-titik" })
                     .addTo(grup);
             });
             grup.addTo(peta);
