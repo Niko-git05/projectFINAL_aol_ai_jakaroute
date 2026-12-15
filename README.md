@@ -11,6 +11,8 @@
 
 Proyek AOL mata kuliah Artificial Intelligence, Binus University. Topik **SDG 11 Sustainable Cities and Communities** (Target 11.2).
 
+**Demo Live:** https://jakaroute-ai.vercel.app
+
 ![Perencana rute JakaRoute: Mall Alam Sutera → Summarecon Mall Bekasi](dokumen/gambar/beranda_tempat.png)
 
 ---
@@ -248,7 +250,7 @@ ai_transit_route_optimizer/
 ├── aplikasi.py               Server Flask: 3 halaman + API
 ├── mesin_rute.py             Graf, titik tempat & ojek, biaya dinamis (ML / live / profil), A*, UCS, alternatif, rute berantai, HC, SA, tarif, XAI
 ├── pencarian_lokasi.py       Pencarian tempat populer + OpenStreetMap (Nominatim)
-├── rute_jalan.py             Jarak & garis jalan dari Valhalla (OpenStreetMap), cache, cadangan perkiraan
+├── rute_jalan.py             Jarak & garis jalan dari Valhalla (OpenStreetMap) dengan cadangan OSRM & cache
 ├── kalender.py               Pilihan tanggal 14 hari, hari libur nasional
 ├── lalu_lintas_live.py       TomTom Traffic Flow, cache 15 menit, cadangan ML
 ├── fitur_model.py            Fitur ML & pembangkit data observasi segmen (hanya untuk pelatihan)
