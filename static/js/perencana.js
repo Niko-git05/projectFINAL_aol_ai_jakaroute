@@ -331,7 +331,7 @@
             const sama = akhir && item.kode === titik[0].kode;
             const kelas = awal || sama ? "asal" : akhir ? "tujuan" : "singgah";
             const label = awal || akhir ? "" : String(indeks);
-            return { kode: item.kode, lat: item.lat, lng: item.lng, label, kelas, judul: `${awal ? "Asal" : akhir ? (titik.length > 2 ? "Tujuan akhir" : "Tujuan") : `Tujuan ${indeks}`}: ${item.nama}`, permanen: true };
+            return { kode: item.kode, lat: item.lat, lng: item.lng, label, kelas, judul: `${awal ? "Asal" : akhir ? (titik.length > 2 ? "Tujuan akhir" : "Tujuan") : `Tujuan ${indeks}`}: ${item.nama}`, permanen: false };
         }).filter((item, indeks, semua) => indeks === semua.findIndex((lain) => lain.kode === item.kode && lain.kelas === item.kelas && lain.label === item.label));
     }
 

@@ -223,8 +223,9 @@ const PetaJakaRoute = (() => {
                         html: '<div class="gmaps-asal"><span class="gmaps-asal-inti"></span></div>',
                         iconSize: [24, 24],
                         iconAnchor: [12, 12],
+                        popupAnchor: [0, -12],
                     }),
-                    offset: [14, 0],
+                    offset: [0, -12],
                 };
             }
             if (titik.kelas === "tujuan") {
@@ -240,8 +241,9 @@ const PetaJakaRoute = (() => {
                         </div>`,
                         iconSize: [34, 46],
                         iconAnchor: [17, 41],
+                        popupAnchor: [0, -38],
                     }),
-                    offset: [15, -22],
+                    offset: [0, -38],
                 };
             }
             if (titik.kelas === "singgah") {
@@ -258,8 +260,9 @@ const PetaJakaRoute = (() => {
                         </div>`,
                         iconSize: [30, 42],
                         iconAnchor: [15, 37],
+                        popupAnchor: [0, -34],
                     }),
-                    offset: [14, -18],
+                    offset: [0, -34],
                 };
             }
             return {
@@ -268,8 +271,9 @@ const PetaJakaRoute = (() => {
                     html: `<div class="penanda-titik ${titik.kelas || ""}">${JakaRoute.amankanHtml(titik.label)}</div>`,
                     iconSize: [30, 30],
                     iconAnchor: [15, 15],
+                    popupAnchor: [0, -12],
                 }),
-                offset: [14, 0],
+                offset: [0, -12],
             };
         }
 
@@ -280,9 +284,12 @@ const PetaJakaRoute = (() => {
                 const simpul = petaSimpul[titik.kode] || (Number.isFinite(titik.lat) ? { lat: titik.lat, lng: titik.lng, nama: titik.judul } : null);
                 if (!simpul) return;
                 const { ikon, offset } = buatIkonPenanda(titik);
-                L.marker([simpul.lat, simpul.lng], { icon: ikon, zIndexOffset: 1000, keyboard: false })
-                    .bindTooltip(`<strong>${JakaRoute.amankanHtml(titik.judul || simpul.nama)}</strong>`, { direction: "right", offset, permanent: !!titik.permanen, className: "tooltip-titik" })
-                    .addTo(grup);
+                const teks = `<strong>${JakaRoute.amankanHtml(titik.judul || simpul.nama)}</strong>`;
+                const penanda = L.marker([simpul.lat, simpul.lng], { icon: ikon, zIndexOffset: 1000, keyboard: false })
+                    .bindTooltip(teks, { direction: "top", offset, permanent: !!titik.permanen, className: "tooltip-titik" })
+                    .bindPopup(`<div class="popup-simpul">${teks}</div>`);
+                penanda.on("popupopen", () => penanda.closeTooltip());
+                penanda.addTo(grup);
             });
             grup.addTo(peta);
             lapisanRute[nama] = grup;
