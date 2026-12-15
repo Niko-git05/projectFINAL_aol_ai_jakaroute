@@ -287,11 +287,12 @@
             });
             if (nomor !== nomorPermintaan) return;
             hasilTerakhir = { ...hasil, teks_tanggal: (opsiTanggal().find((opsi) => opsi.value === waktu.tanggal) || opsiAktif()).dataset.teks };
+            const baruTampil = elemen.hasil.hidden;
             tahapAktif = 0;
             alternatifAktif = null;
             render(hasilTerakhir);
             simpanKeUrl(titik);
-            if (window.innerWidth <= 1100) {
+            if (baruTampil && window.innerWidth <= 760) {
                 elemen.hasil.scrollIntoView({ behavior: "smooth", block: "start" });
             }
         } catch (galat) {
