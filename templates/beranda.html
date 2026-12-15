@@ -18,25 +18,31 @@
     <aside class="kartu panel-kontrol" aria-label="Panel kontrol rute">
         <form id="form-rute" autocomplete="off">
             <div class="grup-asal-tujuan">
-                <div class="grup-isian">
-                    <div class="kepala-label">
-                        <label for="input-asal">Dari</label>
-                        <button type="button" class="tombol-teks" id="tombol-lokasi-saya" title="Gunakan lokasi GPS saat ini">📍 Lokasi saya</button>
-                    </div>
-                    <div class="pilih-simpul" data-target="asal">
-                        <input id="input-asal" class="isian" type="text" placeholder="Dari mana? Contoh: Mall Alam Sutera" role="combobox" aria-expanded="false" aria-autocomplete="list">
-                        <ul class="daftar-pilihan" role="listbox" hidden></ul>
-                    </div>
+                <div class="kepala-label">
+                    <span class="catatan-kecil">Rute perjalanan</span>
+                    <button type="button" class="tombol-teks" id="tombol-lokasi-saya" title="Gunakan lokasi GPS saat ini">📍 Lokasi saya</button>
                 </div>
-                <button type="button" class="tombol-tukar" id="tombol-tukar" title="Balik urutan perjalanan" aria-label="Balik urutan perjalanan">⇅</button>
+                <div class="kotak-pencarian-rute">
+                    <div class="kolom-input-rute">
+                        <div class="baris-input-rute">
+                            <span class="pin-rute pin-asal" aria-hidden="true"></span>
+                            <div class="pilih-simpul" data-target="asal">
+                                <input id="input-asal" class="isian isian-polos" type="text" placeholder="Dari mana? Contoh: Mall Alam Sutera" aria-label="Dari" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                                <ul class="daftar-pilihan" role="listbox" hidden></ul>
+                            </div>
+                        </div>
+                        <div class="garis-pemisah-rute" aria-hidden="true"></div>
+                        <div class="baris-input-rute">
+                            <span class="pin-rute pin-tujuan" aria-hidden="true"></span>
+                            <div class="pilih-simpul" data-target="tujuan">
+                                <input id="input-tujuan" class="isian isian-polos" type="text" placeholder="Mau ke mana? Contoh: Summarecon Mall Bekasi" aria-label="Ke" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                                <ul class="daftar-pilihan" role="listbox" hidden></ul>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="tombol-tukar" id="tombol-tukar" title="Balik urutan perjalanan" aria-label="Balik urutan perjalanan">⇅</button>
+                </div>
                 <ol class="daftar-singgah-rute" id="daftar-singgah" aria-label="Tujuan tambahan"></ol>
-                <div class="grup-isian">
-                    <label for="input-tujuan">Ke</label>
-                    <div class="pilih-simpul" data-target="tujuan">
-                        <input id="input-tujuan" class="isian" type="text" placeholder="Mau ke mana? Contoh: Summarecon Mall Bekasi" role="combobox" aria-expanded="false" aria-autocomplete="list">
-                        <ul class="daftar-pilihan" role="listbox" hidden></ul>
-                    </div>
-                </div>
                 <div class="baris-aksi-tujuan">
                     <button type="button" class="tombol-tambah-singgah" id="tombol-tambah-singgah">+ Tambah tujuan</button>
                     <button type="button" class="tombol-teks" id="tombol-reset" hidden>Reset</button>

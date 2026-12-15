@@ -385,14 +385,84 @@ select.isian {
     gap: 0.5rem;
 }
 
+.kotak-pencarian-rute {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.65rem 0.4rem 0.9rem;
+    border-radius: 22px;
+    border: 1px solid var(--garis-tipis);
+    background: var(--latar-isian);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.kotak-pencarian-rute:focus-within {
+    border-color: var(--warna-utama);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.kolom-input-rute {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.baris-input-rute {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.baris-input-rute .pilih-simpul {
+    flex: 1;
+    min-width: 0;
+}
+
+.pin-rute {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.pin-asal {
+    background: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+}
+
+.pin-tujuan {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24);
+}
+
+.garis-pemisah-rute {
+    height: 1px;
+    background: var(--garis-tipis);
+    margin: 0.2rem 0 0.2rem 1.45rem;
+}
+
+.isian.isian-polos {
+    border: 0;
+    background: transparent;
+    padding: 0.45rem 0.15rem;
+    box-shadow: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.isian.isian-polos:focus {
+    outline: none;
+    box-shadow: none;
+}
+
 .tombol-tukar {
-    align-self: flex-end;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
     padding: 0;
-    margin: 0.1rem 0.75rem -0.25rem 0;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     border: 1px solid var(--garis-tipis);
     background: var(--latar-kartu);
