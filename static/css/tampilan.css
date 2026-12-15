@@ -386,7 +386,10 @@ select.isian {
 }
 
 .tombol-tukar {
-    align-self: flex-end;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    padding: 0;
     margin: -0.6rem 0 -0.6rem;
     width: 34px;
     height: 34px;
