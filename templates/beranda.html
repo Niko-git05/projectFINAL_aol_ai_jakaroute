@@ -1,0 +1,166 @@
+{% extends "dasar.html" %}
+
+{% block judul %}Perencana Rute{% endblock %}
+
+{% block kepala_tambahan %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block konten %}
+<section class="pembuka">
+    <h1>Mau ke mana hari ini?</h1>
+    <p class="teks-kedua">Ketik mall, kampus, kantor, stasiun, atau alamat mana pun di Jabodetabek. JakaRoute menyusun rute KRL, MRT, LRT, TransJakarta, dan Transjabodetabek, termasuk ojek atau jalan kaki ke stasiun/halte terdekat.</p>
+</section>
+
+<section class="tata-perencana">
+    <aside class="kartu panel-kontrol" aria-label="Panel kontrol rute">
+        <form id="form-rute" autocomplete="off">
+            <div class="grup-asal-tujuan">
+                <div class="grup-isian">
+                    <label for="input-asal">Dari</label>
+                    <div class="pilih-simpul" data-target="asal">
+                        <input id="input-asal" class="isian" type="text" placeholder="Dari mana? Contoh: Mall Alam Sutera" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                        <ul class="daftar-pilihan" role="listbox" hidden></ul>
+                    </div>
+                </div>
+                <button type="button" class="tombol-tukar" id="tombol-tukar" title="Balik urutan perjalanan" aria-label="Balik urutan perjalanan">⇅</button>
+                <ol class="daftar-singgah-rute" id="daftar-singgah" aria-label="Titik singgah"></ol>
+                <div class="grup-isian">
+                    <label for="input-tujuan">Ke</label>
+                    <div class="pilih-simpul" data-target="tujuan">
+                        <input id="input-tujuan" class="isian" type="text" placeholder="Mau ke mana? Contoh: Summarecon Mall Bekasi" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                        <ul class="daftar-pilihan" role="listbox" hidden></ul>
+                    </div>
+                </div>
+                <button type="button" class="tombol-kedua tombol-tambah-singgah" id="tombol-tambah-singgah">+ Tambah singgah</button>
+                <label class="saklar" id="grup-atur-urutan" hidden>
+                    <input type="checkbox" id="saklar-atur-urutan">
+                    <span class="saklar-jalur" aria-hidden="true"></span>
+                    <span>Atur urutan singgah otomatis <span class="catatan-kecil blok">Cari urutan mampir paling cepat. Titik asal dan tujuan tetap.</span></span>
+                </label>
+            </div>
+
+            <fieldset class="grup-isian">
+                <legend>Berangkat</legend>
+                <div class="pilihan-chip" id="pilihan-waktu" role="radiogroup" aria-label="Waktu berangkat">
+                    <button type="button" class="chip" role="radio" data-waktu="sekarang">Sekarang</button>
+                    <button type="button" class="chip" role="radio" data-waktu="atur">Atur jam</button>
+                </div>
+                <p class="catatan-kecil" id="info-sekarang"></p>
+                <div id="grup-atur-jam" hidden>
+                    <div class="pilihan-chip" id="pilihan-hari" role="radiogroup" aria-label="Kategori hari">
+                        <button type="button" class="chip" role="radio" data-hari="hari_kerja">Hari kerja</button>
+                        <button type="button" class="chip" role="radio" data-hari="akhir_pekan">Akhir pekan</button>
+                    </div>
+                    <p class="label-jam">Jam <span class="nilai-jam" id="label-jam">07:30</span></p>
+                    <div class="pilihan-chip" id="preset-jam" role="radiogroup" aria-label="Jam berangkat"></div>
+                    <input type="range" id="slider-jam" min="0" max="23.75" step="0.25" value="7.5" aria-label="Geser jam berangkat">
+                    <p class="catatan-kecil" id="label-periode"></p>
+                </div>
+            </fieldset>
+
+            <div class="grup-isian">
+                <label for="pilih-prioritas">Utamakan</label>
+                <select id="pilih-prioritas" class="isian"></select>
+                <p class="catatan-kecil" id="keterangan-prioritas"></p>
+            </div>
+
+            <label class="saklar">
+                <input type="checkbox" id="saklar-ramah">
+                <span class="saklar-jalur" aria-hidden="true"></span>
+                <span>Ramah disabilitas <span class="catatan-kecil">(hindari tangga &amp; jembatan penyeberangan)</span></span>
+            </label>
+
+            <p class="pesan-error" id="pesan-error" role="alert" hidden></p>
+        </form>
+    </aside>
+
+    <section class="kartu area-peta" aria-label="Peta jaringan transportasi">
+        <div id="peta" class="peta"></div>
+        <div class="kontrol-peta">
+            <label><input type="checkbox" id="tampil-baseline"> Rute standar</label>
+            <label><input type="checkbox" id="tampil-ai" checked> Rute JakaRoute</label>
+            <label><input type="checkbox" id="tampil-jaringan" checked> Jaringan</label>
+            <span class="catatan-kecil">Klik peta untuk memilih titik mana pun</span>
+        </div>
+    </section>
+</section>
+
+<section id="keadaan-kosong" class="kartu keadaan-kosong" aria-live="polite">
+    <h2>Pilih titik asal dan tujuan untuk melihat rute</h2>
+    <p class="teks-kedua">Atau coba salah satu contoh ini:</p>
+    <div class="pilihan-chip" id="contoh-rute">
+        <button type="button" class="chip" data-asal="lokasi:mall_alam_sutera" data-tujuan="lokasi:summarecon_mall_bekasi">Mall Alam Sutera → Summarecon Mall Bekasi</button>
+        <button type="button" class="chip" data-asal="bogor" data-tujuan="lokasi:scbd">Stasiun Bogor → SCBD</button>
+        <button type="button" class="chip" data-asal="lokasi:universitas_indonesia" data-tujuan="lokasi:grand_indonesia">UI Depok → Grand Indonesia</button>
+        <button type="button" class="chip" data-asal="bogor" data-tujuan="bogor" data-singgah="lokasi:grand_indonesia,lokasi:universitas_indonesia,lokasi:kota_tua" data-atur="1">Bogor → 3 tempat → Bogor (urutan otomatis)</button>
+    </div>
+</section>
+
+<section id="hasil" class="hasil" hidden aria-live="polite">
+    <div class="lencana-ml" id="lencana-ml"></div>
+
+    <section id="pilihan-rute" class="pilihan-rute" aria-label="Pilihan rute" hidden></section>
+
+    <section id="kartu-optimasi" class="grid-kpi" aria-label="Hasil pengaturan urutan" hidden></section>
+
+    <article class="kartu ringkasan-hasil" id="ringkasan-hasil"></article>
+
+    <article class="kartu">
+        <div class="kepala-kartu">
+            <h2 id="judul-tabel-perjalanan">Rincian perjalanan</h2>
+            <span class="catatan-kecil" id="info-tabel-perjalanan"></span>
+        </div>
+        <div class="tabel-gulir"><table class="tabel tabel-urutan" id="tabel-perjalanan"></table></div>
+    </article>
+
+    <div class="pilihan-chip pilihan-tahap" id="pilihan-tahap" role="tablist" aria-label="Pilih tahap perjalanan" hidden></div>
+
+    <div class="grid-dua" id="grid-detail">
+        <article class="kartu">
+            <h2>Dibanding rute standar</h2>
+            <p class="catatan-kecil">Rute standar = jarak terpendek, tanpa memperhitungkan jam sibuk dan kepadatan.</p>
+            <table class="tabel tabel-banding" id="tabel-banding"></table>
+        </article>
+        <article class="kartu">
+            <div class="kepala-tab">
+                <h2>Langkah perjalanan</h2>
+                <div class="tab-mini" role="tablist">
+                    <button type="button" role="tab" class="aktif" data-langkah="ai" aria-selected="true">JakaRoute</button>
+                    <button type="button" role="tab" data-langkah="baseline" aria-selected="false">Rute standar</button>
+                </div>
+            </div>
+            <ol class="linimasa" id="linimasa"></ol>
+        </article>
+    </div>
+</section>
+
+<section class="grid-fitur" aria-label="Keunggulan JakaRoute">
+    <article class="kartu kartu-fitur">
+        <span class="ikon-fitur" aria-hidden="true">🗺️</span>
+        <h3>Dari pintu ke pintu se-Jabodetabek</h3>
+        <p>Cari mall, kampus, kantor, atau alamat. JakaRoute menambahkan ojek atau jalan kaki ke stasiun/halte terdekat, lalu menyambungkan KRL, MRT, LRT, dan bus.</p>
+    </article>
+    <article class="kartu kartu-fitur">
+        <span class="ikon-fitur" aria-hidden="true">📈</span>
+        <h3>Prediksi kepadatan dengan machine learning</h3>
+        <p>Model gradient boosting memperkirakan waktu tempuh dan kepadatan tiap ruas.{% if status_live.dikonfigurasi %} Kalau berangkat sekarang, lalu lintas jalan diambil live dari TomTom.{% endif %}</p>
+    </article>
+    <article class="kartu kartu-fitur">
+        <span class="ikon-fitur" aria-hidden="true">🧭</span>
+        <h3>Beberapa pilihan rute &amp; banyak tujuan</h3>
+        <p>Bandingkan rute tercepat, termurah, dan paling sepi. Mau mampir ke beberapa tempat? Biarkan JakaRoute mengatur urutan paling cepat.</p>
+    </article>
+    <article class="kartu kartu-fitur">
+        <span class="ikon-fitur" aria-hidden="true">🏙️</span>
+        <h3>Mendukung SDG #11</h3>
+        <p>Membantu warga kota penyangga dan pusat Jakarta memakai transportasi umum yang lebih nyaman dan inklusif (Target 11.2).</p>
+    </article>
+</section>
+{% endblock %}
+
+{% block skrip_tambahan %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ alamat_statis('js/peta.js') }}"></script>
+<script src="{{ alamat_statis('js/perencana.js') }}"></script>
+{% endblock %}

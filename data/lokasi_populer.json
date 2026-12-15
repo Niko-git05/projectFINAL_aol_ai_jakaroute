@@ -1,0 +1,1793 @@
+{
+ "lokasi": [
+  {
+   "id": "mall_alam_sutera",
+   "nama": "Mall @ Alam Sutera",
+   "kategori": "mall",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.222006,
+   "lng": 106.654164,
+   "alias": [
+    "alam sutera",
+    "mall alam sutera"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "summarecon_mall_bekasi",
+   "nama": "Summarecon Mall Bekasi",
+   "kategori": "mall",
+   "kota": "Kota Bekasi",
+   "lat": -6.226,
+   "lng": 107.0005,
+   "alias": [
+    "sumarecon bekasi",
+    "smb",
+    "summarecon bekasi"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "summarecon_mall_serpong",
+   "nama": "Summarecon Mall Serpong",
+   "kategori": "mall",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.240672,
+   "lng": 106.628575,
+   "alias": [
+    "sms",
+    "summarecon serpong",
+    "gading serpong"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "aeon_mall_bsd",
+   "nama": "AEON Mall BSD City",
+   "kategori": "mall",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.304409,
+   "lng": 106.644157,
+   "alias": [
+    "aeon bsd",
+    "bsd"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "aeon_mall_jgc",
+   "nama": "AEON Mall Jakarta Garden City",
+   "kategori": "mall",
+   "kota": "Jakarta Timur",
+   "lat": -6.171983,
+   "lng": 106.952849,
+   "alias": [
+    "aeon jgc",
+    "jakarta garden city"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "aeon_mall_sentul",
+   "nama": "AEON Mall Sentul City",
+   "kategori": "mall",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.566926,
+   "lng": 106.857825,
+   "alias": [
+    "aeon sentul",
+    "sentul city"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "aeon_mall_tanjung_barat",
+   "nama": "AEON Mall Tanjung Barat",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.307,
+   "lng": 106.8385,
+   "alias": [
+    "aeon tanjung barat"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "ice_bsd",
+   "nama": "ICE BSD (Indonesia Convention Exhibition)",
+   "kategori": "wisata",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.301,
+   "lng": 106.6355,
+   "alias": [
+    "ice",
+    "indonesia convention exhibition"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "the_breeze_bsd",
+   "nama": "The Breeze BSD City",
+   "kategori": "mall",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.301265,
+   "lng": 106.65437,
+   "alias": [
+    "the breeze"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "ikea_alam_sutera",
+   "nama": "IKEA Alam Sutera",
+   "kategori": "mall",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.21969,
+   "lng": 106.663182,
+   "alias": [
+    "ikea"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "living_world_alam_sutera",
+   "nama": "Living World Alam Sutera",
+   "kategori": "mall",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.246,
+   "lng": 106.654,
+   "alias": [
+    "living world"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "supermal_karawaci",
+   "nama": "Supermal Karawaci",
+   "kategori": "mall",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.2265,
+   "lng": 106.6075,
+   "alias": [
+    "karawaci",
+    "lippo karawaci"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "tangcity_mall",
+   "nama": "Tangcity Mall",
+   "kategori": "mall",
+   "kota": "Kota Tangerang",
+   "lat": -6.1975,
+   "lng": 106.6325,
+   "alias": [
+    "tang city"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "bintaro_xchange",
+   "nama": "Bintaro Jaya Xchange Mall",
+   "kategori": "mall",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.285673,
+   "lng": 106.728003,
+   "alias": [
+    "bintaro xchange",
+    "bxc"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "grand_indonesia",
+   "nama": "Grand Indonesia",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.195,
+   "lng": 106.8205,
+   "alias": [
+    "gi",
+    "grand indonesia"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "plaza_indonesia",
+   "nama": "Plaza Indonesia",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.1935,
+   "lng": 106.822,
+   "alias": [
+    "pi"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "thamrin_city",
+   "nama": "Thamrin City",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.194779,
+   "lng": 106.816512,
+   "alias": [
+    "thamcit"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "tanah_abang_blok_a",
+   "nama": "Pasar Tanah Abang Blok A",
+   "kategori": "belanja",
+   "kota": "Jakarta Pusat",
+   "lat": -6.187,
+   "lng": 106.814,
+   "alias": [
+    "pasar tanah abang",
+    "blok a"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "plaza_senayan",
+   "nama": "Plaza Senayan",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.2255,
+   "lng": 106.799,
+   "alias": [
+    "plangi"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "senayan_city",
+   "nama": "Senayan City",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.2275,
+   "lng": 106.7975,
+   "alias": [
+    "sency"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "fx_sudirman",
+   "nama": "FX Sudirman",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.225494,
+   "lng": 106.803738,
+   "alias": [
+    "fx"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "pacific_place",
+   "nama": "Pacific Place",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.224767,
+   "lng": 106.809851,
+   "alias": [
+    "scbd",
+    "pacific place"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "lotte_shopping_avenue",
+   "nama": "Lotte Shopping Avenue",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.224347,
+   "lng": 106.823257,
+   "alias": [
+    "lotte avenue"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "kota_kasablanka",
+   "nama": "Kota Kasablanka",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.223141,
+   "lng": 106.843467,
+   "alias": [
+    "kokas",
+    "kasablanka"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "mall_ambassador",
+   "nama": "Mall Ambassador",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.224153,
+   "lng": 106.827195,
+   "alias": [
+    "ambassador"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "pondok_indah_mall",
+   "nama": "Pondok Indah Mall",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.265328,
+   "lng": 106.784657,
+   "alias": [
+    "pim",
+    "pondok indah"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "gandaria_city",
+   "nama": "Gandaria City",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2445,
+   "lng": 106.7835,
+   "alias": [
+    "gancit"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "blok_m_plaza",
+   "nama": "Blok M Plaza",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2435,
+   "lng": 106.7985,
+   "alias": [
+    "blok m",
+    "melawai"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "cilandak_town_square",
+   "nama": "Cilandak Town Square",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2915,
+   "lng": 106.8,
+   "alias": [
+    "citos"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "lippo_mall_kemang",
+   "nama": "Lippo Mall Kemang",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.261,
+   "lng": 106.8125,
+   "alias": [
+    "kemang village",
+    "kemang"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "mall_kelapa_gading",
+   "nama": "Mal Kelapa Gading",
+   "kategori": "mall",
+   "kota": "Jakarta Utara",
+   "lat": -6.157399,
+   "lng": 106.908366,
+   "alias": [
+    "mkg",
+    "kelapa gading"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "mall_artha_gading",
+   "nama": "Mall Artha Gading",
+   "kategori": "mall",
+   "kota": "Jakarta Utara",
+   "lat": -6.1455,
+   "lng": 106.8925,
+   "alias": [
+    "artha gading"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "central_park",
+   "nama": "Central Park Mall",
+   "kategori": "mall",
+   "kota": "Jakarta Barat",
+   "lat": -6.1775,
+   "lng": 106.791,
+   "alias": [
+    "cp",
+    "podomoro city"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "taman_anggrek",
+   "nama": "Mal Taman Anggrek",
+   "kategori": "mall",
+   "kota": "Jakarta Barat",
+   "lat": -6.177521,
+   "lng": 106.792834,
+   "alias": [
+    "taman anggrek",
+    "mta"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "puri_indah_mall",
+   "nama": "Puri Indah Mall",
+   "kategori": "mall",
+   "kota": "Jakarta Barat",
+   "lat": -6.188997,
+   "lng": 106.734683,
+   "alias": [
+    "puri mall",
+    "puri indah"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "mall_ciputra_jakarta",
+   "nama": "Mal Ciputra Jakarta",
+   "kategori": "mall",
+   "kota": "Jakarta Barat",
+   "lat": -6.168228,
+   "lng": 106.786638,
+   "alias": [
+    "ciputra grogol"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "pik_avenue",
+   "nama": "PIK Avenue",
+   "kategori": "mall",
+   "kota": "Jakarta Utara",
+   "lat": -6.109144,
+   "lng": 106.740448,
+   "alias": [
+    "pik",
+    "pantai indah kapuk"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "baywalk_pluit",
+   "nama": "Baywalk Mall Pluit",
+   "kategori": "mall",
+   "kota": "Jakarta Utara",
+   "lat": -6.1075,
+   "lng": 106.7795,
+   "alias": [
+    "pluit",
+    "emporium pluit"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "mangga_dua_square",
+   "nama": "Mangga Dua Square",
+   "kategori": "belanja",
+   "kota": "Jakarta Utara",
+   "lat": -6.138568,
+   "lng": 106.831566,
+   "alias": [
+    "mangga dua",
+    "itc mangga dua"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "glodok",
+   "nama": "Glodok (Pecinan)",
+   "kategori": "belanja",
+   "kota": "Jakarta Barat",
+   "lat": -6.146184,
+   "lng": 106.813177,
+   "alias": [
+    "pecinan glodok"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "pasar_baru",
+   "nama": "Pasar Baru",
+   "kategori": "belanja",
+   "kota": "Jakarta Pusat",
+   "lat": -6.165,
+   "lng": 106.834,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "atrium_senen",
+   "nama": "Plaza Atrium Senen",
+   "kategori": "mall",
+   "kota": "Jakarta Pusat",
+   "lat": -6.177,
+   "lng": 106.841,
+   "alias": [
+    "atrium"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "tamini_square",
+   "nama": "Tamini Square",
+   "kategori": "mall",
+   "kota": "Jakarta Timur",
+   "lat": -6.2925,
+   "lng": 106.881,
+   "alias": [
+    "tamini"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "mall_cijantung",
+   "nama": "Mall Cijantung",
+   "kategori": "mall",
+   "kota": "Jakarta Timur",
+   "lat": -6.3155,
+   "lng": 106.8605,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "buaran_plaza",
+   "nama": "Buaran Plaza",
+   "kategori": "mall",
+   "kota": "Jakarta Timur",
+   "lat": -6.2165,
+   "lng": 106.9265,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "pejaten_village",
+   "nama": "Pejaten Village",
+   "kategori": "mall",
+   "kota": "Jakarta Selatan",
+   "lat": -6.279822,
+   "lng": 106.829416,
+   "alias": [],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "margo_city",
+   "nama": "Margo City",
+   "kategori": "mall",
+   "kota": "Kota Depok",
+   "lat": -6.3725,
+   "lng": 106.8345,
+   "alias": [
+    "margonda",
+    "margocity"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "depok_town_square",
+   "nama": "Depok Town Square",
+   "kategori": "mall",
+   "kota": "Kota Depok",
+   "lat": -6.372,
+   "lng": 106.832,
+   "alias": [
+    "detos"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "cibubur_junction",
+   "nama": "Cibubur Junction",
+   "kategori": "mall",
+   "kota": "Jakarta Timur",
+   "lat": -6.369605,
+   "lng": 106.894154,
+   "alias": [
+    "cibubur"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "living_world_kota_wisata",
+   "nama": "Living World Kota Wisata Cibubur",
+   "kategori": "mall",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.372,
+   "lng": 106.923,
+   "alias": [
+    "kota wisata"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "botani_square",
+   "nama": "Botani Square",
+   "kategori": "mall",
+   "kota": "Kota Bogor",
+   "lat": -6.601396,
+   "lng": 106.808471,
+   "alias": [
+    "botsquare"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "bogor_trade_mall",
+   "nama": "Bogor Trade Mall",
+   "kategori": "mall",
+   "kota": "Kota Bogor",
+   "lat": -6.6045,
+   "lng": 106.7975,
+   "alias": [
+    "btm"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "cibinong_city_mall",
+   "nama": "Cibinong City Mall",
+   "kategori": "mall",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.484068,
+   "lng": 106.840991,
+   "alias": [
+    "ccm"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "grand_metropolitan",
+   "nama": "Grand Metropolitan Mall Bekasi",
+   "kategori": "mall",
+   "kota": "Kota Bekasi",
+   "lat": -6.24934,
+   "lng": 106.984747,
+   "alias": [
+    "grand metropolitan",
+    "gramet"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "metropolitan_mall_bekasi",
+   "nama": "Metropolitan Mall Bekasi",
+   "kategori": "mall",
+   "kota": "Kota Bekasi",
+   "lat": -6.249,
+   "lng": 106.99,
+   "alias": [
+    "mega bekasi",
+    "metmall"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "grand_galaxy_park",
+   "nama": "Grand Galaxy Park",
+   "kategori": "mall",
+   "kota": "Kota Bekasi",
+   "lat": -6.270786,
+   "lng": 106.972218,
+   "alias": [
+    "galaxy"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "bekasi_cyber_park",
+   "nama": "Bekasi Cyber Park",
+   "kategori": "mall",
+   "kota": "Kota Bekasi",
+   "lat": -6.2475,
+   "lng": 107.005,
+   "alias": [
+    "bcp"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "lippo_cikarang_mall",
+   "nama": "Lippo Mall Cikarang",
+   "kategori": "mall",
+   "kota": "Kabupaten Bekasi",
+   "lat": -6.334394,
+   "lng": 107.136925,
+   "alias": [
+    "lippo cikarang",
+    "maxxbox"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "kawasan_industri_jababeka",
+   "nama": "Kawasan Industri Jababeka",
+   "kategori": "kantor",
+   "kota": "Kabupaten Bekasi",
+   "lat": -6.2975,
+   "lng": 107.1555,
+   "alias": [
+    "jababeka"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "kawasan_mm2100",
+   "nama": "Kawasan Industri MM2100",
+   "kategori": "kantor",
+   "kota": "Kabupaten Bekasi",
+   "lat": -6.314775,
+   "lng": 107.075094,
+   "alias": [
+    "mm2100"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "universitas_indonesia",
+   "nama": "Universitas Indonesia (Depok)",
+   "kategori": "kampus",
+   "kota": "Kota Depok",
+   "lat": -6.360316,
+   "lng": 106.827186,
+   "alias": [
+    "ui",
+    "kampus ui"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "ui_salemba",
+   "nama": "Universitas Indonesia Salemba",
+   "kategori": "kampus",
+   "kota": "Jakarta Pusat",
+   "lat": -6.195,
+   "lng": 106.8485,
+   "alias": [
+    "ui salemba",
+    "fk ui"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "binus_alam_sutera",
+   "nama": "BINUS University Alam Sutera",
+   "kategori": "kampus",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.223628,
+   "lng": 106.64922,
+   "alias": [
+    "binus alsut"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "binus_kemanggisan",
+   "nama": "BINUS University Kemanggisan (Anggrek)",
+   "kategori": "kampus",
+   "kota": "Jakarta Barat",
+   "lat": -6.2015,
+   "lng": 106.782,
+   "alias": [
+    "binus anggrek",
+    "binus syahdan",
+    "binus"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "umn_gading_serpong",
+   "nama": "Universitas Multimedia Nusantara",
+   "kategori": "kampus",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.257742,
+   "lng": 106.618159,
+   "alias": [
+    "umn"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "prasetiya_mulya_bsd",
+   "nama": "Universitas Prasetiya Mulya BSD",
+   "kategori": "kampus",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.300495,
+   "lng": 106.639392,
+   "alias": [
+    "prasmul"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "swiss_german_university",
+   "nama": "Swiss German University",
+   "kategori": "kampus",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.301,
+   "lng": 106.6525,
+   "alias": [
+    "sgu"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "trisakti",
+   "nama": "Universitas Trisakti",
+   "kategori": "kampus",
+   "kota": "Jakarta Barat",
+   "lat": -6.1675,
+   "lng": 106.7905,
+   "alias": [
+    "usakti"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "untar",
+   "nama": "Universitas Tarumanagara",
+   "kategori": "kampus",
+   "kota": "Jakarta Barat",
+   "lat": -6.168867,
+   "lng": 106.790254,
+   "alias": [
+    "untar"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "atma_jaya_semanggi",
+   "nama": "Universitas Katolik Atma Jaya",
+   "kategori": "kampus",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2185,
+   "lng": 106.8155,
+   "alias": [
+    "atma jaya",
+    "unika atma jaya"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "unj_rawamangun",
+   "nama": "Universitas Negeri Jakarta",
+   "kategori": "kampus",
+   "kota": "Jakarta Timur",
+   "lat": -6.194784,
+   "lng": 106.87819,
+   "alias": [
+    "unj"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "upn_veteran_jakarta",
+   "nama": "UPN Veteran Jakarta",
+   "kategori": "kampus",
+   "kota": "Kota Depok",
+   "lat": -6.3155,
+   "lng": 106.795,
+   "alias": [
+    "upnvj"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "gunadarma_depok",
+   "nama": "Universitas Gunadarma Depok",
+   "kategori": "kampus",
+   "kota": "Kota Depok",
+   "lat": -6.3685,
+   "lng": 106.8325,
+   "alias": [
+    "gunadarma"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "ipb_dramaga",
+   "nama": "IPB University Dramaga",
+   "kategori": "kampus",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.5575,
+   "lng": 106.7255,
+   "alias": [
+    "ipb"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "universitas_pancasila",
+   "nama": "Universitas Pancasila",
+   "kategori": "kampus",
+   "kota": "Jakarta Selatan",
+   "lat": -6.339345,
+   "lng": 106.834263,
+   "alias": [
+    "univ pancasila"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "uin_jakarta",
+   "nama": "UIN Syarif Hidayatullah Jakarta",
+   "kategori": "kampus",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.3065,
+   "lng": 106.7555,
+   "alias": [
+    "uin ciputat",
+    "uin"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "president_university",
+   "nama": "President University",
+   "kategori": "kampus",
+   "kota": "Kabupaten Bekasi",
+   "lat": -6.285,
+   "lng": 107.17,
+   "alias": [
+    "presuniv"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "universitas_mercu_buana",
+   "nama": "Universitas Mercu Buana Meruya",
+   "kategori": "kampus",
+   "kota": "Jakarta Barat",
+   "lat": -6.2105,
+   "lng": 106.7375,
+   "alias": [
+    "mercu buana",
+    "umb"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "perbanas",
+   "nama": "ABFI Institute Perbanas",
+   "kategori": "kampus",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2235,
+   "lng": 106.8365,
+   "alias": [
+    "perbanas kuningan"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rscm",
+   "nama": "RSUPN Dr. Cipto Mangunkusumo",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Pusat",
+   "lat": -6.196,
+   "lng": 106.8475,
+   "alias": [
+    "rscm",
+    "cipto"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rs_fatmawati",
+   "nama": "RSUP Fatmawati",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Selatan",
+   "lat": -6.295056,
+   "lng": 106.796453,
+   "alias": [
+    "fatmawati"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "rs_persahabatan",
+   "nama": "RSUP Persahabatan",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Timur",
+   "lat": -6.202688,
+   "lng": 106.884748,
+   "alias": [
+    "persahabatan"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "rs_harapan_kita",
+   "nama": "RS Jantung Harapan Kita",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Barat",
+   "lat": -6.1855,
+   "lng": 106.798,
+   "alias": [
+    "harapan kita"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rs_dharmais",
+   "nama": "RS Kanker Dharmais",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Barat",
+   "lat": -6.1865,
+   "lng": 106.7975,
+   "alias": [
+    "dharmais"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rspad_gatot_soebroto",
+   "nama": "RSPAD Gatot Soebroto",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Pusat",
+   "lat": -6.176729,
+   "lng": 106.836878,
+   "alias": [
+    "rspad"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "rs_pondok_indah",
+   "nama": "RS Pondok Indah",
+   "kategori": "rumah_sakit",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2835,
+   "lng": 106.7815,
+   "alias": [
+    "rspi"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rsud_tangerang",
+   "nama": "RSUD Kota Tangerang",
+   "kategori": "rumah_sakit",
+   "kota": "Kota Tangerang",
+   "lat": -6.1855,
+   "lng": 106.638,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rsud_bekasi",
+   "nama": "RSUD dr. Chasbullah Abdulmadjid Bekasi",
+   "kategori": "rumah_sakit",
+   "kota": "Kota Bekasi",
+   "lat": -6.242,
+   "lng": 106.9965,
+   "alias": [
+    "rsud bekasi"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rsud_depok",
+   "nama": "RSUD Kota Depok",
+   "kategori": "rumah_sakit",
+   "kota": "Kota Depok",
+   "lat": -6.4125,
+   "lng": 106.808,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "rs_pmi_bogor",
+   "nama": "RS PMI Bogor",
+   "kategori": "rumah_sakit",
+   "kota": "Kota Bogor",
+   "lat": -6.598025,
+   "lng": 106.807004,
+   "alias": [
+    "pmi bogor"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "monas",
+   "nama": "Monumen Nasional (Monas)",
+   "kategori": "wisata",
+   "kota": "Jakarta Pusat",
+   "lat": -6.175402,
+   "lng": 106.827169,
+   "alias": [
+    "monas",
+    "monumen nasional"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "kota_tua",
+   "nama": "Kota Tua Jakarta (Museum Fatahillah)",
+   "kategori": "wisata",
+   "kota": "Jakarta Barat",
+   "lat": -6.135,
+   "lng": 106.8133,
+   "alias": [
+    "museum fatahillah",
+    "kota tua"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "ancol",
+   "nama": "Taman Impian Jaya Ancol",
+   "kategori": "wisata",
+   "kota": "Jakarta Utara",
+   "lat": -6.1235,
+   "lng": 106.844,
+   "alias": [
+    "ancol",
+    "dufan"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "tmii",
+   "nama": "Taman Mini Indonesia Indah",
+   "kategori": "wisata",
+   "kota": "Jakarta Timur",
+   "lat": -6.302634,
+   "lng": 106.895296,
+   "alias": [
+    "tmii",
+    "taman mini"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "ragunan",
+   "nama": "Taman Margasatwa Ragunan",
+   "kategori": "wisata",
+   "kota": "Jakarta Selatan",
+   "lat": -6.3125,
+   "lng": 106.8205,
+   "alias": [
+    "kebun binatang ragunan",
+    "ragunan"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "gbk",
+   "nama": "Gelora Bung Karno (GBK)",
+   "kategori": "wisata",
+   "kota": "Jakarta Pusat",
+   "lat": -6.219293,
+   "lng": 106.799534,
+   "alias": [
+    "gbk",
+    "senayan",
+    "stadion gbk"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "jis",
+   "nama": "Jakarta International Stadium",
+   "kategori": "wisata",
+   "kota": "Jakarta Utara",
+   "lat": -6.124,
+   "lng": 106.8635,
+   "alias": [
+    "jis"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "jiexpo",
+   "nama": "JIExpo Kemayoran",
+   "kategori": "wisata",
+   "kota": "Jakarta Pusat",
+   "lat": -6.144152,
+   "lng": 106.84785,
+   "alias": [
+    "jiexpo",
+    "prj",
+    "kemayoran"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "tim_cikini",
+   "nama": "Taman Ismail Marzuki",
+   "kategori": "wisata",
+   "kota": "Jakarta Pusat",
+   "lat": -6.189155,
+   "lng": 106.839885,
+   "alias": [
+    "tim",
+    "cikini"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "istiqlal",
+   "nama": "Masjid Istiqlal",
+   "kategori": "wisata",
+   "kota": "Jakarta Pusat",
+   "lat": -6.17024,
+   "lng": 106.831006,
+   "alias": [
+    "istiqlal"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "katedral_jakarta",
+   "nama": "Gereja Katedral Jakarta",
+   "kategori": "wisata",
+   "kota": "Jakarta Pusat",
+   "lat": -6.169205,
+   "lng": 106.833237,
+   "alias": [
+    "katedral"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "kebun_raya_bogor",
+   "nama": "Kebun Raya Bogor",
+   "kategori": "wisata",
+   "kota": "Kota Bogor",
+   "lat": -6.598305,
+   "lng": 106.799423,
+   "alias": [
+    "kebun raya",
+    "istana bogor"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "taman_safari",
+   "nama": "Taman Safari Bogor",
+   "kategori": "wisata",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.7175,
+   "lng": 106.9505,
+   "alias": [
+    "taman safari"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "scientia_square_park",
+   "nama": "Scientia Square Park",
+   "kategori": "wisata",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.2555,
+   "lng": 106.616,
+   "alias": [
+    "sqp"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "bandara_soetta",
+   "nama": "Bandara Soekarno-Hatta",
+   "kategori": "transportasi",
+   "kota": "Kota Tangerang",
+   "lat": -6.1256,
+   "lng": 106.6559,
+   "alias": [
+    "soetta",
+    "cgk",
+    "bandara"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "bandara_halim",
+   "nama": "Bandara Halim Perdanakusuma",
+   "kategori": "transportasi",
+   "kota": "Jakarta Timur",
+   "lat": -6.2665,
+   "lng": 106.891,
+   "alias": [
+    "halim"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "stasiun_gambir",
+   "nama": "Stasiun Gambir",
+   "kategori": "transportasi",
+   "kota": "Jakarta Pusat",
+   "lat": -6.1767,
+   "lng": 106.8306,
+   "alias": [
+    "gambir"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "stasiun_pasar_senen",
+   "nama": "Stasiun Pasar Senen (kereta jarak jauh)",
+   "kategori": "transportasi",
+   "kota": "Jakarta Pusat",
+   "lat": -6.1745,
+   "lng": 106.845,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "whoosh_halim",
+   "nama": "Stasiun Kereta Cepat Whoosh Halim",
+   "kategori": "transportasi",
+   "kota": "Jakarta Timur",
+   "lat": -6.2465,
+   "lng": 106.884,
+   "alias": [
+    "whoosh",
+    "kereta cepat"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "pelabuhan_tanjung_priok",
+   "nama": "Pelabuhan Tanjung Priok",
+   "kategori": "transportasi",
+   "kota": "Jakarta Utara",
+   "lat": -6.104556,
+   "lng": 106.880547,
+   "alias": [
+    "pelabuhan priok"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "terminal_kampung_rambutan",
+   "nama": "Terminal Kampung Rambutan",
+   "kategori": "transportasi",
+   "kota": "Jakarta Timur",
+   "lat": -6.310796,
+   "lng": 106.883822,
+   "alias": [
+    "kampung rambutan"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "terminal_pulo_gebang",
+   "nama": "Terminal Pulo Gebang",
+   "kategori": "transportasi",
+   "kota": "Jakarta Timur",
+   "lat": -6.211844,
+   "lng": 106.952563,
+   "alias": [
+    "pulo gebang"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "terminal_kalideres",
+   "nama": "Terminal Kalideres",
+   "kategori": "transportasi",
+   "kota": "Jakarta Barat",
+   "lat": -6.1545,
+   "lng": 106.7065,
+   "alias": [
+    "kalideres"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "terminal_baranangsiang",
+   "nama": "Terminal Baranangsiang Bogor",
+   "kategori": "transportasi",
+   "kota": "Kota Bogor",
+   "lat": -6.6025,
+   "lng": 106.8065,
+   "alias": [
+    "baranangsiang"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "terminal_poris_plawad",
+   "nama": "Terminal Poris Plawad",
+   "kategori": "transportasi",
+   "kota": "Kota Tangerang",
+   "lat": -6.174241,
+   "lng": 106.665046,
+   "alias": [
+    "poris"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "bundaran_hi",
+   "nama": "Bundaran HI",
+   "kategori": "kantor",
+   "kota": "Jakarta Pusat",
+   "lat": -6.195,
+   "lng": 106.823,
+   "alias": [
+    "hi",
+    "bundaran hotel indonesia"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "scbd",
+   "nama": "SCBD (Sudirman Central Business District)",
+   "kategori": "kantor",
+   "kota": "Jakarta Selatan",
+   "lat": -6.226,
+   "lng": 106.8085,
+   "alias": [
+    "scbd"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "mega_kuningan",
+   "nama": "Mega Kuningan",
+   "kategori": "kantor",
+   "kota": "Jakarta Selatan",
+   "lat": -6.229494,
+   "lng": 106.825094,
+   "alias": [
+    "kuningan"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "rasuna_said",
+   "nama": "Jalan H.R. Rasuna Said",
+   "kategori": "kantor",
+   "kota": "Jakarta Selatan",
+   "lat": -6.2195,
+   "lng": 106.831,
+   "alias": [
+    "rasuna said",
+    "epicentrum"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "tb_simatupang",
+   "nama": "Perkantoran TB Simatupang",
+   "kategori": "kantor",
+   "kota": "Jakarta Selatan",
+   "lat": -6.292,
+   "lng": 106.815,
+   "alias": [
+    "simatupang"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "mangkuluhur_city",
+   "nama": "Gatot Subroto · Semanggi",
+   "kategori": "kantor",
+   "kota": "Jakarta Selatan",
+   "lat": -6.220537,
+   "lng": 106.813168,
+   "alias": [
+    "semanggi",
+    "gatot subroto"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "dpr_mpr",
+   "nama": "Gedung DPR/MPR",
+   "kategori": "kantor",
+   "kota": "Jakarta Pusat",
+   "lat": -6.2105,
+   "lng": 106.7995,
+   "alias": [
+    "dpr",
+    "senayan dpr"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "balai_kota_jakarta",
+   "nama": "Balai Kota DKI Jakarta",
+   "kategori": "kantor",
+   "kota": "Jakarta Pusat",
+   "lat": -6.181263,
+   "lng": 106.828612,
+   "alias": [
+    "balai kota",
+    "medan merdeka selatan"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "kemayoran_bpkp",
+   "nama": "Kawasan Kemayoran",
+   "kategori": "kantor",
+   "kota": "Jakarta Pusat",
+   "lat": -6.159,
+   "lng": 106.853,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "pulogadung_industri",
+   "nama": "Kawasan Industri Pulogadung",
+   "kategori": "kantor",
+   "kota": "Jakarta Timur",
+   "lat": -6.20622,
+   "lng": 106.915539,
+   "alias": [
+    "jiep"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "puspemkot_tangerang",
+   "nama": "Pusat Pemerintahan Kota Tangerang",
+   "kategori": "kantor",
+   "kota": "Kota Tangerang",
+   "lat": -6.171353,
+   "lng": 106.640584,
+   "alias": [
+    "puspemkot"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "puspemkab_tangerang",
+   "nama": "Pusat Pemerintahan Kabupaten Tangerang (Tigaraksa)",
+   "kategori": "kantor",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.2635,
+   "lng": 106.4805,
+   "alias": [
+    "tigaraksa pemkab"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "pemkot_bekasi",
+   "nama": "Kantor Wali Kota Bekasi",
+   "kategori": "kantor",
+   "kota": "Kota Bekasi",
+   "lat": -6.238,
+   "lng": 106.993,
+   "alias": [
+    "pemkot bekasi"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "pemkab_bogor_cibinong",
+   "nama": "Kantor Bupati Bogor (Cibinong)",
+   "kategori": "kantor",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.478407,
+   "lng": 106.824753,
+   "alias": [
+    "pemkab bogor"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "balai_kota_depok",
+   "nama": "Balai Kota Depok",
+   "kategori": "kantor",
+   "kota": "Kota Depok",
+   "lat": -6.393515,
+   "lng": 106.821194,
+   "alias": [
+    "pemkot depok"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "balai_kota_bogor",
+   "nama": "Balai Kota Bogor",
+   "kategori": "kantor",
+   "kota": "Kota Bogor",
+   "lat": -6.576501,
+   "lng": 106.785966,
+   "alias": [
+    "pemkot bogor"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "bsd_green_office_park",
+   "nama": "Green Office Park BSD",
+   "kategori": "kantor",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.300808,
+   "lng": 106.65504,
+   "alias": [
+    "gop bsd"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "bintaro_sektor_9",
+   "nama": "Bintaro Sektor 9",
+   "kategori": "perumahan",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.283456,
+   "lng": 106.708198,
+   "alias": [
+    "bintaro"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "pamulang",
+   "nama": "Pamulang",
+   "kategori": "perumahan",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.3333,
+   "lng": 106.722672,
+   "alias": [],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "ciputat",
+   "nama": "Pasar Ciputat",
+   "kategori": "perumahan",
+   "kota": "Kota Tangerang Selatan",
+   "lat": -6.313519,
+   "lng": 106.746244,
+   "alias": [
+    "ciputat"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "citra_raya",
+   "nama": "Citra Raya Cikupa",
+   "kategori": "perumahan",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.230423,
+   "lng": 106.521506,
+   "alias": [
+    "cikupa"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "harapan_indah",
+   "nama": "Harapan Indah Bekasi",
+   "kategori": "perumahan",
+   "kota": "Kota Bekasi",
+   "lat": -6.179229,
+   "lng": 106.988063,
+   "alias": [
+    "harapan indah"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "grand_wisata",
+   "nama": "Grand Wisata Bekasi",
+   "kategori": "perumahan",
+   "kota": "Kabupaten Bekasi",
+   "lat": -6.292382,
+   "lng": 107.047102,
+   "alias": [
+    "grand wisata"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "meikarta",
+   "nama": "Meikarta / Orange County",
+   "kategori": "perumahan",
+   "kota": "Kabupaten Bekasi",
+   "lat": -6.339323,
+   "lng": 107.164354,
+   "alias": [
+    "orange county"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "kota_harapan_indah_jatiasih",
+   "nama": "Jatiasih",
+   "kategori": "perumahan",
+   "kota": "Kota Bekasi",
+   "lat": -6.305498,
+   "lng": 106.95234,
+   "alias": [
+    "jatiasih"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "cileungsi",
+   "nama": "Cileungsi",
+   "kategori": "perumahan",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.395,
+   "lng": 106.96,
+   "alias": [],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "sentul_international_convention",
+   "nama": "Sentul International Convention Center",
+   "kategori": "wisata",
+   "kota": "Kabupaten Bogor",
+   "lat": -6.559045,
+   "lng": 106.848085,
+   "alias": [
+    "sicc"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "cinere_bellevue",
+   "nama": "Cinere Bellevue Mall",
+   "kategori": "mall",
+   "kota": "Kota Depok",
+   "lat": -6.317458,
+   "lng": 106.782449,
+   "alias": [
+    "cinere"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "sawangan",
+   "nama": "Sawangan Depok",
+   "kategori": "perumahan",
+   "kota": "Kota Depok",
+   "lat": -6.400191,
+   "lng": 106.76372,
+   "alias": [
+    "sawangan"
+   ],
+   "sumber_koordinat": "osm"
+  },
+  {
+   "id": "pantai_indah_kapuk_2",
+   "nama": "PIK 2",
+   "kategori": "wisata",
+   "kota": "Kabupaten Tangerang",
+   "lat": -6.053,
+   "lng": 106.6935,
+   "alias": [
+    "pik2",
+    "pik 2"
+   ],
+   "sumber_koordinat": "manual"
+  },
+  {
+   "id": "muara_angke",
+   "nama": "Pelabuhan Muara Angke",
+   "kategori": "transportasi",
+   "kota": "Jakarta Utara",
+   "lat": -6.1065,
+   "lng": 106.7745,
+   "alias": [
+    "muara angke"
+   ],
+   "sumber_koordinat": "manual"
+  }
+ ]
+}

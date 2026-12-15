@@ -1,0 +1,31 @@
+{% extends "dasar.html" %}
+
+{% block judul %}Evaluasi{% endblock %}
+
+{% block konten %}
+<section class="pembuka">
+    <h1>Evaluasi JakaRoute</h1>
+    <p class="teks-kedua">{{ jumlah_skenario }} contoh perjalanan se-Jabodetabek: rute standar (jarak terpendek) dibandingkan dengan rute pilihan JakaRoute.</p>
+</section>
+
+<div class="tumpuk">
+    <section class="grid-kpi" id="grid-kpi" aria-live="polite">
+        <article class="kartu kartu-kpi"><span class="label-kpi">Memuat evaluasi…</span></article>
+    </section>
+    <p class="catatan-kecil catatan-kpi">Akurasi diuji pada data simulasi yang tidak dipakai saat melatih model. Rincian teknis ada di <a href="{{ url_for('tampilkan_tentang') }}#analisis-model">Tentang JakaRoute</a>.</p>
+
+    <article class="kartu">
+        <div class="kepala-tab">
+            <h2>Contoh perjalanan</h2>
+            <div class="baris-aksi">
+                <a class="tombol-kedua" href="/api/evaluasi.csv" download>Unduh CSV</a>
+            </div>
+        </div>
+        <div class="tabel-gulir"><table class="tabel tabel-evaluasi" id="tabel-skenario"></table></div>
+    </article>
+</div>
+{% endblock %}
+
+{% block skrip_tambahan %}
+<script src="{{ alamat_statis('js/evaluasi.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,2371 @@
+{
+  "line": {
+    "KRL_BOGOR": {
+      "nama": "KRL Lin Bogor",
+      "moda": "KRL",
+      "warna": "#d6202a",
+      "faktor_kepadatan": 1.08,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "KRL_NAMBO": {
+      "nama": "KRL Lin Bogor (cabang Nambo)",
+      "moda": "KRL",
+      "warna": "#ef5b62",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 20,
+        "normal": 30,
+        "malam": 40
+      }
+    },
+    "KRL_CIKARANG": {
+      "nama": "KRL Lin Cikarang",
+      "moda": "KRL",
+      "warna": "#1f7ad6",
+      "faktor_kepadatan": 1.05,
+      "headway_menit": {
+        "sibuk": 10,
+        "normal": 15,
+        "malam": 20
+      }
+    },
+    "KRL_SENEN": {
+      "nama": "KRL Lin Cikarang (via Pasar Senen)",
+      "moda": "KRL",
+      "warna": "#4f9be0",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 20,
+        "malam": 30
+      }
+    },
+    "KRL_RANGKAS": {
+      "nama": "KRL Lin Rangkasbitung",
+      "moda": "KRL",
+      "warna": "#1d9a52",
+      "faktor_kepadatan": 1.02,
+      "headway_menit": {
+        "sibuk": 8,
+        "normal": 15,
+        "malam": 20
+      }
+    },
+    "KRL_TANGERANG": {
+      "nama": "KRL Lin Tangerang",
+      "moda": "KRL",
+      "warna": "#7b4a2a",
+      "faktor_kepadatan": 0.98,
+      "headway_menit": {
+        "sibuk": 10,
+        "normal": 15,
+        "malam": 20
+      }
+    },
+    "KRL_PRIOK": {
+      "nama": "KRL Lin Tanjung Priok",
+      "moda": "KRL",
+      "warna": "#e277b3",
+      "faktor_kepadatan": 0.7,
+      "headway_menit": {
+        "sibuk": 20,
+        "normal": 25,
+        "malam": 30
+      }
+    },
+    "MRT_NS": {
+      "nama": "MRT Lin Utara-Selatan",
+      "moda": "MRT",
+      "warna": "#0b2a6f",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 5,
+        "normal": 10,
+        "malam": 10
+      }
+    },
+    "LRT_CIBUBUR": {
+      "nama": "LRT Jabodebek Lin Cibubur",
+      "moda": "LRT",
+      "warna": "#0f9e94",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 8,
+        "normal": 15,
+        "malam": 20
+      }
+    },
+    "LRT_BEKASI": {
+      "nama": "LRT Jabodebek Lin Bekasi",
+      "moda": "LRT",
+      "warna": "#13b8a6",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 8,
+        "normal": 15,
+        "malam": 20
+      }
+    },
+    "LRT_JAKARTA": {
+      "nama": "LRT Jakarta Pegangsaan Dua–Manggarai",
+      "moda": "LRT",
+      "kecepatan": "LRTJ",
+      "warna": "#c0392b",
+      "faktor_kepadatan": 0.6,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJ_K1": {
+      "nama": "TransJakarta Koridor 1",
+      "moda": "TJ",
+      "warna": "#f08a24",
+      "faktor_kepadatan": 1.05,
+      "headway_menit": {
+        "sibuk": 3,
+        "normal": 5,
+        "malam": 10
+      }
+    },
+    "TJ_K2": {
+      "nama": "TransJakarta Koridor 2",
+      "moda": "TJ",
+      "warna": "#f5a04a",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJ_K3": {
+      "nama": "TransJakarta Koridor 3",
+      "moda": "TJ",
+      "warna": "#e8a33d",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 5,
+        "normal": 8,
+        "malam": 15
+      }
+    },
+    "TJ_K4": {
+      "nama": "TransJakarta Koridor 4",
+      "moda": "TJ",
+      "warna": "#d9822b",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJ_K5": {
+      "nama": "TransJakarta Koridor 5",
+      "moda": "TJ",
+      "warna": "#e07b10",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJ_K6": {
+      "nama": "TransJakarta Koridor 6",
+      "moda": "TJ",
+      "warna": "#f2b468",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 5,
+        "normal": 8,
+        "malam": 15
+      }
+    },
+    "TJ_K7": {
+      "nama": "TransJakarta Koridor 7",
+      "moda": "TJ",
+      "warna": "#c96a0a",
+      "faktor_kepadatan": 0.95,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJ_K8": {
+      "nama": "TransJakarta Koridor 8",
+      "moda": "TJ",
+      "warna": "#b85c0c",
+      "faktor_kepadatan": 0.9,
+      "headway_menit": {
+        "sibuk": 6,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJ_K9": {
+      "nama": "TransJakarta Koridor 9",
+      "moda": "TJ",
+      "warna": "#ffb361",
+      "faktor_kepadatan": 1.0,
+      "headway_menit": {
+        "sibuk": 5,
+        "normal": 8,
+        "malam": 15
+      }
+    },
+    "TJ_K10": {
+      "nama": "TransJakarta Koridor 10",
+      "moda": "TJ",
+      "warna": "#cf7a2e",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 8,
+        "normal": 12,
+        "malam": 20
+      }
+    },
+    "TJ_K11": {
+      "nama": "TransJakarta Koridor 11",
+      "moda": "TJ",
+      "warna": "#e39a5a",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 8,
+        "normal": 12,
+        "malam": 20
+      }
+    },
+    "TJ_K13": {
+      "nama": "TransJakarta Koridor 13 (layang)",
+      "moda": "TJ",
+      "profil_kemacetan": "LRT",
+      "warna": "#a65c1a",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 5,
+        "normal": 10,
+        "malam": 15
+      }
+    },
+    "TJB_BEKASI": {
+      "nama": "Transjabodetabek Bekasi–Blok M (via Tol)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#a855f7",
+      "faktor_kepadatan": 0.9,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 20,
+        "malam": 30
+      }
+    },
+    "TJB_BOGOR": {
+      "nama": "Transjabodetabek Bogor–Blok M (via Tol Jagorawi)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#7c3aed",
+      "faktor_kepadatan": 0.9,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 20,
+        "malam": 30
+      }
+    },
+    "TJB_CIBUBUR": {
+      "nama": "Transjabodetabek Cibubur–Kuningan (via Tol Jagorawi)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#9333ea",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 25,
+        "malam": 40
+      }
+    },
+    "TJB_BSD": {
+      "nama": "Transjabodetabek BSD–Senayan (via Tol)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#8b5cf6",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 25,
+        "malam": 40
+      }
+    },
+    "TJB_CIKARANG": {
+      "nama": "Transjabodetabek Cikarang–Blok M (via Tol)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#6d28d9",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 20,
+        "normal": 30,
+        "malam": 45
+      }
+    },
+    "TJB_TANGERANG": {
+      "nama": "Transjabodetabek Poris Plawad–Grogol (via Tol)",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#c084fc",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 15,
+        "normal": 25,
+        "malam": 40
+      }
+    },
+    "TJB_DEPOK": {
+      "nama": "Transjabodetabek Depok–Cawang (via Jl. Raya Bogor)",
+      "moda": "TJ",
+      "warna": "#b794f4",
+      "faktor_kepadatan": 0.9,
+      "headway_menit": {
+        "sibuk": 10,
+        "normal": 15,
+        "malam": 30
+      }
+    },
+    "JALAN": {
+      "nama": "Jalan kaki / transfer antar-moda",
+      "moda": "JALAN",
+      "warna": "#8a8f98",
+      "faktor_kepadatan": 1.0,
+      "headway_menit": {
+        "sibuk": 0,
+        "normal": 0,
+        "malam": 0
+      }
+    }
+  },
+  "jalur": [
+    {
+      "asal": "jakarta_kota",
+      "tujuan": "jayakarta",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.15,
+      "waktu_dasar_menit": 2.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jayakarta",
+      "tujuan": "mangga_besar",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.16,
+      "waktu_dasar_menit": 2.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "mangga_besar",
+      "tujuan": "sawah_besar",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.36,
+      "waktu_dasar_menit": 2.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "sawah_besar",
+      "tujuan": "juanda",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 0.83,
+      "waktu_dasar_menit": 1.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "juanda",
+      "tujuan": "gondangdia",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 2.42,
+      "waktu_dasar_menit": 3.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "gondangdia",
+      "tujuan": "cikini",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.91,
+      "waktu_dasar_menit": 3.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikini",
+      "tujuan": "manggarai",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.81,
+      "waktu_dasar_menit": 3.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "manggarai",
+      "tujuan": "tebet",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 2.28,
+      "waktu_dasar_menit": 3.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tebet",
+      "tujuan": "cawang",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.96,
+      "waktu_dasar_menit": 3.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang",
+      "tujuan": "duren_kalibata",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.7,
+      "waktu_dasar_menit": 2.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "duren_kalibata",
+      "tujuan": "pasar_minggu_baru",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.04,
+      "waktu_dasar_menit": 2.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pasar_minggu_baru",
+      "tujuan": "pasar_minggu",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 2.7,
+      "waktu_dasar_menit": 4.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pasar_minggu",
+      "tujuan": "tanjung_barat",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 3.17,
+      "waktu_dasar_menit": 4.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tanjung_barat",
+      "tujuan": "lenteng_agung",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 2.83,
+      "waktu_dasar_menit": 4.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "lenteng_agung",
+      "tujuan": "universitas_pancasila",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.13,
+      "waktu_dasar_menit": 2.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "universitas_pancasila",
+      "tujuan": "universitas_indonesia",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 2.65,
+      "waktu_dasar_menit": 4.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "universitas_indonesia",
+      "tujuan": "pondok_cina",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.08,
+      "waktu_dasar_menit": 2.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pondok_cina",
+      "tujuan": "depok_baru",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 3.04,
+      "waktu_dasar_menit": 4.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "depok_baru",
+      "tujuan": "depok",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 1.8,
+      "waktu_dasar_menit": 3.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "depok",
+      "tujuan": "citayam",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 5.78,
+      "waktu_dasar_menit": 8.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "citayam",
+      "tujuan": "bojonggede",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 5.61,
+      "waktu_dasar_menit": 8.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bojonggede",
+      "tujuan": "cilebut",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 4.73,
+      "waktu_dasar_menit": 6.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cilebut",
+      "tujuan": "bogor",
+      "line": "KRL_BOGOR",
+      "moda": "KRL",
+      "jarak_km": 8.02,
+      "waktu_dasar_menit": 11.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "citayam",
+      "tujuan": "pondok_rajeg",
+      "line": "KRL_NAMBO",
+      "moda": "KRL",
+      "jarak_km": 3.1,
+      "waktu_dasar_menit": 4.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pondok_rajeg",
+      "tujuan": "cibinong",
+      "line": "KRL_NAMBO",
+      "moda": "KRL",
+      "jarak_km": 3.52,
+      "waktu_dasar_menit": 5.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cibinong",
+      "tujuan": "nambo",
+      "line": "KRL_NAMBO",
+      "moda": "KRL",
+      "jarak_km": 6.66,
+      "waktu_dasar_menit": 9.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikarang",
+      "tujuan": "metland_telagamurni",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 4.2,
+      "waktu_dasar_menit": 6.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "metland_telagamurni",
+      "tujuan": "cibitung",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.44,
+      "waktu_dasar_menit": 5.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cibitung",
+      "tujuan": "tambun",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.5,
+      "waktu_dasar_menit": 5.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tambun",
+      "tujuan": "bekasi_timur",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 4.9,
+      "waktu_dasar_menit": 7.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bekasi_timur",
+      "tujuan": "bekasi",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 2.74,
+      "waktu_dasar_menit": 4.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bekasi",
+      "tujuan": "kranji",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 2.76,
+      "waktu_dasar_menit": 4.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kranji",
+      "tujuan": "cakung",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.46,
+      "waktu_dasar_menit": 5.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cakung",
+      "tujuan": "klender_baru",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 1.54,
+      "waktu_dasar_menit": 2.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "klender_baru",
+      "tujuan": "buaran",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 2.13,
+      "waktu_dasar_menit": 3.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "buaran",
+      "tujuan": "klender",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 2.96,
+      "waktu_dasar_menit": 4.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "klender",
+      "tujuan": "jatinegara",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.61,
+      "waktu_dasar_menit": 5.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jatinegara",
+      "tujuan": "matraman",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 1.35,
+      "waktu_dasar_menit": 2.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "matraman",
+      "tujuan": "manggarai",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 1.26,
+      "waktu_dasar_menit": 2.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "manggarai",
+      "tujuan": "sudirman",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.42,
+      "waktu_dasar_menit": 5.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "sudirman",
+      "tujuan": "tanah_abang",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 2.73,
+      "waktu_dasar_menit": 4.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tanah_abang",
+      "tujuan": "duri",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.83,
+      "waktu_dasar_menit": 5.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "duri",
+      "tujuan": "angke",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 1.32,
+      "waktu_dasar_menit": 2.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "angke",
+      "tujuan": "kampung_bandan",
+      "line": "KRL_CIKARANG",
+      "moda": "KRL",
+      "jarak_km": 3.75,
+      "waktu_dasar_menit": 5.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jatinegara",
+      "tujuan": "pondok_jati",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 1.23,
+      "waktu_dasar_menit": 2.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pondok_jati",
+      "tujuan": "kramat",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 2.07,
+      "waktu_dasar_menit": 3.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kramat",
+      "tujuan": "gang_sentiong",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 1.18,
+      "waktu_dasar_menit": 2.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "gang_sentiong",
+      "tujuan": "pasar_senen",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 1.64,
+      "waktu_dasar_menit": 2.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pasar_senen",
+      "tujuan": "kemayoran",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 1.64,
+      "waktu_dasar_menit": 2.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kemayoran",
+      "tujuan": "rajawali",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 2.15,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rajawali",
+      "tujuan": "kampung_bandan",
+      "line": "KRL_SENEN",
+      "moda": "KRL",
+      "jarak_km": 1.86,
+      "waktu_dasar_menit": 3.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tanah_abang",
+      "tujuan": "palmerah",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 3.37,
+      "waktu_dasar_menit": 5.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "palmerah",
+      "tujuan": "kebayoran",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 4.08,
+      "waktu_dasar_menit": 6.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kebayoran",
+      "tujuan": "pondok_ranji",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 6.79,
+      "waktu_dasar_menit": 9.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pondok_ranji",
+      "tujuan": "jurangmangu",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 2.43,
+      "waktu_dasar_menit": 3.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jurangmangu",
+      "tujuan": "sudimara",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 2.29,
+      "waktu_dasar_menit": 3.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "sudimara",
+      "tujuan": "rawa_buntu",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 5.05,
+      "waktu_dasar_menit": 7.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rawa_buntu",
+      "tujuan": "serpong",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 1.47,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "serpong",
+      "tujuan": "cisauk",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 3.02,
+      "waktu_dasar_menit": 4.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cisauk",
+      "tujuan": "cicayur",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 2.88,
+      "waktu_dasar_menit": 4.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cicayur",
+      "tujuan": "jatake",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 1.67,
+      "waktu_dasar_menit": 2.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jatake",
+      "tujuan": "parungpanjang",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 4.7,
+      "waktu_dasar_menit": 6.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "parungpanjang",
+      "tujuan": "cilejit",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 7.56,
+      "waktu_dasar_menit": 10.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cilejit",
+      "tujuan": "daru",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 2.94,
+      "waktu_dasar_menit": 4.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "daru",
+      "tujuan": "tenjo",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 4.05,
+      "waktu_dasar_menit": 6.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tenjo",
+      "tujuan": "tigaraksa",
+      "line": "KRL_RANGKAS",
+      "moda": "KRL",
+      "jarak_km": 3.43,
+      "waktu_dasar_menit": 5.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "duri",
+      "tujuan": "grogol",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 1.74,
+      "waktu_dasar_menit": 2.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "grogol",
+      "tujuan": "pesing",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 2.14,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pesing",
+      "tujuan": "taman_kota",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 1.93,
+      "waktu_dasar_menit": 3.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "taman_kota",
+      "tujuan": "bojong_indah",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 2.54,
+      "waktu_dasar_menit": 4.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bojong_indah",
+      "tujuan": "rawa_buaya",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 1.69,
+      "waktu_dasar_menit": 2.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rawa_buaya",
+      "tujuan": "kalideres",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 2.4,
+      "waktu_dasar_menit": 3.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kalideres",
+      "tujuan": "poris",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 2.89,
+      "waktu_dasar_menit": 4.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "poris",
+      "tujuan": "batu_ceper",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 1.94,
+      "waktu_dasar_menit": 3.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "batu_ceper",
+      "tujuan": "tanah_tinggi",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 2.42,
+      "waktu_dasar_menit": 3.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tanah_tinggi",
+      "tujuan": "tangerang",
+      "line": "KRL_TANGERANG",
+      "moda": "KRL",
+      "jarak_km": 1.76,
+      "waktu_dasar_menit": 2.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jakarta_kota",
+      "tujuan": "kampung_bandan",
+      "line": "KRL_PRIOK",
+      "moda": "KRL",
+      "jarak_km": 1.83,
+      "waktu_dasar_menit": 3.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kampung_bandan",
+      "tujuan": "ancol",
+      "line": "KRL_PRIOK",
+      "moda": "KRL",
+      "jarak_km": 2.14,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "ancol",
+      "tujuan": "jis",
+      "line": "KRL_PRIOK",
+      "moda": "KRL",
+      "jarak_km": 2.12,
+      "waktu_dasar_menit": 3.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jis",
+      "tujuan": "tanjung_priok",
+      "line": "KRL_PRIOK",
+      "moda": "KRL",
+      "jarak_km": 2.92,
+      "waktu_dasar_menit": 4.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "lebak_bulus",
+      "tujuan": "fatmawati",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 2.13,
+      "waktu_dasar_menit": 3.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "fatmawati",
+      "tujuan": "cipete_raya",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.79,
+      "waktu_dasar_menit": 3.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cipete_raya",
+      "tujuan": "haji_nawi",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.41,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "haji_nawi",
+      "tujuan": "blok_a",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.32,
+      "waktu_dasar_menit": 2.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "blok_a",
+      "tujuan": "blok_m_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.37,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "blok_m_mrt",
+      "tujuan": "asean_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 0.69,
+      "waktu_dasar_menit": 1.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "asean_mrt",
+      "tujuan": "senayan_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.53,
+      "waktu_dasar_menit": 2.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "senayan_mrt",
+      "tujuan": "istora_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 0.9,
+      "waktu_dasar_menit": 1.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "istora_mrt",
+      "tujuan": "bendungan_hilir_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.43,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bendungan_hilir_mrt",
+      "tujuan": "setiabudi_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 0.85,
+      "waktu_dasar_menit": 1.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "setiabudi_mrt",
+      "tujuan": "dukuh_atas_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.01,
+      "waktu_dasar_menit": 2.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "dukuh_atas_mrt",
+      "tujuan": "bundaran_hi_mrt",
+      "line": "MRT_NS",
+      "moda": "MRT",
+      "jarak_km": 1.12,
+      "waktu_dasar_menit": 2.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "dukuh_atas_lrt",
+      "tujuan": "setiabudi_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 0.8,
+      "waktu_dasar_menit": 1.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "setiabudi_lrt",
+      "tujuan": "rasuna_said_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 1.53,
+      "waktu_dasar_menit": 2.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rasuna_said_lrt",
+      "tujuan": "kuningan_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 0.89,
+      "waktu_dasar_menit": 1.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kuningan_lrt",
+      "tujuan": "pancoran_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 1.76,
+      "waktu_dasar_menit": 2.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pancoran_lrt",
+      "tujuan": "cikoko_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 2.27,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikoko_lrt",
+      "tujuan": "ciliwung_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 0.84,
+      "waktu_dasar_menit": 1.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "ciliwung_lrt",
+      "tujuan": "cawang_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 0.94,
+      "waktu_dasar_menit": 1.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_lrt",
+      "tujuan": "taman_mini_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 5.86,
+      "waktu_dasar_menit": 8.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "taman_mini_lrt",
+      "tujuan": "kampung_rambutan_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 2.09,
+      "waktu_dasar_menit": 3.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kampung_rambutan_lrt",
+      "tujuan": "ciracas_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 1.77,
+      "waktu_dasar_menit": 2.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "ciracas_lrt",
+      "tujuan": "harjamukti_lrt",
+      "line": "LRT_CIBUBUR",
+      "moda": "LRT",
+      "jarak_km": 6.23,
+      "waktu_dasar_menit": 8.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "dukuh_atas_lrt",
+      "tujuan": "setiabudi_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 0.8,
+      "waktu_dasar_menit": 1.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "setiabudi_lrt",
+      "tujuan": "rasuna_said_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 1.53,
+      "waktu_dasar_menit": 2.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rasuna_said_lrt",
+      "tujuan": "kuningan_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 0.89,
+      "waktu_dasar_menit": 1.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kuningan_lrt",
+      "tujuan": "pancoran_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 1.76,
+      "waktu_dasar_menit": 2.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pancoran_lrt",
+      "tujuan": "cikoko_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 2.27,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikoko_lrt",
+      "tujuan": "ciliwung_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 0.84,
+      "waktu_dasar_menit": 1.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "ciliwung_lrt",
+      "tujuan": "cawang_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 0.94,
+      "waktu_dasar_menit": 1.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_lrt",
+      "tujuan": "halim_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 1.96,
+      "waktu_dasar_menit": 3.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "halim_lrt",
+      "tujuan": "jatibening_baru_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 5.15,
+      "waktu_dasar_menit": 7.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jatibening_baru_lrt",
+      "tujuan": "cikunir_1_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 2.92,
+      "waktu_dasar_menit": 4.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikunir_1_lrt",
+      "tujuan": "cikunir_2_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 1.4,
+      "waktu_dasar_menit": 2.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikunir_2_lrt",
+      "tujuan": "bekasi_barat_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 3.32,
+      "waktu_dasar_menit": 4.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bekasi_barat_lrt",
+      "tujuan": "jatimulya_lrt",
+      "line": "LRT_BEKASI",
+      "moda": "LRT",
+      "jarak_km": 4.04,
+      "waktu_dasar_menit": 5.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kelapa_gading_lrtj",
+      "tujuan": "boulevard_utara_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.03,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "boulevard_utara_lrtj",
+      "tujuan": "boulevard_selatan_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.42,
+      "waktu_dasar_menit": 3.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "boulevard_selatan_lrtj",
+      "tujuan": "pulomas_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.27,
+      "waktu_dasar_menit": 3.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pulomas_lrtj",
+      "tujuan": "equestrian_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 0.81,
+      "waktu_dasar_menit": 2.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "equestrian_lrtj",
+      "tujuan": "velodrome_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.05,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "velodrome_lrtj",
+      "tujuan": "rawamangun_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.07,
+      "waktu_dasar_menit": 2.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rawamangun_lrtj",
+      "tujuan": "pramuka_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.44,
+      "waktu_dasar_menit": 3.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pramuka_lrtj",
+      "tujuan": "matraman_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.37,
+      "waktu_dasar_menit": 3.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "matraman_lrtj",
+      "tujuan": "manggarai_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 2.41,
+      "waktu_dasar_menit": 5.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "blok_m_tj",
+      "tujuan": "bundaran_senayan_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 2.15,
+      "waktu_dasar_menit": 7.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bundaran_senayan_tj",
+      "tujuan": "semanggi_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 2.72,
+      "waktu_dasar_menit": 8.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "semanggi_tj",
+      "tujuan": "dukuh_atas_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 2.22,
+      "waktu_dasar_menit": 7.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "dukuh_atas_tj",
+      "tujuan": "bundaran_hi_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 1.16,
+      "waktu_dasar_menit": 4.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bundaran_hi_tj",
+      "tujuan": "monas_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 2.48,
+      "waktu_dasar_menit": 7.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "monas_tj",
+      "tujuan": "harmoni_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 1.46,
+      "waktu_dasar_menit": 4.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "harmoni_tj",
+      "tujuan": "glodok_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 2.97,
+      "waktu_dasar_menit": 9.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "glodok_tj",
+      "tujuan": "kota_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 0.87,
+      "waktu_dasar_menit": 3.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pulo_gadung_tj",
+      "tujuan": "senen_tj",
+      "line": "TJ_K2",
+      "moda": "TJ",
+      "jarak_km": 9.41,
+      "waktu_dasar_menit": 28.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "senen_tj",
+      "tujuan": "monas_tj",
+      "line": "TJ_K2",
+      "moda": "TJ",
+      "jarak_km": 2.59,
+      "waktu_dasar_menit": 8.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kalideres_tj",
+      "tujuan": "rawa_buaya_tj",
+      "line": "TJ_K3",
+      "moda": "TJ",
+      "jarak_km": 2.8,
+      "waktu_dasar_menit": 8.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "rawa_buaya_tj",
+      "tujuan": "grogol_tj",
+      "line": "TJ_K3",
+      "moda": "TJ",
+      "jarak_km": 9.03,
+      "waktu_dasar_menit": 27.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "grogol_tj",
+      "tujuan": "harmoni_tj",
+      "line": "TJ_K3",
+      "moda": "TJ",
+      "jarak_km": 4.19,
+      "waktu_dasar_menit": 13.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pulo_gadung_tj",
+      "tujuan": "utan_kayu_tj",
+      "line": "TJ_K4",
+      "moda": "TJ",
+      "jarak_km": 5.27,
+      "waktu_dasar_menit": 16.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "utan_kayu_tj",
+      "tujuan": "matraman_tj",
+      "line": "TJ_K4",
+      "moda": "TJ",
+      "jarak_km": 2.73,
+      "waktu_dasar_menit": 8.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "matraman_tj",
+      "tujuan": "dukuh_atas_tj",
+      "line": "TJ_K4",
+      "moda": "TJ",
+      "jarak_km": 4.39,
+      "waktu_dasar_menit": 13.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kampung_melayu_tj",
+      "tujuan": "matraman_tj",
+      "line": "TJ_K5",
+      "moda": "TJ",
+      "jarak_km": 3.82,
+      "waktu_dasar_menit": 12.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "matraman_tj",
+      "tujuan": "salemba_tj",
+      "line": "TJ_K5",
+      "moda": "TJ",
+      "jarak_km": 1.14,
+      "waktu_dasar_menit": 3.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "salemba_tj",
+      "tujuan": "senen_tj",
+      "line": "TJ_K5",
+      "moda": "TJ",
+      "jarak_km": 2.64,
+      "waktu_dasar_menit": 8.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "senen_tj",
+      "tujuan": "gunung_sahari_tj",
+      "line": "TJ_K5",
+      "moda": "TJ",
+      "jarak_km": 5.62,
+      "waktu_dasar_menit": 17.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "gunung_sahari_tj",
+      "tujuan": "ancol_tj",
+      "line": "TJ_K5",
+      "moda": "TJ",
+      "jarak_km": 2.19,
+      "waktu_dasar_menit": 7.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "ragunan_tj",
+      "tujuan": "duren_tiga_tj",
+      "line": "TJ_K6",
+      "moda": "TJ",
+      "jarak_km": 7.51,
+      "waktu_dasar_menit": 23.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "duren_tiga_tj",
+      "tujuan": "mampang_tj",
+      "line": "TJ_K6",
+      "moda": "TJ",
+      "jarak_km": 1.35,
+      "waktu_dasar_menit": 4.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "mampang_tj",
+      "tujuan": "kuningan_tj",
+      "line": "TJ_K6",
+      "moda": "TJ",
+      "jarak_km": 4.08,
+      "waktu_dasar_menit": 12.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kuningan_tj",
+      "tujuan": "dukuh_atas_tj",
+      "line": "TJ_K6",
+      "moda": "TJ",
+      "jarak_km": 1.93,
+      "waktu_dasar_menit": 6.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kampung_rambutan_tj",
+      "tujuan": "pgc_tj",
+      "line": "TJ_K7",
+      "moda": "TJ",
+      "jarak_km": 7.09,
+      "waktu_dasar_menit": 21.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pgc_tj",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJ_K7",
+      "moda": "TJ",
+      "jarak_km": 1.98,
+      "waktu_dasar_menit": 6.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_uki_tj",
+      "tujuan": "kampung_melayu_tj",
+      "line": "TJ_K7",
+      "moda": "TJ",
+      "jarak_km": 3.68,
+      "waktu_dasar_menit": 11.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "lebak_bulus_tj",
+      "tujuan": "pondok_indah_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 3.99,
+      "waktu_dasar_menit": 12.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pondok_indah_tj",
+      "tujuan": "kebayoran_lama_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 1.51,
+      "waktu_dasar_menit": 5.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kebayoran_lama_tj",
+      "tujuan": "kebon_jeruk_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 8.58,
+      "waktu_dasar_menit": 26.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kebon_jeruk_tj",
+      "tujuan": "grogol_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 4.76,
+      "waktu_dasar_menit": 14.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "grogol_tj",
+      "tujuan": "harmoni_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 4.19,
+      "waktu_dasar_menit": 13.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pinang_ranti_tj",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 5.97,
+      "waktu_dasar_menit": 18.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_uki_tj",
+      "tujuan": "pancoran_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 4.16,
+      "waktu_dasar_menit": 13.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pancoran_tj",
+      "tujuan": "semanggi_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 5.34,
+      "waktu_dasar_menit": 16.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "semanggi_tj",
+      "tujuan": "slipi_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 3.16,
+      "waktu_dasar_menit": 10.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "slipi_tj",
+      "tujuan": "grogol_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 5.02,
+      "waktu_dasar_menit": 15.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "grogol_tj",
+      "tujuan": "pluit_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 7.07,
+      "waktu_dasar_menit": 21.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tanjung_priok_tj",
+      "tujuan": "utan_kayu_tj",
+      "line": "TJ_K10",
+      "moda": "TJ",
+      "jarak_km": 12.25,
+      "waktu_dasar_menit": 37.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "utan_kayu_tj",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJ_K10",
+      "moda": "TJ",
+      "jarak_km": 7.31,
+      "waktu_dasar_menit": 22.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_uki_tj",
+      "tujuan": "pgc_tj",
+      "line": "TJ_K10",
+      "moda": "TJ",
+      "jarak_km": 1.98,
+      "waktu_dasar_menit": 6.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pulo_gebang_tj",
+      "tujuan": "kampung_melayu_tj",
+      "line": "TJ_K11",
+      "moda": "TJ",
+      "jarak_km": 11.81,
+      "waktu_dasar_menit": 35.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "puri_beta_tj",
+      "tujuan": "cipulir_tj",
+      "line": "TJ_K13",
+      "moda": "TJ",
+      "jarak_km": 9.33,
+      "waktu_dasar_menit": 28.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cipulir_tj",
+      "tujuan": "csw_tj",
+      "line": "TJ_K13",
+      "moda": "TJ",
+      "jarak_km": 3.34,
+      "waktu_dasar_menit": 10.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "csw_tj",
+      "tujuan": "mampang_tj",
+      "line": "TJ_K13",
+      "moda": "TJ",
+      "jarak_km": 3.73,
+      "waktu_dasar_menit": 11.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bekasi_bus",
+      "tujuan": "semanggi_tj",
+      "line": "TJB_BEKASI",
+      "moda": "TJ",
+      "jarak_km": 23.0,
+      "waktu_dasar_menit": 25.1,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "semanggi_tj",
+      "tujuan": "blok_m_tj",
+      "line": "TJB_BEKASI",
+      "moda": "TJ",
+      "jarak_km": 3.87,
+      "waktu_dasar_menit": 4.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bogor_bus",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJB_BOGOR",
+      "moda": "TJ",
+      "jarak_km": 44.4,
+      "waktu_dasar_menit": 48.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_uki_tj",
+      "tujuan": "semanggi_tj",
+      "line": "TJB_BOGOR",
+      "moda": "TJ",
+      "jarak_km": 8.22,
+      "waktu_dasar_menit": 9.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "semanggi_tj",
+      "tujuan": "blok_m_tj",
+      "line": "TJB_BOGOR",
+      "moda": "TJ",
+      "jarak_km": 3.87,
+      "waktu_dasar_menit": 4.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cibubur_bus",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJB_CIBUBUR",
+      "moda": "TJ",
+      "jarak_km": 14.99,
+      "waktu_dasar_menit": 16.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_uki_tj",
+      "tujuan": "kuningan_tj",
+      "line": "TJB_CIBUBUR",
+      "moda": "TJ",
+      "jarak_km": 7.06,
+      "waktu_dasar_menit": 7.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bsd_bus",
+      "tujuan": "bundaran_senayan_tj",
+      "line": "TJB_BSD",
+      "moda": "TJ",
+      "jarak_km": 17.29,
+      "waktu_dasar_menit": 18.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikarang_bus",
+      "tujuan": "semanggi_tj",
+      "line": "TJB_CIKARANG",
+      "moda": "TJ",
+      "jarak_km": 40.06,
+      "waktu_dasar_menit": 43.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "semanggi_tj",
+      "tujuan": "blok_m_tj",
+      "line": "TJB_CIKARANG",
+      "moda": "TJ",
+      "jarak_km": 3.87,
+      "waktu_dasar_menit": 4.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "poris_bus",
+      "tujuan": "grogol_tj",
+      "line": "TJB_TANGERANG",
+      "moda": "TJ",
+      "jarak_km": 15.57,
+      "waktu_dasar_menit": 17.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "depok_bus",
+      "tujuan": "pgc_tj",
+      "line": "TJB_DEPOK",
+      "moda": "TJ",
+      "jarak_km": 19.02,
+      "waktu_dasar_menit": 57.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "pgc_tj",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJB_DEPOK",
+      "moda": "TJ",
+      "jarak_km": 1.98,
+      "waktu_dasar_menit": 6.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "sudirman",
+      "tujuan": "dukuh_atas_mrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.26,
+      "waktu_dasar_menit": 6.5,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "sudirman",
+      "tujuan": "dukuh_atas_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.47,
+      "waktu_dasar_menit": 9.3,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "sudirman",
+      "tujuan": "dukuh_atas_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 6.5,
+      "tingkat_tangga": 3
+    },
+    {
+      "asal": "dukuh_atas_mrt",
+      "tujuan": "dukuh_atas_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 5.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "dukuh_atas_mrt",
+      "tujuan": "dukuh_atas_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.71,
+      "waktu_dasar_menit": 11.0,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "dukuh_atas_lrt",
+      "tujuan": "dukuh_atas_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.6,
+      "waktu_dasar_menit": 12.5,
+      "tingkat_tangga": 3
+    },
+    {
+      "asal": "bundaran_hi_mrt",
+      "tujuan": "bundaran_hi_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.28,
+      "waktu_dasar_menit": 5.2,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "juanda",
+      "tujuan": "harmoni_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.42,
+      "waktu_dasar_menit": 23.4,
+      "tingkat_tangga": 3
+    },
+    {
+      "asal": "cawang",
+      "tujuan": "cikoko_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.31,
+      "waktu_dasar_menit": 7.1,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "cawang_lrt",
+      "tujuan": "cawang_uki_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.71,
+      "waktu_dasar_menit": 14.0,
+      "tingkat_tangga": 3
+    },
+    {
+      "asal": "blok_m_mrt",
+      "tujuan": "blok_m_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.46,
+      "waktu_dasar_menit": 7.6,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "bendungan_hilir_mrt",
+      "tujuan": "semanggi_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.27,
+      "waktu_dasar_menit": 8.1,
+      "tingkat_tangga": 3
+    },
+    {
+      "asal": "pasar_senen",
+      "tujuan": "senen_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.51,
+      "waktu_dasar_menit": 9.8,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "jatinegara",
+      "tujuan": "kampung_melayu_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.49,
+      "waktu_dasar_menit": 21.4,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "jakarta_kota",
+      "tujuan": "kota_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.26,
+      "waktu_dasar_menit": 6.5,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "bekasi",
+      "tujuan": "bekasi_bus",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.43,
+      "waktu_dasar_menit": 7.2,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "bogor",
+      "tujuan": "bogor_bus",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.59,
+      "waktu_dasar_menit": 9.4,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "manggarai",
+      "tujuan": "manggarai_lrtj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.66,
+      "waktu_dasar_menit": 11.8,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "bsd_bus",
+      "tujuan": "rawa_buntu",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.85,
+      "waktu_dasar_menit": 26.2,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "cikarang_bus",
+      "tujuan": "cikarang",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.5,
+      "waktu_dasar_menit": 21.5,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "cibubur_bus",
+      "tujuan": "harjamukti_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.8,
+      "waktu_dasar_menit": 12.2,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "pulo_gebang_tj",
+      "tujuan": "cakung",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.08,
+      "waktu_dasar_menit": 17.4,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "pancoran_tj",
+      "tujuan": "pancoran_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.88,
+      "waktu_dasar_menit": 14.7,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "kalideres_tj",
+      "tujuan": "kalideres",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.75,
+      "waktu_dasar_menit": 24.8,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "lebak_bulus_tj",
+      "tujuan": "lebak_bulus",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.29,
+      "waktu_dasar_menit": 5.4,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "kampung_rambutan_tj",
+      "tujuan": "kampung_rambutan_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.19,
+      "waktu_dasar_menit": 4.0,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "pinang_ranti_tj",
+      "tujuan": "taman_mini_lrt",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.8,
+      "waktu_dasar_menit": 12.2,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "depok_baru",
+      "tujuan": "depok_bus",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 5.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "matraman",
+      "tujuan": "pondok_jati",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.63,
+      "waktu_dasar_menit": 9.9,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "kramat",
+      "tujuan": "matraman_lrtj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.56,
+      "waktu_dasar_menit": 9.0,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "grogol",
+      "tujuan": "grogol_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.66,
+      "waktu_dasar_menit": 11.8,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "rawa_buaya",
+      "tujuan": "rawa_buaya_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.49,
+      "waktu_dasar_menit": 9.5,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "batu_ceper",
+      "tujuan": "poris_bus",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.32,
+      "waktu_dasar_menit": 7.3,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "ancol",
+      "tujuan": "ancol_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.16,
+      "waktu_dasar_menit": 5.1,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "tanjung_priok",
+      "tujuan": "tanjung_priok_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 5.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "asean_mrt",
+      "tujuan": "blok_m_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.74,
+      "waktu_dasar_menit": 12.9,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "asean_mrt",
+      "tujuan": "csw_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 5.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "senayan_mrt",
+      "tujuan": "bundaran_senayan_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.31,
+      "waktu_dasar_menit": 7.1,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "setiabudi_lrt",
+      "tujuan": "kuningan_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.6,
+      "waktu_dasar_menit": 11.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "blok_m_tj",
+      "tujuan": "csw_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.71,
+      "waktu_dasar_menit": 12.5,
+      "tingkat_tangga": 2
+    }
+  ]
+}

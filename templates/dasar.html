@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" data-tema="terang">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block judul %}Perencana Rute{% endblock %} · JakaRoute</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚆</text></svg>">
+    <script>
+        (function () {
+            var dariAlamat = new URLSearchParams(window.location.search).get("tema");
+            if (dariAlamat === "terang" || dariAlamat === "gelap") localStorage.setItem("jakaroute-tema", dariAlamat);
+            var tersimpan = localStorage.getItem("jakaroute-tema");
+            var gelapSistem = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.setAttribute("data-tema", tersimpan || (gelapSistem ? "gelap" : "terang"));
+        })();
+    </script>
+    {% block kepala_tambahan %}{% endblock %}
+    <link rel="stylesheet" href="{{ alamat_statis('css/tampilan.css') }}">
+</head>
+<body>
+    <header class="navigasi">
+        <div class="navigasi-isi">
+            <a class="merek" href="{{ url_for('tampilkan_perencana') }}">
+                <span class="merek-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="28" height="28"><rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" opacity="0.18"/><path d="M8 22 C 12 10, 20 22, 24 10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8" cy="22" r="3" fill="currentColor"/><circle cx="24" cy="10" r="3" fill="currentColor"/></svg>
+                </span>
+                <span class="merek-teks"><strong>JakaRoute</strong></span>
+            </a>
+            <nav class="menu-navigasi" aria-label="Menu utama">
+                <a href="{{ url_for('tampilkan_perencana') }}" class="{{ 'aktif' if request.endpoint == 'tampilkan_perencana' }}" {{ 'aria-current=page' if request.endpoint == 'tampilkan_perencana' }}>Perencana Rute</a>
+                <a href="{{ url_for('tampilkan_evaluasi') }}" class="{{ 'aktif' if request.endpoint == 'tampilkan_evaluasi' }}" {{ 'aria-current=page' if request.endpoint == 'tampilkan_evaluasi' }}>Evaluasi</a>
+                <a href="{{ url_for('tampilkan_tentang') }}" class="{{ 'aktif' if request.endpoint == 'tampilkan_tentang' }}" {{ 'aria-current=page' if request.endpoint == 'tampilkan_tentang' }}>Tentang JakaRoute</a>
+                <button type="button" class="tombol-tema" id="tombol-tema" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+                    <span class="ikon-tema-terang" aria-hidden="true">☀</span><span class="ikon-tema-gelap" aria-hidden="true">☾</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="konten-utama {% block kelas_konten %}{% endblock %}">
+        {% block konten %}{% endblock %}
+    </main>
+
+    <script src="{{ alamat_statis('js/umum.js') }}"></script>
+    {% block skrip_tambahan %}{% endblock %}
+</body>
+</html>

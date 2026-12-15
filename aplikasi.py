@@ -1,0 +1,327 @@
+import csv
+import io
+import os
+from functools import lru_cache
+from pathlib import Path
+
+from flask import Flask, Response, jsonify, redirect, render_template, request, url_for
+
+import lalu_lintas_live
+import mesin_rute
+import pencarian_lokasi
+
+FOLDER_PROYEK = Path(__file__).resolve().parent
+
+aplikasi = Flask(__name__)
+aplikasi.json.ensure_ascii = False
+aplikasi.json.sort_keys = False
+
+KOLOM_CSV_EVALUASI = [
+    "kode", "fokus", "asal", "tujuan", "jam", "periode", "prioritas", "ramah_disabilitas",
+    "baseline_waktu", "ai_waktu", "hemat_waktu_menit", "hemat_waktu_persen",
+    "baseline_tarif", "ai_tarif", "baseline_transit", "ai_transit",
+    "baseline_kepadatan", "ai_kepadatan", "turun_kepadatan_persen",
+    "baseline_kenyamanan", "ai_kenyamanan", "baseline_tangga", "ai_tangga",
+    "baseline_biaya", "ai_biaya", "optimal_biaya", "efisiensi_biaya_persen", "rasio_optimalitas_persen",
+    "ekspansi_baseline", "ekspansi_ai", "ekspansi_ucs", "ms_baseline", "ms_ai", "ms_ucs",
+    "kategori_hari", "baseline_durasi_teks", "ai_durasi_teks", "hemat_durasi_teks",
+    "rute_baseline", "rute_ai", "xai",
+]
+
+
+def alamat_statis(nama_file):
+    lokasi = FOLDER_PROYEK / "static" / nama_file
+    versi = int(lokasi.stat().st_mtime) if lokasi.exists() else 0
+    return url_for("static", filename=nama_file, v=versi)
+
+
+def format_angka(nilai, desimal=2):
+    if nilai is None:
+        return "-"
+    teks = f"{float(nilai):,.{desimal}f}"
+    return teks.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+aplikasi.jinja_env.filters["angka"] = format_angka
+
+
+@aplikasi.context_processor
+def sisipkan_pembantu_template():
+    return {"alamat_statis": alamat_statis}
+
+
+@aplikasi.after_request
+def tambah_header_keamanan(respons):
+    respons.headers["X-Content-Type-Options"] = "nosniff"
+    respons.headers["X-Frame-Options"] = "SAMEORIGIN"
+    respons.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return respons
+
+
+def respons_error(pesan, status=400):
+    return jsonify({"pesan_error": pesan}), status
+
+
+def ambil_json_permintaan():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise ValueError("Body permintaan harus berupa JSON objek")
+    return data
+
+
+def baca_bilangan(data, kunci, bawaan=None):
+    nilai = data.get(kunci, bawaan)
+    if nilai is None:
+        raise ValueError(f"'{kunci}' wajib diisi")
+    try:
+        return float(nilai)
+    except (TypeError, ValueError):
+        raise ValueError(f"'{kunci}' harus berupa angka")
+
+
+def baca_boolean(data, kunci):
+    nilai = data.get(kunci, False)
+    if isinstance(nilai, str):
+        return nilai.strip().lower() in ("1", "true", "ya", "on")
+    return bool(nilai)
+
+
+def baca_akhir_pekan(data):
+    kategori = str(data.get("kategori_hari", "")).strip().lower()
+    if kategori:
+        if kategori not in ("hari_kerja", "akhir_pekan"):
+            raise ValueError("'kategori_hari' harus 'hari_kerja' atau 'akhir_pekan'")
+        return kategori == "akhir_pekan"
+    return baca_boolean(data, "akhir_pekan")
+
+
+def baca_daftar_kode(data, kunci):
+    nilai = data.get(kunci, [])
+    if nilai is None:
+        return []
+    if not isinstance(nilai, list):
+        raise ValueError(f"'{kunci}' harus berupa daftar kode simpul")
+    return [str(kode) for kode in nilai if str(kode).strip()]
+
+
+@lru_cache(maxsize=1)
+def ambil_evaluasi_tersimpan():
+    return mesin_rute.jalankan_evaluasi()
+
+
+@aplikasi.route("/")
+def tampilkan_perencana():
+    return render_template("beranda.html", status_live=lalu_lintas_live.status_live())
+
+
+@aplikasi.route("/multi-tujuan")
+def alihkan_multi_tujuan():
+    return redirect(url_for("tampilkan_perencana", **request.args), code=301)
+
+
+@aplikasi.route("/evaluasi")
+def tampilkan_evaluasi():
+    return render_template("evaluasi.html", jumlah_skenario=len(mesin_rute.SKENARIO_EVALUASI))
+
+
+def ringkas_perbandingan_ml(laporan_ml):
+    if not laporan_ml:
+        return None
+    waktu_per_kode = {model["kode"]: model for model in laporan_ml["waktu"]["perbandingan"]}
+    baris = []
+    for model in laporan_ml["kepadatan"]["perbandingan"]:
+        model_waktu = waktu_per_kode.get(model["kode"], {})
+        baris.append({
+            "kode": model["kode"],
+            "nama": model["nama"].replace(" (Gradient Boosting)", "").replace("Baseline rata-rata", "Tebakan rata-rata"),
+            "jenis": model.get("jenis", ""),
+            "ml": "detik_latih" in model,
+            "terpilih": model.get("terpilih", False),
+            "akurasi": model["uji"]["akurasi_level"] * 100,
+            "f1": model["uji"]["f1_makro"],
+            "mae_waktu": model_waktu.get("uji", {}).get("mae_menit"),
+            "r2_waktu": model_waktu.get("uji", {}).get("r2"),
+            "detik_latih": model.get("detik_latih", 0) + model_waktu.get("detik_latih", 0) if "detik_latih" in model else None,
+            "mikrodetik_prediksi": model.get("mikrodetik_per_prediksi"),
+        })
+    model_ml = [item for item in baris if item["ml"]]
+    terbaik = {
+        "akurasi": max(item["akurasi"] for item in model_ml),
+        "f1": max(item["f1"] for item in model_ml),
+        "mae_waktu": min(item["mae_waktu"] for item in model_ml),
+        "r2_waktu": max(item["r2_waktu"] for item in model_ml),
+        "detik_latih": min(item["detik_latih"] for item in model_ml),
+        "mikrodetik_prediksi": min(item["mikrodetik_prediksi"] for item in model_ml),
+    }
+    terpilih = next((item for item in model_ml if item["terpilih"]), model_ml[0])
+    pesaing = sorted((item for item in model_ml if item is not terpilih), key=lambda item: item["mae_waktu"])
+    kedua = pesaing[0] if pesaing else None
+    tercepat_latih = min(model_ml, key=lambda item: item["detik_latih"])
+    kesimpulan = f"{terpilih['nama']} dipakai karena galat validasi silangnya paling kecil: akurasi kepadatan {format_angka(terpilih['akurasi'], 1)}% dan meleset rata-rata {format_angka(terpilih['mae_waktu'], 2)} menit per segmen."
+    if kedua:
+        selisih = abs(terpilih["akurasi"] - kedua["akurasi"])
+        penilaian = "praktis setara" if selisih < 0.5 else "terpaut cukup jelas"
+        kesimpulan += f" Pesaing terdekatnya, {kedua['nama']}, berbeda {format_angka(selisih, 2)} poin akurasi, jadi keduanya {penilaian} pada data ini."
+    if tercepat_latih is not terpilih:
+        kesimpulan += f" {tercepat_latih['nama']} paling cepat dilatih ({format_angka(tercepat_latih['detik_latih'], 2)} detik vs {format_angka(terpilih['detik_latih'], 1)} detik), tetapi waktu latih tidak terasa oleh pengguna karena model hanya dilatih sekali."
+    return {"baris": baris, "terbaik": terbaik, "kesimpulan": kesimpulan, "terpilih": terpilih["nama"]}
+
+
+@aplikasi.route("/tentang")
+def tampilkan_tentang():
+    graf = mesin_rute.muat_graf()
+    laporan_ml = mesin_rute.muat_laporan_ml()
+    return render_template(
+        "tentang.html",
+        laporan=mesin_rute.muat_laporan_model(),
+        laporan_ml=laporan_ml,
+        perbandingan_ml=ringkas_perbandingan_ml(laporan_ml),
+        jumlah_simpul=len(graf["simpul"]),
+        jumlah_jalur=len(graf["jalur"]),
+        jumlah_line=len([kode for kode in graf["line"] if kode != mesin_rute.LINE_JALAN]),
+        jumlah_wilayah=len({simpul.get("wilayah") for simpul in graf["simpul"].values() if simpul.get("wilayah")}),
+        jumlah_lokasi=len(mesin_rute.muat_lokasi_populer()),
+        status_live=lalu_lintas_live.status_live(),
+    )
+
+
+@aplikasi.route("/tentang-ai")
+def alihkan_tentang_lama():
+    return redirect(url_for("tampilkan_tentang"), code=301)
+
+
+@aplikasi.route("/api/laporan-ml")
+def api_laporan_ml():
+    laporan = mesin_rute.muat_laporan_ml()
+    if not laporan:
+        return respons_error("Model ML belum dilatih. Jalankan python skrip/latih_model_ml.py", 404)
+    return jsonify(laporan)
+
+
+@aplikasi.route("/api/laporan-model")
+def api_laporan_model():
+    laporan = mesin_rute.muat_laporan_model()
+    if not laporan:
+        return respons_error("Laporan model belum dibuat. Jalankan python skrip/latih_evaluasi_model.py", 404)
+    return jsonify(laporan)
+
+
+@aplikasi.route("/api/jaringan")
+def api_jaringan():
+    return jsonify(mesin_rute.ambil_data_jaringan())
+
+
+@aplikasi.route("/api/kepadatan")
+def api_kepadatan():
+    try:
+        jam = baca_bilangan(request.args, "jam")
+        return jsonify(mesin_rute.ambil_kepadatan_jaringan(jam, baca_akhir_pekan(request.args)))
+    except ValueError as galat:
+        return respons_error(str(galat))
+
+
+def baca_waktu_berangkat(data):
+    if baca_boolean(data, "berangkat_sekarang"):
+        return round(lalu_lintas_live.jam_sekarang_wib() * 4) / 4 % 24, lalu_lintas_live.akhir_pekan_sekarang(), True
+    jam = baca_bilangan(data, "jam")
+    akhir_pekan = baca_akhir_pekan(data)
+    return jam, akhir_pekan, lalu_lintas_live.berangkat_sekarang(jam, akhir_pekan)
+
+
+def data_live_untuk(sekarang):
+    if not sekarang or not lalu_lintas_live.tersedia():
+        return None
+    return lalu_lintas_live.muat_data_live()
+
+
+@aplikasi.route("/api/rute", methods=["POST"])
+def api_rute():
+    try:
+        data = ambil_json_permintaan()
+        jam, akhir_pekan, sekarang = baca_waktu_berangkat(data)
+        with mesin_rute.pakai_lalu_lintas_live(data_live_untuk(sekarang)):
+            hasil = mesin_rute.rencanakan_perjalanan(
+                asal=str(data.get("asal", "")),
+                tujuan=str(data.get("tujuan", "")),
+                jam=jam,
+                singgah=baca_daftar_kode(data, "singgah"),
+                prioritas=str(data.get("prioritas", "seimbang")),
+                ramah_disabilitas=baca_boolean(data, "ramah_disabilitas"),
+                akhir_pekan=akhir_pekan,
+                atur_urutan=baca_boolean(data, "atur_urutan"),
+                bobot_heuristik=baca_bilangan(data, "bobot_heuristik", 1.0),
+            )
+        hasil["waktu_berangkat"] = {"jam": jam, "jam_teks": mesin_rute.format_jam(jam), "sekarang": sekarang, "akhir_pekan": akhir_pekan}
+        hasil["status_live"] = lalu_lintas_live.status_live()
+        return jsonify(hasil)
+    except ValueError as galat:
+        return respons_error(str(galat))
+
+
+@aplikasi.route("/api/lokasi")
+def api_lokasi():
+    return jsonify({"lokasi": pencarian_lokasi.daftar_tempat_populer(), "kategori": pencarian_lokasi.NAMA_KATEGORI})
+
+
+@aplikasi.route("/api/cari-lokasi")
+def api_cari_lokasi():
+    teks = str(request.args.get("q", "")).strip()[:100]
+    if not teks:
+        return respons_error("'q' wajib diisi")
+    return jsonify(pencarian_lokasi.cari_lokasi(teks, pakai_osm=request.args.get("osm", "1") != "0"))
+
+
+@aplikasi.route("/api/status-live")
+def api_status_live():
+    return jsonify({**lalu_lintas_live.status_live(), "jam_sekarang": mesin_rute.format_jam(lalu_lintas_live.jam_sekarang_wib()), "akhir_pekan": lalu_lintas_live.akhir_pekan_sekarang()})
+
+
+@aplikasi.route("/api/multi-tujuan", methods=["POST"])
+def api_multi_tujuan():
+    try:
+        data = ambil_json_permintaan()
+        hasil = mesin_rute.optimasi_multi_tujuan(
+            asal=str(data.get("asal", "")),
+            daftar_singgah=baca_daftar_kode(data, "singgah"),
+            jam=baca_bilangan(data, "jam"),
+            prioritas=str(data.get("prioritas", "seimbang")),
+            ramah_disabilitas=baca_boolean(data, "ramah_disabilitas"),
+            kembali_ke_asal=baca_boolean(data, "kembali_ke_asal"),
+            akhir_pekan=baca_akhir_pekan(data),
+            tujuan=str(data["tujuan"]) if data.get("tujuan") else None,
+        )
+        return jsonify(hasil)
+    except ValueError as galat:
+        return respons_error(str(galat))
+
+
+@aplikasi.route("/api/evaluasi")
+def api_evaluasi():
+    evaluasi = ambil_evaluasi_tersimpan()
+    return jsonify({
+        **evaluasi,
+        "kpi": mesin_rute.ringkas_kpi_evaluasi(evaluasi),
+        "daftar_skenario": mesin_rute.SKENARIO_EVALUASI,
+    })
+
+
+@aplikasi.route("/api/evaluasi.csv")
+def api_evaluasi_csv():
+    penampung = io.StringIO()
+    penulis = csv.DictWriter(penampung, fieldnames=KOLOM_CSV_EVALUASI, extrasaction="ignore")
+    penulis.writeheader()
+    for baris in ambil_evaluasi_tersimpan()["skenario"]:
+        penulis.writerow(baris)
+    return Response(
+        "﻿" + penampung.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=evaluasi_skenario_jakaroute.csv"},
+    )
+
+
+if __name__ == "__main__":
+    aplikasi.run(
+        host="127.0.0.1",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=os.environ.get("FLASK_DEBUG") == "1",
+    )

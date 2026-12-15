@@ -1,0 +1,11 @@
+.venv
+.tmp
+__pycache__
+*.pyc
+tests
+dokumen
+skrip
+model/*.pkl
+data/cache_geocode.json
+product_requirements_document_prd_ai_transit_route_optimizer.md
+requirements-ml.txt
