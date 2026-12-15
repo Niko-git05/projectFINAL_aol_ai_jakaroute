@@ -339,7 +339,7 @@ const PetaJakaRoute = (() => {
             const legenda = L.control({ position: "bottomleft" });
             legenda.onAdd = () => {
                 const div = L.DomUtil.create("details", "legenda-peta");
-                div.open = wadah.clientWidth > 620;
+                div.open = false;
                 div.innerHTML = `
                     <summary>Keterangan</summary>
                     <div class="legenda-kemacetan">
