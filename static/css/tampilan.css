@@ -390,7 +390,7 @@ select.isian {
     display: grid;
     place-items: center;
     padding: 0;
-    margin: -0.6rem 0 -0.6rem;
+    margin: 0.1rem 0 -0.25rem;
     width: 34px;
     height: 34px;
     border-radius: 50%;
