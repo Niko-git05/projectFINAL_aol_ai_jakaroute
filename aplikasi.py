@@ -166,6 +166,7 @@ def ringkas_perbandingan_ml(laporan_ml):
         "mikrodetik_prediksi": min(item["mikrodetik_prediksi"] for item in model_ml),
     }
     terpilih = next((item for item in model_ml if item["terpilih"]), model_ml[0])
+    baris.sort(key=lambda item: not item["terpilih"])
     pesaing = sorted((item for item in model_ml if item is not terpilih), key=lambda item: item["mae_waktu"])
     kedua = pesaing[0] if pesaing else None
     tercepat_latih = min(model_ml, key=lambda item: item["detik_latih"])

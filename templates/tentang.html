@@ -76,7 +76,7 @@
                 <h3>Perbandingan model: kepadatan</h3>
                 <div class="tabel-gulir"><table class="tabel">
                     <thead><tr><th>Model</th><th class="angka">MAE CV</th><th class="angka">Akurasi level</th><th class="angka">Macro F1</th><th class="angka">R²</th></tr></thead>
-                    <tbody>{% for model in kp.perbandingan %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
+                    <tbody>{% for model in kp.perbandingan | sort(attribute='terpilih', reverse=True) %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
                         <td><strong>{{ model.nama }}</strong>{% if model.terpilih %} <span class="tanda-terpilih">dipakai</span>{% endif %}<span class="catatan-kecil blok">{{ model.jenis }}</span></td>
                         <td class="angka">{{ model.cv.rata | angka(2) if model.cv else "–" }}</td>
                         <td class="angka">{{ (model.uji.akurasi_level * 100) | angka(1) }}%</td>
@@ -90,7 +90,7 @@
                 <h3>Perbandingan model: waktu tempuh</h3>
                 <div class="tabel-gulir"><table class="tabel">
                     <thead><tr><th>Model</th><th class="angka">MAE CV</th><th class="angka">MAE uji</th><th class="angka">MAPE</th><th class="angka">R²</th></tr></thead>
-                    <tbody>{% for model in wk.perbandingan %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
+                    <tbody>{% for model in wk.perbandingan | sort(attribute='terpilih', reverse=True) %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
                         <td><strong>{{ model.nama }}</strong>{% if model.terpilih %} <span class="tanda-terpilih">dipakai</span>{% endif %}<span class="catatan-kecil blok">{{ model.jenis }}</span></td>
                         <td class="angka">{{ model.cv.rata | angka(2) if model.cv else "–" }}</td>
                         <td class="angka">{{ model.uji.mae_menit | angka(2) }} mnt</td>
@@ -173,7 +173,7 @@
                 <h3>Dibanding algoritma lain</h3>
                 <div class="tabel-gulir"><table class="tabel">
                     <thead><tr><th>Model</th><th class="angka">F1 uji</th><th class="angka">Optimalitas nyata</th></tr></thead>
-                    <tbody>{% for model in laporan.perbandingan_model %}<tr class="{{ 'baris-terpilih' if model.kode == 'jakaroute' }}"><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}</tbody>
+                    <tbody>{% for model in laporan.perbandingan_model if model.kode == 'jakaroute' %}<tr class="baris-terpilih"><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}{% for model in laporan.perbandingan_model if model.kode != 'jakaroute' %}<tr><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}</tbody>
                 </table></div>
             </article>
         </div>
@@ -186,6 +186,12 @@
             <div class="tabel-gulir"><table class="tabel tabel-penelitian">
                 <thead><tr><th>Penelitian</th><th>Wilayah &amp; data</th><th>Metode</th><th>Hasil dilaporkan</th></tr></thead>
                 <tbody>
+                    <tr class="baris-terpilih">
+                        <td><strong>JakaRoute (proyek ini)</strong> <span class="tanda-terpilih">kami</span></td>
+                        <td>Jabodetabek: {{ jumlah_simpul }} simpul, {{ jumlah_jalur }} ruas, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kab. Data simulasi.</td>
+                        <td>{{ laporan_ml.kepadatan.model_terpilih if laporan_ml else "Machine learning" }} (prediksi segmen) + Weighted A* + ambang keputusan.</td>
+                        <td>{% if laporan_ml %}Akurasi level kepadatan {{ (laporan_ml.kepadatan.uji.akurasi_level * 100) | angka(1) }}%, MAE waktu {{ laporan_ml.waktu.uji.mae_menit | angka(2) }} mnt/segmen. {% endif %}{% if laporan %}Keputusan pindah: akurasi {{ (laporan.evaluasi_uji.akurasi * 100) | angka(1) }}%, macro F1 {{ laporan.evaluasi_uji.macro_f1 | angka(3) }}.{% endif %}</td>
+                    </tr>
                     <tr>
                         <td><a href="https://informatika.stei.itb.ac.id/~rinaldi.munir/Stmik/2016-2017/Makalah2017/Makalah-IF2211-2017-098.pdf" target="_blank" rel="noopener">Nyonata (2017)</a>, makalah IF2211 ITB</td>
                         <td>KRL Jabodetabek, jadwal resmi, 4 kasus uji.</td>
@@ -209,12 +215,6 @@
                         <td>Lyon, simulasi 162.664 kueri jam sibuk + survei 325 responden.</td>
                         <td>k-shortest paths + peringkat sadar kepadatan.</td>
                         <td>Kepadatan turun signifikan; pengguna enggan dialihkan demi hemat beberapa menit.</td>
-                    </tr>
-                    <tr class="baris-terpilih">
-                        <td><strong>JakaRoute (proyek ini)</strong> <span class="tanda-terpilih">kami</span></td>
-                        <td>Jabodetabek: {{ jumlah_simpul }} simpul, {{ jumlah_jalur }} ruas, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kab. Data simulasi.</td>
-                        <td>{{ laporan_ml.kepadatan.model_terpilih if laporan_ml else "Machine learning" }} (prediksi segmen) + Weighted A* + ambang keputusan.</td>
-                        <td>{% if laporan_ml %}Akurasi level kepadatan {{ (laporan_ml.kepadatan.uji.akurasi_level * 100) | angka(1) }}%, MAE waktu {{ laporan_ml.waktu.uji.mae_menit | angka(2) }} mnt/segmen. {% endif %}{% if laporan %}Keputusan pindah: akurasi {{ (laporan.evaluasi_uji.akurasi * 100) | angka(1) }}%, macro F1 {{ laporan.evaluasi_uji.macro_f1 | angka(3) }}.{% endif %}</td>
                     </tr>
                 </tbody>
             </table></div>
@@ -246,7 +246,7 @@
 </section>
 
 <section class="grid-tentang">
-    <article class="kartu prosa kartu-tentang kotak-sdg">
+    <article class="kartu prosa kartu-tentang">
         <span class="ikon-fitur" aria-hidden="true">🏙️</span>
         <h2>Latar belakang &amp; SDG 11</h2>
         <p>Setiap hari jutaan pekerja dan pelajar dari Bogor, Depok, Tangerang, dan Bekasi masuk ke Jakarta. Aplikasi rute biasa memilih jalur <em>terpendek</em> (rute standar), padahal saat jam sibuk jalur itu sering lebih lama: peron penuh, kereta harus ditunggu, bus terjebak macet tol.</p>
