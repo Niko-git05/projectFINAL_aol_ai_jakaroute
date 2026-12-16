@@ -10,3 +10,5 @@ model/*.pkl
 data/cache_geocode.json
 data/cache_jalan.json
 requirements-ml.txt
+.claude
+.env
