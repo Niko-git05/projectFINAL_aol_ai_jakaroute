@@ -180,6 +180,10 @@ const PetaJakaRoute = (() => {
         function gambarRute(nama, segmen, gaya) {
             hapusRute(nama);
             const grup = L.layerGroup();
+            segmen.filter((item) => item.cari_garis).forEach((item) => {
+                L.polyline(item.koordinat, { color: JakaRoute.warnaCss("--tinta-kedua"), weight: 2, opacity: 0.5, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(grup);
+            });
+            segmen = segmen.filter((item) => !item.cari_garis);
             if (gaya === "baseline") {
                 segmen.forEach((item) => {
                     L.polyline(item.koordinat, { color: JakaRoute.warnaCss("--rute-baseline"), weight: 5, opacity: 0.85, dashArray: "10 9", lineCap: "round" }).addTo(grup);

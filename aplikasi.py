@@ -286,6 +286,7 @@ def api_rute():
                 atur_urutan=baca_boolean(data, "atur_urutan"),
                 bobot_heuristik=baca_bilangan(data, "bobot_heuristik", 1.0),
             )
+        rute_jalan.pasang_garis_tersimpan(hasil)
         hasil["waktu_berangkat"] = {"jam": jam, "jam_teks": mesin_rute.format_jam(jam), "sekarang": sekarang, "akhir_pekan": akhir_pekan}
         hasil["status_live"] = lalu_lintas_live.status_live()
         return jsonify(hasil)
@@ -312,7 +313,7 @@ def api_garis_jalan():
         garis = rute_jalan.garis_untuk_permintaan(request.args.get("asal"), request.args.get("tujuan"), str(request.args.get("moda", "")).upper())
     except ValueError as galat:
         return respons_error(str(galat))
-    return jsonify({"koordinat": garis["koordinat"] if garis else None})
+    return jsonify({"koordinat": garis["koordinat"] if garis else None, "coba_lagi": garis is None})
 
 
 @aplikasi.route("/api/status-live")

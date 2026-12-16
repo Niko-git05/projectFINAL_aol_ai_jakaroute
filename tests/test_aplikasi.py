@@ -22,6 +22,7 @@ TOLERANSI = 1e-6
 FOLDER_SEMENTARA = tempfile.TemporaryDirectory()
 PENGGANTI = [
     mock.patch.object(rute_jalan, "minta_valhalla", side_effect=OSError("tanpa internet")),
+    mock.patch.object(rute_jalan, "minta_osrm_garis", side_effect=OSError("tanpa internet")),
     mock.patch.object(rute_jalan, "lokasi_berkas_cache", return_value=Path(FOLDER_SEMENTARA.name) / "cache_jalan.json"),
     mock.patch.object(rute_jalan, "JEDA_MINIMUM_DETIK", 0.0),
 ]
@@ -41,7 +42,7 @@ def tearDownModule():
 def kosongkan_rute_jalan():
     for bagian in rute_jalan._CACHE.values():
         bagian.clear()
-    rute_jalan._STATUS.update({"berikutnya": 0.0, "gagal_terakhir": -rute_jalan.JEDA_SETELAH_GAGAL_DETIK})
+    rute_jalan._STATUS.update({"berikutnya": {}, "gagal_terakhir": {}})
 
 
 def akses_sia_sia(daftar_jalur):
@@ -481,7 +482,27 @@ class UjiRuteJalan(unittest.TestCase):
         self.assertEqual(respons.status_code, 200)
         self.assertGreater(respons.get_json()["total"]["jarak_km"], 5)
         garis = self.klien.get("/api/garis-jalan?moda=OJEK&asal=-6.17,106.79&tujuan=-6.14,106.81")
-        self.assertEqual((garis.status_code, garis.get_json()), (200, {"koordinat": None}))
+        self.assertEqual((garis.status_code, garis.get_json()), (200, {"koordinat": None, "coba_lagi": True}))
+
+    def test_layanan_cadangan_dan_coba_lagi(self):
+        titik = ((-6.201908, 106.781476), (-6.22673, 106.80249))
+        cadangan = {"koordinat": [[-6.2, 106.78], [-6.21, 106.79], [-6.22, 106.8]], "jarak_km": 6.0}
+        rute_jalan.muat_jarak_jalan(["lokasi:central_park", "lokasi:glodok"])
+        self.assertTrue(rute_jalan.sedang_gagal("matriks"))
+        self.assertFalse(rute_jalan.sedang_gagal("garis"))
+        self.assertIsNone(rute_jalan.muat_garis_jalan(*titik, "OJEK"))
+        rute_jalan._STATUS["gagal_terakhir"].pop(rute_jalan.ALAMAT_OSRM["OJEK"][0])
+        with mock.patch.object(rute_jalan, "minta_osrm_garis", return_value=cadangan):
+            self.assertEqual(rute_jalan.muat_garis_jalan(*titik, "OJEK"), cadangan)
+        self.assertEqual(rute_jalan.muat_garis_jalan(*titik, "OJEK"), cadangan)
+
+    def test_garis_tersimpan_langsung_dipasang(self):
+        isi = {"asal": "lokasi:mall_alam_sutera", "tujuan": "lokasi:summarecon_mall_bekasi", "jam": 9}
+        with mock.patch.object(rute_jalan, "garis_tersimpan", return_value={"koordinat": [[-6.2, 106.7], [-6.3, 106.8], [-6.2, 107.0]]}):
+            data = self.klien.post("/api/rute", json=isi).get_json()
+        akses = [segmen for item in [data["ai"], data["baseline"], *data["alternatif"]] for segmen in item["segmen_peta"] if len(segmen["koordinat"]) == 3]
+        self.assertTrue(akses)
+        self.assertFalse(any(segmen["cari_garis"] for item in [data["ai"], data["baseline"], *data["alternatif"]] for segmen in item["segmen_peta"]))
 
     def test_garis_jalan_mengikuti_bentuk_jalan(self):
         jawaban = {"trip": {"legs": [{"shape": ""}], "summary": {"length": 9.0}}}

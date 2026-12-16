@@ -162,13 +162,14 @@ pip install -r requirements-ml.txt     # numpy, scikit-learn, lightgbm, xgboost,
 python skrip/buat_dataset_graf.py      # data/simpul.json, jalur.json, profil_kepadatan.json
 python skrip/buat_dataset_lokasi.py    # data/lokasi_populer.json (--tanpa-osm untuk melewati cek OSM)
 python skrip/buat_garis_jalan.py       # data/garis_jalan.json: bentuk jalan untuk bus & jalan kaki antarhalte (butuh internet, ±3 menit)
+python skrip/buat_garis_akses.py       # data/garis_akses.json: garis ojek & jalan kaki tempat populer ↔ stasiun/halte (butuh internet, ±40 menit, bisa dilanjutkan)
 python skrip/buat_jadwal_krl.py        # data/jadwal_krl.json dari API Comuline (butuh internet, data mentah disimpan di .tmp/)
 python skrip/latih_model_ml.py         # ±4 menit (5 model × 2 target) → model/*.pkl, prediksi_segmen.json, laporan_ml.json
 python skrip/latih_evaluasi_model.py   # model/laporan_model.json
 python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (--cepat untuk melewati uji menyeluruh)
 ```
 
-**Automated test:** `python -m unittest discover -s tests -v` (82 test). Cakupannya:
+**Automated test:** `python -m unittest discover -s tests -v` (84 test). Cakupannya:
 
 - dataset, cakupan 13 kota/kabupaten, dan tempat populer;
 - heuristik konsisten & admissible (termasuk dengan biaya ML, akhir pekan, dan dari/ke tempat);
@@ -236,7 +237,7 @@ Tema terang/gelap tersedia di semua halaman (tombol kanan atas atau `?tema=gelap
 | `GET` | `/api/kepadatan` | `?jam=17:30&tanggal=2026-12-25` (hari ini sampai +14 hari) atau `kategori_hari` (nama hari, `hari_kerja`, `akhir_pekan`) | kepadatan 0–100 tiap titik dan faktor kemacetan tiap koridor bus |
 | `POST` | `/api/rute` | `asal`, `tujuan`, `singgah`, `jam`, `tanggal` atau `kategori_hari`, `berangkat_sekarang`, `prioritas`, `ramah_disabilitas`, `atur_urutan` | `tahapan`, `total`, `titik`, `prediksi_ml`, `alternatif`, `optimasi_urutan`, `waktu_berangkat`, `status_live` |
 | `POST` | `/api/multi-tujuan` | `asal`, `singgah` (2–6), `tujuan` (opsional), `jam`, `kategori_hari`, `prioritas` | urutan SA + HC + brute force (untuk pengujian) |
-| `GET` | `/api/garis-jalan` | `?moda=OJEK&asal=-6.17,106.79&tujuan=-6.14,106.81` (`OJEK` atau `JALAN`, hanya Jabodetabek) | `koordinat` garis jalan, atau `null` bila layanan tidak tersedia |
+| `GET` | `/api/garis-jalan` | `?moda=OJEK&asal=-6.17,106.79&tujuan=-6.14,106.81` (`OJEK` atau `JALAN`, hanya Jabodetabek) | `koordinat` garis jalan, atau `null` dengan `coba_lagi: true` bila semua layanan sedang gagal |
 | `GET` | `/api/status-live` | – | status TomTom, jam WIB sekarang |
 | `GET` | `/api/evaluasi`, `/api/evaluasi.csv` | – | skenario, ringkasan, KPI / CSV |
 | `GET` | `/api/laporan-ml`, `/api/laporan-model` | – | isi laporan model |
@@ -261,12 +262,12 @@ ai_transit_route_optimizer/
 ├── requirements.txt          Runtime (Flask)
 ├── requirements-ml.txt       Library pelatihan ML
 ├── api/index.py, vercel.json, .vercelignore   Deploy Vercel
-├── data/                     simpul.json, jalur.json, profil_kepadatan.json, lokasi_populer.json, hari_libur.json, garis_jalan.json, jadwal_krl.json
+├── data/                     simpul.json, jalur.json, profil_kepadatan.json, lokasi_populer.json, hari_libur.json, garis_jalan.json, garis_akses.json, jadwal_krl.json
 ├── model/                    model_*.pkl, prediksi_segmen.json, laporan_ml.json, laporan_model.json
-├── skrip/                    buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, buat_jadwal_krl.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
+├── skrip/                    buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, buat_garis_akses.py, buat_jadwal_krl.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
 ├── templates/                dasar, beranda, evaluasi, tentang
 ├── static/                   css/tampilan.css, js/ (umum, peta, kalender, pemilih_jam, perencana, evaluasi, tentang)
-├── tests/test_aplikasi.py    82 automated test
+├── tests/test_aplikasi.py    84 automated test
 └── dokumen/                  hasil_evaluasi.*, gambar/
 ```
 
@@ -283,7 +284,7 @@ ai_transit_route_optimizer/
 - **Aturan sempat naik:** waktu sampai + waktu pindah peron + 2 menit masuk peron tidak boleh melewati jam berangkat. Lama perjalanan tetap dari prediksi ML. Risiko tidak terangkut saat peron penuh memengaruhi pilihan rute, tetapi tidak menggeser jam.
 - **Evaluasi 15 skenario, uji keputusan, dan penentuan urutan banyak tujuan tetap memakai waktu tunggu rata-rata**, jadi waktunya bisa sedikit berbeda dari halaman Perencana Rute.
 - **Ojek online:** waktu = jarak jalan motor tanpa tol dari Valhalla (cadangan: garis lurus × 1,6, median dari 451 pasangan titik contoh) ÷ 24 km/jam × faktor macet + 4 menit menunggu; tarif perkiraan (minimal Rp11.000 untuk 4 km, lalu Rp2.700/km). Bukan harga resmi aplikasi. Ojek langsung ditawarkan bila jarak lurusnya ≤ 5 km atau lebih dekat daripada total jarak ke stasiun/halte di kedua ujung.
-- **Garis di peta:** 93 dari 99 ruas bus dan jalan kaki antarhalte mengikuti jalan; 6 ruas tetap lurus karena hasil rutenya memutar tidak wajar. Garis kereta ditarik lurus antar stasiun. Garis ini hanya tampilan, jadi waktu dan jarak bus tidak berubah.
+- **Garis di peta:** semua ruas bus dan jalan kaki antarhalte mengikuti jalan. Garis ojek dan jalan kaki dari tempat populer ke stasiun/halte sudah tersimpan di `data/garis_akses.json`. Titik lain diminta ke Valhalla, lalu OSRM sebagai cadangan. Selama garisnya belum didapat, peta menampilkan garis tipis putus-putus dan browser mencoba lagi otomatis. Garis kereta ditarik lurus antar stasiun. Garis ini hanya tampilan, jadi waktu dan jarak bus tidak berubah.
 - **Tarif angkutan** disederhanakan: KRL Rp3.000 untuk 25 km pertama +Rp1.000/10 km; MRT maks. Rp14.000; LRT Rp5.000 + Rp700/km; TJ Rp3.500 (Rp2.000 pukul 05–07); integrasi JakLingko maks. Rp10.000.
 - Angkot/mikrotrans dan kereta bandara belum dimasukkan. Lin Rangkasbitung dibatasi sampai Tigaraksa.
 

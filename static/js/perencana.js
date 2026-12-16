@@ -43,6 +43,7 @@
     let nomorGaris = 0;
     let petaDigeser = false;
     const garisJalan = new Map();
+    const JEDA_COBA_GARIS = [0, 1500, 3000, 6000, 12000, 20000];
     const pemilihSinggah = [];
 
     const peta = PetaJakaRoute.buat("peta", jaringan, { tombolPopup: true, tombolSinggah: true, tempat: daftarTitikMaster.filter((titik) => titik.jenis === "tempat"), saatTemaBerubah: () => hasilTerakhir && renderPeta(hasilTerakhir, false) });
@@ -358,29 +359,45 @@
         return [segmen.moda, ujung(segmen.koordinat[0]), ujung(segmen.koordinat[segmen.koordinat.length - 1])];
     }
 
+    function pasangGaris(segmen, koordinat) {
+        segmen.koordinat = koordinat;
+        segmen.cari_garis = false;
+    }
+
     async function lengkapiGaris(hasil) {
         const nomor = ++nomorGaris;
+        const masihBerlaku = () => nomor === nomorGaris && hasil === hasilTerakhir;
         const detail = daftarDetailTahap(hasil);
         const aktif = alternatifAktif !== null ? hasil.alternatif[alternatifAktif].segmen_peta : detail.flatMap((tahap) => tahap.ai.segmen_peta);
-        const daftar = [...aktif, ...detail.flatMap((tahap) => tahap.baseline.segmen_peta)].filter((segmen) => segmen.cari_garis);
-        const diminta = daftar.map((segmen) => ({ segmen, bagian: kunciGaris(segmen) }));
-        for (const { segmen, bagian } of diminta) {
-            const kunci = bagian.join("|");
-            if (!garisJalan.has(kunci)) {
-                try {
-                    const jawaban = await J.ambilJson(`/api/garis-jalan?${new URLSearchParams({ moda: bagian[0], asal: bagian[1], tujuan: bagian[2] })}`);
-                    if (jawaban.koordinat) garisJalan.set(kunci, jawaban.koordinat);
-                } catch (galat) {
-                    continue;
+        const semua = [...aktif, ...detail.flatMap((tahap) => tahap.baseline.segmen_peta)];
+        for (const jeda of JEDA_COBA_GARIS) {
+            const menunggu = new Map();
+            semua.filter((segmen) => segmen.cari_garis).forEach((segmen) => {
+                const bagian = kunciGaris(segmen);
+                const kunci = bagian.join("|");
+                if (!menunggu.has(kunci)) menunggu.set(kunci, { bagian, daftar: [] });
+                menunggu.get(kunci).daftar.push(segmen);
+            });
+            if (!menunggu.size) return;
+            if (jeda) await new Promise((selesai) => setTimeout(selesai, jeda));
+            if (!masihBerlaku()) return;
+            for (const [kunci, { bagian, daftar }] of menunggu) {
+                if (!garisJalan.has(kunci)) {
+                    try {
+                        const jawaban = await J.ambilJson(`/api/garis-jalan?${new URLSearchParams({ moda: bagian[0], asal: bagian[1], tujuan: bagian[2] })}`);
+                        if (jawaban.koordinat) garisJalan.set(kunci, jawaban.koordinat);
+                    } catch (galat) {
+                        continue;
+                    } finally {
+                        if (!masihBerlaku()) return;
+                    }
                 }
-                if (nomor !== nomorGaris || hasil !== hasilTerakhir) return;
+                const koordinat = garisJalan.get(kunci);
+                if (!koordinat) continue;
+                daftar.forEach((segmen) => pasangGaris(segmen, koordinat));
+                const keluar = daftar.some((segmen) => aktif.includes(segmen)) && !peta.peta.getBounds().contains(L.latLngBounds(koordinat));
+                renderPeta(hasil, keluar && !petaDigeser);
             }
-            const koordinat = garisJalan.get(kunci);
-            if (!koordinat) continue;
-            segmen.koordinat = koordinat;
-            segmen.cari_garis = false;
-            const keluar = aktif.includes(segmen) && !peta.peta.getBounds().contains(L.latLngBounds(koordinat));
-            renderPeta(hasil, keluar && !petaDigeser);
         }
     }
 

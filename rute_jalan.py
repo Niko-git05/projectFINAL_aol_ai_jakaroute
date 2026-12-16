@@ -3,18 +3,23 @@ import os
 import threading
 import time
 import urllib.request
+from functools import lru_cache
 from pathlib import Path
 
 import mesin_rute
 
 ALAMAT_VALHALLA = "https://valhalla1.openstreetmap.de"
-ALAMAT_OSRM = "https://router.project-osrm.org/route/v1"
+ALAMAT_OSRM = {
+    "OJEK": ("https://routing.openstreetmap.de/routed-bike", "https://router.project-osrm.org"),
+    "JALAN": ("https://routing.openstreetmap.de/routed-foot",),
+}
 AGEN_PENGGUNA = "JakaRoute/1.0 (proyek edukasi)"
 JEDA_MINIMUM_DETIK = 1.1
 ANTREAN_MAKSIMUM_DETIK = 3.5
 BATAS_WAKTU_MATRIKS_DETIK = 4.0
 BATAS_WAKTU_GARIS_DETIK = 8.0
-JEDA_SETELAH_GAGAL_DETIK = 60
+JEDA_SETELAH_GAGAL_DETIK = {"matriks": 60}
+JEDA_GAGAL_BAWAAN_DETIK = 10
 BATAS_SEL_MATRIKS = 100
 UKURAN_CACHE_MAKSIMUM = 3000
 TOLERANSI_GARIS_DERAJAT = 0.00005
@@ -22,7 +27,7 @@ BATAS_GARIS_KM = {"OJEK": 60.0, "JALAN": 3.0}
 PROFIL_MODA = {"OJEK": "motor_scooter", "JALAN": "pedestrian", "TJ": "bus"}
 
 _KUNCI = threading.Lock()
-_STATUS = {"berikutnya": 0.0, "gagal_terakhir": -JEDA_SETELAH_GAGAL_DETIK, "cache_dimuat": False}
+_STATUS = {"berikutnya": {}, "gagal_terakhir": {}, "cache_dimuat": False}
 _CACHE = {"jarak": {}, "garis": {}}
 
 
@@ -55,13 +60,22 @@ def simpan_cache(bagian, isi):
             pass
 
 
-def tunggu_giliran():
+def sedang_gagal(bagian):
+    gagal = _STATUS["gagal_terakhir"].get(bagian)
+    return gagal is not None and time.monotonic() - gagal < JEDA_SETELAH_GAGAL_DETIK.get(bagian, JEDA_GAGAL_BAWAAN_DETIK)
+
+
+def catat_gagal(bagian):
+    _STATUS["gagal_terakhir"][bagian] = time.monotonic()
+
+
+def tunggu_giliran(host):
     with _KUNCI:
         sekarang = time.monotonic()
-        mulai = max(sekarang, _STATUS["berikutnya"])
+        mulai = max(sekarang, _STATUS["berikutnya"].get(host, 0.0))
         if mulai - sekarang > ANTREAN_MAKSIMUM_DETIK:
             return False
-        _STATUS["berikutnya"] = mulai + JEDA_MINIMUM_DETIK
+        _STATUS["berikutnya"][host] = mulai + JEDA_MINIMUM_DETIK
     if mulai > sekarang:
         time.sleep(mulai - sekarang)
     return True
@@ -129,7 +143,7 @@ def muat_jarak_jalan(daftar_titik, peminta=None):
 
 
 def minta_matriks(koordinat, sumber, sasaran, peminta):
-    if time.monotonic() - _STATUS["gagal_terakhir"] < JEDA_SETELAH_GAGAL_DETIK or not tunggu_giliran():
+    if sedang_gagal("matriks") or not tunggu_giliran("valhalla"):
         return
     isi = {
         "sources": [titik_valhalla(koordinat[kode]) for kode in sumber],
@@ -143,7 +157,7 @@ def minta_matriks(koordinat, sumber, sasaran, peminta):
             for a, baris in zip(sumber, baris_jarak) for b, km in zip(sasaran, baris) if a != b
         }
     except Exception:
-        _STATUS["gagal_terakhir"] = time.monotonic()
+        catat_gagal("matriks")
         return
     simpan_cache("jarak", baru)
 
@@ -193,23 +207,28 @@ def sederhanakan_garis(titik, toleransi=TOLERANSI_GARIS_DERAJAT):
 def susun_garis(jawaban, asal, tujuan, toleransi=TOLERANSI_GARIS_DERAJAT):
     perjalanan = jawaban["trip"]
     titik = [pasangan for bagian in perjalanan["legs"] for pasangan in urai_polyline(bagian["shape"])]
+    return rapikan_garis(titik, asal, tujuan, float(perjalanan["summary"]["length"]), toleransi)
+
+
+def rapikan_garis(titik, asal, tujuan, jarak_km, toleransi=TOLERANSI_GARIS_DERAJAT):
+    if not titik:
+        raise ValueError("Garis jalan kosong")
     garis = [tuple(asal), *sederhanakan_garis(titik, toleransi), tuple(tujuan)]
     koordinat = []
     for lat, lng in garis:
         pasangan = [round(lat, 5), round(lng, 5)]
         if not koordinat or koordinat[-1] != pasangan:
             koordinat.append(pasangan)
-    return {"koordinat": koordinat, "jarak_km": round(float(perjalanan["summary"]["length"]), 3)}
+    return {"koordinat": koordinat, "jarak_km": round(jarak_km, 3)}
 
 
 def isi_permintaan_garis(asal, tujuan, moda):
     return {"locations": [titik_valhalla(asal), titik_valhalla(tujuan)], "costing": PROFIL_MODA[moda], "directions_type": "none", "units": "kilometers"}
 
 
-def minta_osrm_garis(asal, tujuan, moda):
-    profil = "foot" if moda == "JALAN" else "driving"
+def minta_osrm_garis(asal, tujuan, alamat):
     url = (
-        f"{ALAMAT_OSRM}/{profil}/"
+        f"{alamat}/route/v1/driving/"
         f"{asal[1]:.6f},{asal[0]:.6f};{tujuan[1]:.6f},{tujuan[0]:.6f}"
         "?overview=full&geometries=geojson"
     )
@@ -220,36 +239,59 @@ def minta_osrm_garis(asal, tujuan, moda):
         raise ValueError("OSRM gagal")
     rute = data["routes"][0]
     titik = [(float(lat), float(lng)) for lng, lat in rute["geometry"]["coordinates"]]
-    garis = [tuple(asal), *sederhanakan_garis(titik, TOLERANSI_GARIS_DERAJAT), tuple(tujuan)]
-    koordinat = []
-    for lat, lng in garis:
-        pasangan = [round(lat, 5), round(lng, 5)]
-        if not koordinat or koordinat[-1] != pasangan:
-            koordinat.append(pasangan)
-    return {"koordinat": koordinat, "jarak_km": round(float(rute["distance"]) / 1000.0, 3)}
+    return rapikan_garis(titik, asal, tujuan, float(rute["distance"]) / 1000)
+
+
+def daftar_layanan_garis(asal, tujuan, moda, peminta=None):
+    yield "valhalla", "garis", lambda: susun_garis((peminta or minta_valhalla)("route", isi_permintaan_garis(asal, tujuan, moda), BATAS_WAKTU_GARIS_DETIK), asal, tujuan)
+    if peminta is None:
+        for alamat in ALAMAT_OSRM[moda]:
+            yield alamat, alamat, lambda alamat=alamat: minta_osrm_garis(asal, tujuan, alamat)
+
+
+@lru_cache(maxsize=1)
+def muat_garis_akses():
+    lokasi = mesin_rute.FOLDER_DATA / "garis_akses.json"
+    if not lokasi.exists():
+        return {}
+    return json.loads(lokasi.read_text(encoding="utf-8"))["garis"]
+
+
+def garis_tersimpan(asal, tujuan, moda):
+    kunci = kunci_pasangan(asal, tujuan, moda)
+    if kunci in muat_garis_akses():
+        return {"koordinat": muat_garis_akses()[kunci]}
+    return _CACHE["garis"].get(kunci)
+
+
+def pasang_garis_tersimpan(hasil):
+    muat_cache_berkas()
+    rute = [item for tahap in hasil.get("detail_tahap", [hasil]) for item in (tahap["ai"], tahap["baseline"])]
+    for item in [*rute, *hasil.get("alternatif", [])]:
+        for segmen in item["segmen_peta"]:
+            if segmen["cari_garis"]:
+                garis = garis_tersimpan(segmen["koordinat"][0], segmen["koordinat"][-1], segmen["moda"])
+                if garis:
+                    segmen.update({"koordinat": garis["koordinat"], "cari_garis": False})
 
 
 def muat_garis_jalan(asal, tujuan, moda, peminta=None):
     muat_cache_berkas()
-    kunci = kunci_pasangan(asal, tujuan, moda)
-    if kunci in _CACHE["garis"]:
-        return _CACHE["garis"][kunci]
-    if time.monotonic() - _STATUS["gagal_terakhir"] < JEDA_SETELAH_GAGAL_DETIK or not tunggu_giliran():
-        return None
-    try:
-        garis = susun_garis((peminta or minta_valhalla)("route", isi_permintaan_garis(asal, tujuan, moda), BATAS_WAKTU_GARIS_DETIK), asal, tujuan)
-    except Exception:
-        if peminta is None:
-            try:
-                garis = minta_osrm_garis(asal, tujuan, moda)
-            except Exception:
-                _STATUS["gagal_terakhir"] = time.monotonic()
-                return None
-        else:
-            _STATUS["gagal_terakhir"] = time.monotonic()
-            return None
-    simpan_cache("garis", {kunci: garis})
-    return garis
+    tersimpan = garis_tersimpan(asal, tujuan, moda)
+    if tersimpan:
+        return tersimpan
+    for host, bagian, minta in daftar_layanan_garis(asal, tujuan, moda, peminta):
+        if sedang_gagal(bagian) or not tunggu_giliran(host):
+            continue
+        try:
+            garis = minta()
+        except Exception as galat:
+            if getattr(galat, "code", None) != 400:
+                catat_gagal(bagian)
+            continue
+        simpan_cache("garis", {kunci_pasangan(asal, tujuan, moda): garis})
+        return garis
+    return None
 
 
 def baca_titik(teks):
