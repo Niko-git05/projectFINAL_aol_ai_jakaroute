@@ -2,7 +2,6 @@
     const J = JakaRoute;
     const elemen = {
         form: document.getElementById("form-rute"),
-        pilihJam: document.getElementById("pilih-jam"),
         pilihTanggal: document.getElementById("pilih-tanggal"),
         pilihanWaktu: document.getElementById("pilihan-waktu"),
         grupAturJam: document.getElementById("grup-atur-jam"),
@@ -39,7 +38,7 @@
     let alternatifAktif = null;
     let pengatur = null;
     let nomorPermintaan = 0;
-    let jamAktif = 7.5;
+    let jamAktif = "07:30";
     let modeWaktu = "sekarang";
     let nomorGaris = 0;
     let petaDigeser = false;
@@ -58,20 +57,6 @@
             chip.classList.toggle("aktif", aktif);
             chip.setAttribute("aria-checked", String(aktif));
         });
-    }
-
-    function isiPilihanJam() {
-        const hariKerja = opsiAktif().dataset.kategori === "hari_kerja";
-        const kelompok = [["Dini hari", 0, 5], ["Pagi", 5, 11], ["Siang", 11, 15], ["Sore", 15, 18], ["Malam", 18, 24]];
-        elemen.pilihJam.innerHTML = kelompok.map(([nama, mulai, selesai]) => {
-            const pilihan = Array.from({ length: (selesai - mulai) * 2 }, (_, indeks) => {
-                const jam = mulai + indeks / 2;
-                const sibuk = hariKerja && J.labelPeriode(jam).startsWith("Jam sibuk");
-                return `<option value="${jam}">${J.formatJam(jam)}${sibuk ? " · jam sibuk" : ""}</option>`;
-            });
-            return `<optgroup label="${nama}">${pilihan.join("")}</optgroup>`;
-        }).join("");
-        elemen.pilihJam.value = String(jamAktif);
     }
 
     function pilihJenisPeta(jenis) {
@@ -93,6 +78,18 @@
     const kalender = KalenderJakaRoute.buat(document.getElementById("kalender"), () => {
         perbaruiJam();
         jadwalkanCari(0);
+    });
+    const pemilihJam = PemilihJamJakaRoute.buat(document.getElementById("pemilih-jam"), {
+        keterangan: (jam) => {
+            const periode = J.labelPeriode(jam).split(" · ")[0];
+            return opsiAktif().dataset.kategori === "hari_kerja" && periode.startsWith("Jam sibuk") ? periode.toLowerCase() : "";
+        },
+        sekarang: () => J.formatJam(waktuJakarta().jam),
+        saatDipilih: (jam) => {
+            jamAktif = jam;
+            perbaruiJam();
+            jadwalkanCari(0);
+        },
     });
     const opsiTanggal = () => [...elemen.pilihTanggal.options];
     const opsiAktif = () => elemen.pilihTanggal.selectedOptions[0];
@@ -141,13 +138,13 @@
     function jamDanTanggal() {
         if (modeWaktu === "sekarang") {
             const sekarang = waktuJakarta();
-            return { jam: Math.round(sekarang.jam * 4) / 4 % 24, tanggal: sekarang.tanggal };
+            return { jam: J.formatJam(sekarang.jam), tanggal: sekarang.tanggal };
         }
         return { jam: jamAktif, tanggal: elemen.pilihTanggal.value };
     }
 
     async function perbaruiJam(muatKepadatan = true) {
-        isiPilihanJam();
+        pemilihJam.atur(jamAktif);
         if (muatKepadatan) {
             const waktu = jamDanTanggal();
             try {
@@ -250,7 +247,7 @@
         const waktu = jamDanTanggal();
         const parameter = new URLSearchParams({ asal: titik[0], tujuan: titik[titik.length - 1], prioritas: elemen.pilihPrioritas.value, ramah: elemen.saklarRamah.checked ? "1" : "0" });
         if (modeWaktu === "atur") {
-            parameter.set("jam", String(waktu.jam));
+            parameter.set("jam", waktu.jam);
             parameter.set("tanggal", waktu.tanggal);
         }
         if (titik.length > 2) parameter.set("singgah", titik.slice(1, -1).join("|"));
@@ -500,6 +497,10 @@
         return `${J.IKON_MODA[langkah.moda] || ""} ${langkah.nama_line}`;
     }
 
+    function jamKendaraan(langkah, jam) {
+        return langkah.jadwal === "resmi" ? jam : `±${jam}`;
+    }
+
     function barisDariLangkah(daftarLangkah) {
         return daftarLangkah.map((langkah, indeks) => ({
             nomor: indeks + 1,
@@ -507,7 +508,7 @@
             moda: namaModaLangkah(langkah),
             waktu: langkah.durasi_menit + langkah.tunggu_menit + langkah.transfer_menit,
             level: langkah.line === "JALAN" || langkah.line === "OJEK" ? null : J.tingkatKepadatan(langkah.kepadatan_maks).label,
-            catatan: langkah.line === "OJEK" ? `termasuk ±${J.formatDurasi(langkah.tunggu_menit)} menunggu pengemudi` : "",
+            catatan: langkah.line === "OJEK" ? `termasuk ±${J.formatDurasi(langkah.tunggu_menit)} menunggu pengemudi` : langkah.jadwal ? `berangkat ${jamKendaraan(langkah, langkah.jam_berangkat)}` : "",
         }));
     }
 
@@ -582,29 +583,33 @@
     function renderLinimasa(tahap) {
         const data = tahap[langkahAktif];
         const daftar = document.getElementById("linimasa");
-        daftar.innerHTML = data.langkah.map((langkah) => {
+        daftar.innerHTML = data.langkah.map((langkah, indeks) => {
             const jalan = langkah.line === "JALAN";
             const ojek = langkah.line === "OJEK";
             const tambahan = [];
             if (langkah.tunggu_menit > 0) tambahan.push(`${ojek ? "menunggu pengemudi" : "tunggu"} ±${J.formatDurasi(langkah.tunggu_menit)}`);
             if (langkah.transfer_menit > 0) tambahan.push(`pindah peron ${J.formatDurasi(langkah.transfer_menit)}`);
             if (langkah.tangga > 0) tambahan.push(`${langkah.tangga} tangga/JPO`);
+            const sampai = `sampai ±${langkah.jam_turun}`;
+            let jam = jalan && indeks === 0 ? langkah.jam_berangkat : `±${langkah.jam_berangkat}`;
             let judul;
             let keterangan;
             if (jalan) {
                 judul = `Jalan kaki ke ${J.amankanHtml(langkah.turun_di)}`;
-                keterangan = `dari ${J.amankanHtml(langkah.naik_di)}`;
+                keterangan = `dari ${J.amankanHtml(langkah.naik_di)} · ${sampai}`;
             } else if (ojek) {
                 judul = `Naik ojek online ke ${J.amankanHtml(langkah.turun_di)}`;
-                keterangan = `dari ${J.amankanHtml(langkah.naik_di)} · waktu tempuh mengikuti kondisi jalan`;
+                keterangan = `dari ${J.amankanHtml(langkah.naik_di)} · ${sampai}`;
             } else {
+                jam = jamKendaraan(langkah, langkah.jam_berangkat);
                 judul = J.amankanHtml(langkah.nama_line);
-                keterangan = `Naik di <b>${J.amankanHtml(langkah.naik_di)}</b> → turun di <b>${J.amankanHtml(langkah.turun_di)}</b>`;
+                keterangan = `Naik di <b>${J.amankanHtml(langkah.naik_di)}</b> → turun di <b>${J.amankanHtml(langkah.turun_di)}</b> · ${sampai}`;
+                if (langkah.berikutnya.length) tambahan.push(`berikutnya ${langkah.berikutnya.map((item) => jamKendaraan(langkah, item)).join(", ")}`);
             }
             return `<li class="${jalan || ojek ? "jalan" : ""}" style="--warna-line:${langkah.warna}">
                 <span class="ikon-langkah" aria-hidden="true">${J.IKON_MODA[langkah.moda] || "•"}</span>
                 <div class="isi-langkah">
-                    <strong>${judul}</strong>
+                    <strong><span class="jam-langkah">${jam}</span> ${judul}</strong>
                     <span>${keterangan}</span>
                     <span class="catatan-kecil">${J.formatDurasi(langkah.durasi_menit)} · ${J.formatAngka(langkah.jarak_km)} km${tambahan.length ? " · " + tambahan.join(" · ") : ""}</span>
                 </div>
@@ -662,11 +667,6 @@
         const chip = kejadian.target.closest(".chip");
         if (!chip) return;
         aturModeWaktu(chip.dataset.waktu);
-        jadwalkanCari(0);
-    });
-    elemen.pilihJam.addEventListener("change", () => {
-        jamAktif = Number(elemen.pilihJam.value);
-        perbaruiJam();
         jadwalkanCari(0);
     });
     document.getElementById("pilih-peta").addEventListener("click", (kejadian) => {
@@ -747,6 +747,12 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) perbaruiWaktu(); });
     pilihJenisPeta(localStorage.getItem("jakaroute-peta"));
 
+    function bacaJamUrl(teks) {
+        if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(teks || "")) return teks.padStart(5, "0");
+        const angka = Number(teks);
+        return teks && angka >= 0 && angka < 24 ? J.formatJam(angka) : null;
+    }
+
     const parameter = J.bacaParameterUrl();
     const kodeValid = (kode) => Boolean(kode) && (daftarTitikMaster.some((titik) => titik.id === kode) || Boolean(J.titikDariKodeOsm(kode)));
     const pecahSinggah = (teks) => (teks.includes("|") || teks.includes("osm:") ? teks.split("|") : teks.split(","));
@@ -754,8 +760,7 @@
     if (kodeValid(parameter.tujuan)) pilihTujuan.atur(parameter.tujuan);
     pecahSinggah(parameter.singgah || "").filter(kodeValid).slice(0, jaringan.batas_titik_singgah).forEach((kode) => tambahSinggah(kode, false));
     elemen.saklarAturUrutan.checked = parameter.atur === "1";
-    const jamUrl = Number(parameter.jam);
-    if (parameter.jam && jamUrl >= 0 && jamUrl < 24) jamAktif = (Math.round(jamUrl * 2) / 2) % 24;
+    jamAktif = bacaJamUrl(parameter.jam) || jamAktif;
     aturTanggal(parameter.tanggal, parameter.hari);
     aturPrioritas(parameter.prioritas || "seimbang");
     elemen.saklarRamah.checked = parameter.ramah === "1";

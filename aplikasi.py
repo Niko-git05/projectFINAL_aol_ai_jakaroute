@@ -1,6 +1,7 @@
 import csv
 import io
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -81,6 +82,16 @@ def baca_bilangan(data, kunci, bawaan=None):
         return float(nilai)
     except (TypeError, ValueError):
         raise ValueError(f"'{kunci}' harus berupa angka")
+
+
+def baca_jam(data):
+    nilai = data.get("jam")
+    if isinstance(nilai, str) and ":" in nilai:
+        cocok = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)", nilai.strip())
+        if not cocok:
+            raise ValueError("'jam' harus berformat JJ:MM, contoh 10:22")
+        return int(cocok[1]) + int(cocok[2]) / 60
+    return baca_bilangan(data, "jam")
 
 
 def baca_boolean(data, kunci):
@@ -227,7 +238,7 @@ def api_jaringan():
 @aplikasi.route("/api/kepadatan")
 def api_kepadatan():
     try:
-        jam = baca_bilangan(request.args, "jam")
+        jam = baca_jam(request.args)
         return jsonify(mesin_rute.ambil_kepadatan_jaringan(jam, baca_akhir_pekan(request.args)))
     except ValueError as galat:
         return respons_error(str(galat))
@@ -242,8 +253,8 @@ def hari_sesuai_hari_ini(data):
 
 def baca_waktu_berangkat(data):
     if baca_boolean(data, "berangkat_sekarang"):
-        return round(lalu_lintas_live.jam_sekarang_wib() * 4) / 4 % 24, lalu_lintas_live.akhir_pekan_sekarang(), True
-    jam = baca_bilangan(data, "jam")
+        return lalu_lintas_live.jam_sekarang_wib(), lalu_lintas_live.akhir_pekan_sekarang(), True
+    jam = baca_jam(data)
     akhir_pekan = baca_akhir_pekan(data)
     return jam, akhir_pekan, hari_sesuai_hari_ini(data) and lalu_lintas_live.berangkat_sekarang(jam, akhir_pekan)
 
@@ -263,7 +274,7 @@ def api_rute():
         if len(singgah) > mesin_rute.BATAS_TITIK_SINGGAH:
             raise ValueError(f"Maksimal {mesin_rute.BATAS_TITIK_SINGGAH} tujuan tambahan")
         jarak_jalan = rute_jalan.muat_jarak_jalan([asal, *singgah, tujuan])
-        with mesin_rute.pakai_lalu_lintas_live(data_live_untuk(sekarang)), mesin_rute.pakai_jarak_jalan(jarak_jalan):
+        with mesin_rute.pakai_lalu_lintas_live(data_live_untuk(sekarang)), mesin_rute.pakai_jarak_jalan(jarak_jalan), mesin_rute.pakai_jadwal():
             hasil = mesin_rute.rencanakan_perjalanan(
                 asal=asal,
                 tujuan=tujuan,
@@ -316,7 +327,7 @@ def api_multi_tujuan():
         hasil = mesin_rute.optimasi_multi_tujuan(
             asal=str(data.get("asal", "")),
             daftar_singgah=baca_daftar_kode(data, "singgah"),
-            jam=baca_bilangan(data, "jam"),
+            jam=baca_jam(data),
             prioritas=str(data.get("prioritas", "seimbang")),
             ramah_disabilitas=baca_boolean(data, "ramah_disabilitas"),
             kembali_ke_asal=baca_boolean(data, "kembali_ke_asal"),

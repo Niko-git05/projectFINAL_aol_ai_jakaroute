@@ -10,6 +10,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import evaluasi_model
+import jadwal
 import lalu_lintas_live
 import mesin_rute
 import pencarian_lokasi
@@ -56,6 +57,104 @@ def sampel_pasangan(jumlah, benih=3):
     pasangan = list(itertools.permutations(mesin_rute.muat_graf()["urutan_simpul"], 2))
     random.Random(benih).shuffle(pasangan)
     return pasangan[:jumlah]
+
+
+def menit_jam(teks):
+    jam, menit = teks.split(":")
+    return int(jam) * 60 + int(menit)
+
+
+class UjiJadwal(unittest.TestCase):
+    RUAS = ("KRL_RANGKAS", "cisauk", "serpong")
+
+    def pakai_tiruan(self, isi, tidak_berhenti=()):
+        line, asal, tujuan = self.RUAS
+        data = {"keberangkatan": {f"{line}|{asal}|{tujuan}": isi}, "tidak_berhenti": list(tidak_berhenti), "stasiun_dihitung": []}
+        pengganti = mock.patch.object(jadwal, "muat_jadwal_krl", return_value=data)
+        pengganti.start()
+        jadwal.jadwal_ruas.cache_clear()
+        jadwal.calon_keberangkatan.cache_clear()
+
+        def pulihkan():
+            pengganti.stop()
+            jadwal.jadwal_ruas.cache_clear()
+            jadwal.calon_keberangkatan.cache_clear()
+
+        self.addCleanup(pulihkan)
+
+    def test_kereta_terdekat_yang_masih_terkejar(self):
+        self.pakai_tiruan({"tanah_abang": [625, 630, 640]})
+        siap = jadwal.MENIT_MASUK_PERON
+        self.assertEqual(jadwal.keberangkatan_sampai(*self.RUAS, "tanah_abang", 622 + siap)["berangkat"], [625, 630, 640])
+        self.assertEqual(jadwal.keberangkatan_sampai(*self.RUAS, "tanah_abang", 627 + siap)["berangkat"][:2], [630, 640])
+        self.assertEqual(jadwal.calon_keberangkatan(*self.RUAS, 628 + siap), ((630, "tanah_abang"),))
+        self.assertEqual(jadwal.calon_keberangkatan(*self.RUAS, 629 + siap), ((640, "tanah_abang"),))
+
+    def test_kereta_yang_berakhir_lebih_dekat_tidak_dipakai(self):
+        self.pakai_tiruan({"rawa_buntu": [630], "tanah_abang": [640]})
+        self.assertEqual(jadwal.keberangkatan_sampai(*self.RUAS, "rawa_buntu", 620)["berangkat"][0], 630)
+        self.assertEqual(jadwal.keberangkatan_sampai(*self.RUAS, "kebayoran", 620)["berangkat"][0], 640)
+        self.assertEqual(jadwal.calon_keberangkatan(*self.RUAS, 620), ((630, "rawa_buntu"), (640, "tanah_abang")))
+
+    def test_lewat_tengah_malam(self):
+        self.pakai_tiruan({"tanah_abang": [240, 600]})
+        self.assertEqual(jadwal.calon_keberangkatan(*self.RUAS, 1430), ((1440 + 240, "tanah_abang"),))
+        with mesin_rute.pakai_jadwal():
+            hasil = mesin_rute.rencanakan_rute("bogor", "sudirman", 23.9)
+        self.assertEqual(hasil["ai"]["langkah"][-1]["jam_turun"], hasil["ai"]["waktu_tiba"])
+        self.assertLess(menit_jam(hasil["ai"]["waktu_tiba"]), 12 * 60)
+
+    def test_isi_jadwal_krl(self):
+        data = jadwal.muat_jadwal_krl()
+        semua = [kunci for kunci in jadwal.daftar_ruas() if kunci.startswith("KRL")]
+        self.assertEqual(set(data["keberangkatan"]) | set(data["tidak_berhenti"]), set(semua))
+        for kunci, isi in data["keberangkatan"].items():
+            line, asal, tujuan = kunci.split("|")
+            for akhir, daftar in isi.items():
+                self.assertEqual(daftar, sorted(set(daftar)), kunci)
+                self.assertTrue(0 <= daftar[0] and daftar[-1] < jadwal.MENIT_SEHARI, kunci)
+                self.assertTrue(jadwal.masih_terjangkau(line, asal, tujuan, akhir), kunci)
+
+    def test_sumber_jadwal(self):
+        self.assertEqual(jadwal.jadwal_ruas("KRL_BOGOR", "bogor", "cilebut")["sumber"], "resmi")
+        self.assertEqual(jadwal.jadwal_ruas("KRL_RANGKAS", "tigaraksa", "tenjo")["sumber"], "perkiraan")
+        self.assertEqual(jadwal.jadwal_ruas("TJB_ALAM_SUTERA", *jadwal.susun_urutan_line()["TJB_ALAM_SUTERA"]["urutan"][:2])["sumber"], "perkiraan")
+
+    def test_tidak_turun_di_stasiun_yang_dilewati(self):
+        self.assertFalse(jadwal.bisa_turun("KRL_SENEN", "pasar_senen", "jatinegara"))
+        self.assertTrue(jadwal.bisa_turun("KRL_SENEN", "pasar_senen", "kampung_bandan"))
+        bobot = mesin_rute.buat_bobot()
+        with mesin_rute.pakai_jadwal():
+            rute = mesin_rute.cari_rute_informasi("kemayoran", "pasar_senen", 10.5, bobot)["jalur"]
+        self.assertNotEqual((rute[-1]["line"], rute[-1]["asal"]), ("KRL_SENEN", "kemayoran"))
+
+    def test_astar_sama_dengan_ucs_dan_evaluasi(self):
+        pengacak = random.Random(11)
+        with mesin_rute.pakai_jadwal():
+            for asal, tujuan in sampel_pasangan(80, benih=21):
+                jam = pengacak.randrange(1440) / 60
+                bobot = mesin_rute.buat_bobot(pengacak.choice(list(mesin_rute.PRESET_PRIORITAS)), akhir_pekan=pengacak.random() < 0.3)
+                astar = mesin_rute.cari_rute_informasi(asal, tujuan, jam, bobot)
+                ucs = mesin_rute.cari_rute_informasi(asal, tujuan, jam, bobot, pakai_heuristik=False)
+                self.assertAlmostEqual(astar["biaya"], ucs["biaya"], places=6)
+                self.assertAlmostEqual(mesin_rute.evaluasi_rute(astar["jalur"], jam, bobot)["biaya_ai"], astar["biaya"], places=2)
+
+    def test_jam_langkah_berurutan_dan_terkejar(self):
+        pengacak = random.Random(4)
+        with mesin_rute.pakai_jadwal():
+            for asal, tujuan in sampel_pasangan(40, benih=8):
+                jam = pengacak.randrange(300, 1200) / 60
+                rute = mesin_rute.cari_rute_informasi(asal, tujuan, jam, mesin_rute.buat_bobot())["jalur"]
+                for langkah in mesin_rute.evaluasi_rute(rute, jam, mesin_rute.buat_bobot())["langkah"]:
+                    tunggu = (menit_jam(langkah["jam_berangkat"]) - menit_jam(langkah["jam_tiba_di_titik"])) % 1440
+                    if langkah["jadwal"]:
+                        self.assertGreaterEqual(tunggu, jadwal.MENIT_MASUK_PERON - 1)
+                        self.assertNotIn(langkah["jam_berangkat"], langkah["berikutnya"])
+
+    def test_bawaan_tanpa_jadwal_tidak_berubah(self):
+        langkah = mesin_rute.rencanakan_rute("bogor", "sudirman", 7.5)["ai"]["langkah"][0]
+        self.assertNotIn("jadwal", langkah)
+        self.assertAlmostEqual(mesin_rute.hitung_rincian_langkah(None, False, mesin_rute.muat_graf()["tetangga"]["bogor"][0], 12.0, mesin_rute.buat_bobot())["waktu_tunggu"], mesin_rute.ambil_headway(mesin_rute.muat_graf()["tetangga"]["bogor"][0]["line"], 12.0) / 2)
 
 
 class UjiDatasetGraf(unittest.TestCase):
@@ -584,6 +683,7 @@ class UjiAplikasiWeb(unittest.TestCase):
         tentang = self.klien.get("/tentang").get_data(as_text=True)
         self.assertLess(tentang.index('id="analisis-model"'), tentang.index('id="tentang-jakaroute"'))
         self.assertIn('id="pilih-jam"', beranda)
+        self.assertIn('id="panel-jam"', beranda)
         self.assertIn('id="pilih-peta"', beranda)
         self.assertNotIn("keadaan-kosong", beranda)
 
@@ -595,6 +695,23 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertEqual(self.klien.get("/api/kepadatan?jam=7.5&kategori_hari=libur").status_code, 400)
         self.assertEqual(self.klien.get("/api/kepadatan?jam=abc").status_code, 400)
         self.assertEqual(self.klien.get("/api/kepadatan?jam=30").status_code, 400)
+
+    def test_jam_bebas(self):
+        for jam, teks in (("10:22", "10:22"), ("7:05", "07:05"), (7.5, "07:30"), ("7.5", "07:30")):
+            hasil = self.klien.post("/api/rute", json={"asal": "cisauk", "tujuan": "tanah_abang", "jam": jam}).get_json()
+            self.assertEqual(hasil["waktu_berangkat"]["jam_teks"], teks)
+            naik = hasil["ai"]["langkah"][0]
+            self.assertEqual(naik["jadwal"], "resmi")
+            self.assertGreaterEqual(menit_jam(naik["jam_berangkat"]), menit_jam(teks) + jadwal.MENIT_MASUK_PERON)
+        self.assertEqual(self.klien.get("/api/kepadatan?jam=10:22").status_code, 200)
+        for salah in ("24:00", "10:60", "10:2", "::"):
+            self.assertEqual(self.klien.get(f"/api/kepadatan?jam={salah}").status_code, 400, salah)
+
+    def test_berangkat_sekarang_tidak_dibulatkan(self):
+        waktu = datetime(2026, 12, 15, 10, 22, tzinfo=lalu_lintas_live.ZONA_WIB)
+        with mock.patch.object(lalu_lintas_live, "waktu_sekarang_wib", return_value=waktu):
+            hasil = self.klien.post("/api/rute", json={"asal": "bogor", "tujuan": "sudirman", "berangkat_sekarang": True}).get_json()
+        self.assertEqual(hasil["waktu_berangkat"]["jam_teks"], "10:22")
 
     def test_kemacetan_koridor_bus(self):
         jaringan = self.klien.get("/api/jaringan").get_json()

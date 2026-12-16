@@ -76,8 +76,12 @@
                             {% endfor %}
                         </select>
                         </div>
-                        <label for="pilih-jam">Jam</label>
-                        <select id="pilih-jam" class="isian"></select>
+                        <span id="label-jam">Jam</span>
+                        <div class="pilih-tanggal" id="pemilih-jam">
+                        <button type="button" class="isian tombol-kalender tombol-jam" aria-labelledby="label-jam teks-jam" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-jam"><span aria-hidden="true">🕒</span> <span class="teks-tanggal teks-jam" id="teks-jam"></span></button>
+                        <div class="panel-kalender panel-jam" id="panel-jam" role="dialog" aria-label="Pilih jam berangkat" hidden></div>
+                        <input type="hidden" id="pilih-jam">
+                        </div>
                     </div>
                 </div>
             </fieldset>
@@ -186,5 +190,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="{{ alamat_statis('js/peta.js') }}"></script>
 <script src="{{ alamat_statis('js/kalender.js') }}"></script>
+<script src="{{ alamat_statis('js/pemilih_jam.js') }}"></script>
 <script src="{{ alamat_statis('js/perencana.js') }}"></script>
 {% endblock %}

@@ -9,6 +9,8 @@ from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 
+import jadwal
+
 FOLDER_PROYEK = Path(__file__).resolve().parent
 FOLDER_DATA = FOLDER_PROYEK / "data"
 FOLDER_MODEL = FOLDER_PROYEK / "model"
@@ -36,7 +38,9 @@ _STATUS_PREDIKSI_ML = {"aktif": True}
 _GRAF_KONTEKS = ContextVar("graf_konteks", default=None)
 _LALU_LINTAS_LIVE = ContextVar("lalu_lintas_live", default=None)
 _JARAK_JALAN = ContextVar("jarak_jalan", default=None)
+_PAKAI_JADWAL = ContextVar("pakai_jadwal", default=False)
 LINE_OJEK = "OJEK"
+BALIK_ARAH = "BALIK_ARAH"
 MODA_TANPA_NAIK = (LINE_JALAN, LINE_OJEK)
 PREFIKS_LOKASI = "lokasi:"
 PREFIKS_OSM = "osm:"
@@ -128,6 +132,10 @@ def level_kepadatan(nilai):
 def format_jam(jam):
     total_menit = int(round((jam % 24) * 60)) % (24 * 60)
     return f"{total_menit // 60:02d}:{total_menit % 60:02d}"
+
+
+def format_menit(menit):
+    return format_jam(menit / 60)
 
 
 def baca_json(nama_file):
@@ -467,6 +475,15 @@ def interpolasi_slot(deret, jam):
     return deret[indeks % len(deret)] * (1 - pecahan) + deret[(indeks + 1) % len(deret)] * pecahan
 
 
+@contextmanager
+def pakai_jadwal(aktif=True):
+    penanda = _PAKAI_JADWAL.set(bool(aktif))
+    try:
+        yield
+    finally:
+        _PAKAI_JADWAL.reset(penanda)
+
+
 def faktor_live_untuk(jalur):
     data = _LALU_LINTAS_LIVE.get()
     if not data:
@@ -552,7 +569,13 @@ def buat_kondisi_hari(benih, skala=1.0):
 KONDISI_STATIS = {"statis": True}
 
 
-def hitung_rincian_langkah(line_sebelumnya, sudah_naik, jalur, jam, bobot, kondisi=None):
+def waktu_pindah_peron(line_sebelumnya, sudah_naik, jalur):
+    if sudah_naik and line_sebelumnya not in MODA_TANPA_NAIK:
+        return muat_graf()["simpul"][jalur["asal"]]["waktu_transfer_internal_menit"]
+    return 0.0
+
+
+def hitung_rincian_langkah(line_sebelumnya, sudah_naik, jalur, jam, bobot, kondisi=None, tunggu_jadwal=None):
     graf = muat_graf()
     simpul_asal = graf["simpul"][jalur["asal"]]
     statis = bool(kondisi and kondisi.get("statis"))
@@ -592,8 +615,8 @@ def hitung_rincian_langkah(line_sebelumnya, sudah_naik, jalur, jam, bobot, kondi
             waktu_tertinggal *= 2 * kondisi["tertinggal"].get(kunci, 0.5)
         if sudah_naik and line_sebelumnya != LINE_OJEK:
             transit = 1
+            waktu_transfer = waktu_pindah_peron(line_sebelumnya, sudah_naik, jalur)
             if line_sebelumnya != LINE_JALAN:
-                waktu_transfer = simpul_asal["waktu_transfer_internal_menit"]
                 tangga += simpul_asal["tingkat_tangga_internal"]
     if statis or jalur["line"] == LINE_OJEK:
         kepadatan = 0.0
@@ -604,8 +627,12 @@ def hitung_rincian_langkah(line_sebelumnya, sudah_naik, jalur, jam, bobot, kondi
     penalti_kepadatan = waktu_tempuh * max(0.0, kepadatan - AMBANG_KEPADATAN_NYAMAN) / (1 - AMBANG_KEPADATAN_NYAMAN) * PENGALI_PENALTI_KEPADATAN
     if transit:
         penalti_kepadatan += PENALTI_PERON_PADAT_MENIT * kepadatan_peron
+    if tunggu_jadwal is not None:
+        waktu_tunggu = tunggu_jadwal
     waktu_total = waktu_tempuh + waktu_tunggu + waktu_tertinggal + waktu_transfer
     komponen_waktu = bobot["alfa"] * waktu_total
+    if tunggu_jadwal is not None:
+        waktu_total -= waktu_tertinggal
     komponen_kepadatan = bobot["beta"] * penalti_kepadatan
     komponen_transit = bobot["gamma"] * PENALTI_TRANSIT_MENIT * transit
     komponen_aksesibilitas = bobot["delta"] * tangga
@@ -651,9 +678,128 @@ def validasi_jam(jam):
     return jam
 
 
+def langkah_berjadwal(jalur, keadaan, menit, jam, bobot, cache_rincian):
+    _, line_sekarang, sudah_naik, batas = keadaan
+    line = jalur["line"]
+    naik_baru = naik_kendaraan(jalur)
+    if naik_baru and line == line_sekarang:
+        if jadwal.masih_terjangkau(line, jalur["asal"], jalur["tujuan"], batas):
+            naik_baru = False
+        elif jadwal.boleh_balik_arah(line, jalur["asal"], jalur["tujuan"], batas):
+            line_sekarang = BALIK_ARAH
+        else:
+            return
+    kunci = (id(jalur), line_sekarang, sudah_naik)
+    if kunci not in cache_rincian:
+        rincian = hitung_rincian_langkah(line_sekarang, sudah_naik, jalur, jam, bobot, tunggu_jadwal=0.0 if naik_baru else None)
+        cache_rincian[kunci] = (rincian["waktu_total"], rincian["biaya"])
+    waktu, biaya = cache_rincian[kunci]
+    if not naik_baru:
+        yield waktu, biaya, batas if naik_kendaraan(jalur) else None
+        return
+    menit_siap = menit + waktu_pindah_peron(line_sekarang, sudah_naik, jalur)
+    for berangkat, akhir in jadwal.calon_keberangkatan(line, jalur["asal"], jalur["tujuan"], menit_siap + jadwal.MENIT_MASUK_PERON, bool(bobot.get("akhir_pekan"))):
+        tunggu = berangkat - menit_siap
+        yield waktu + tunggu, biaya + bobot["alfa"] * tunggu, akhir
+
+
+def cari_rute_berjadwal(asal, tujuan, jam, bobot, bobot_heuristik=1.0, pakai_heuristik=True, simpan_log=True, pengali_jalur=None):
+    graf = muat_graf()
+    waktu_mulai = time.perf_counter()
+    pencacah = itertools.count()
+    ada_tempat = rute_memuat_tempat(graf, asal, tujuan)
+    alfa = bobot["alfa"]
+    menit_awal = jam * 60
+    cache_h = {}
+    cache_rincian = {}
+
+    def nilai_h(kode):
+        if kode not in cache_h:
+            cache_h[kode] = hitung_heuristik(kode, tujuan, bobot) if pakai_heuristik else 0.0
+        return cache_h[kode]
+
+    label_awal = {"keadaan": (asal, None, False, None), "menit": menit_awal, "lain": 0.0, "g": 0.0, "induk": None, "jalur": None, "aktif": True}
+    label_per_keadaan = {label_awal["keadaan"]: [label_awal]}
+    antrean = [(bobot_heuristik * nilai_h(asal), next(pencacah), label_awal)]
+    simpul_unik = set()
+    log_iterasi = []
+    jumlah_ekspansi = 0
+    label_akhir = None
+    while antrean:
+        _, _, label = heapq.heappop(antrean)
+        if not label["aktif"]:
+            continue
+        jumlah_ekspansi += 1
+        kode_simpul, line_sekarang, sudah_naik, batas = label["keadaan"]
+        simpul_unik.add(kode_simpul)
+        boleh_turun = batas is None or jadwal.bisa_turun(line_sekarang, kode_simpul, batas)
+        selesai = kode_simpul == tujuan and boleh_turun
+        if simpan_log and len(log_iterasi) < BATAS_LOG_ITERASI:
+            log_iterasi.append({
+                "langkah": jumlah_ekspansi,
+                "simpul": kode_simpul,
+                "nama": graf["simpul"][kode_simpul]["nama"],
+                "line": line_sekarang or "-",
+                "g": round(label["g"], 3),
+                "h": round(nilai_h(kode_simpul), 3),
+                "f": round(label["g"] + bobot_heuristik * nilai_h(kode_simpul), 3),
+                "ukuran_open_set": len(antrean),
+                "tujuan_tercapai": selesai,
+            })
+        if selesai:
+            label_akhir = label
+            break
+        for jalur in graf["tetangga"][kode_simpul]:
+            if jalur["line"] == LINE_JALAN and line_sekarang == LINE_JALAN:
+                continue
+            if not boleh_turun and jalur["line"] != line_sekarang:
+                continue
+            if ada_tempat and langkah_sia_sia(jalur, tujuan, line_sekarang is None, sudah_naik):
+                continue
+            pengali = pengali_jalur.get((jalur["asal"], jalur["tujuan"], jalur["line"]), 1.0) if pengali_jalur else 1.0
+            if math.isinf(pengali):
+                continue
+            for waktu, biaya, batas_baru in langkah_berjadwal(jalur, label["keadaan"], label["menit"], jam, bobot, cache_rincian):
+                keadaan_baru = (jalur["tujuan"], jalur["line"], sudah_naik or naik_kendaraan(jalur), batas_baru)
+                menit_baru = label["menit"] + waktu
+                nilai_g_baru = label["g"] + biaya * pengali
+                biaya_lain = nilai_g_baru - alfa * (menit_baru - menit_awal)
+                setara = label_per_keadaan.setdefault(keadaan_baru, [])
+                if any(item["menit"] <= menit_baru + 1e-9 and item["lain"] <= biaya_lain + 1e-9 for item in setara):
+                    continue
+                tersisa = []
+                for item in setara:
+                    if menit_baru <= item["menit"] + 1e-9 and biaya_lain <= item["lain"] + 1e-9:
+                        item["aktif"] = False
+                    else:
+                        tersisa.append(item)
+                label_baru = {"keadaan": keadaan_baru, "menit": menit_baru, "lain": biaya_lain, "g": nilai_g_baru, "induk": label, "jalur": jalur, "aktif": True}
+                label_per_keadaan[keadaan_baru] = tersisa + [label_baru]
+                heapq.heappush(antrean, (nilai_g_baru + bobot_heuristik * nilai_h(jalur["tujuan"]), next(pencacah), label_baru))
+    if label_akhir is None:
+        raise ValueError("Rute tidak ditemukan")
+    daftar_jalur = []
+    label = label_akhir
+    while label["induk"] is not None:
+        daftar_jalur.append(label["jalur"])
+        label = label["induk"]
+    daftar_jalur.reverse()
+    return {
+        "jalur": daftar_jalur,
+        "biaya": label_akhir["g"],
+        "jumlah_ekspansi": jumlah_ekspansi,
+        "jumlah_simpul_unik": len(simpul_unik),
+        "jumlah_dibangkitkan": next(pencacah),
+        "durasi_ms": (time.perf_counter() - waktu_mulai) * 1000,
+        "log_iterasi": log_iterasi,
+    }
+
+
 def cari_rute_informasi(asal, tujuan, jam, bobot, bobot_heuristik=1.0, pakai_heuristik=True, simpan_log=True, kondisi=None, serakah=False, pengali_jalur=None):
     validasi_simpul(asal)
     validasi_simpul(tujuan)
+    if _PAKAI_JADWAL.get() and kondisi is None and not serakah:
+        return cari_rute_berjadwal(asal, tujuan, jam, bobot, bobot_heuristik, pakai_heuristik, simpan_log, pengali_jalur)
     graf = muat_graf()
     waktu_mulai = time.perf_counter()
     pencacah = itertools.count()
@@ -936,8 +1082,40 @@ def hitung_tarif(daftar_jalur, jam):
     return {"total": int(total_mrt_tj + total_lain - potongan), "rincian": rincian, "potongan_jaklingko": int(potongan)}
 
 
+def cari_turun(daftar_jalur, indeks):
+    awal = daftar_jalur[indeks]
+    turun = awal["tujuan"]
+    arah = jadwal.arah_perjalanan(awal["line"], awal["asal"], awal["tujuan"])
+    for jalur in daftar_jalur[indeks + 1:]:
+        if jalur["line"] != awal["line"] or jadwal.arah_perjalanan(jalur["line"], jalur["asal"], jalur["tujuan"]) != arah:
+            break
+        turun = jalur["tujuan"]
+    return turun
+
+
+def rincian_berjadwal(daftar_jalur, indeks, line_sebelumnya, sudah_naik, menit, jam, bobot):
+    jalur = daftar_jalur[indeks]
+    waktu = {"menit_tiba": menit, "berikutnya": [], "jadwal": None}
+    tunggu = None
+    if jalur["line"] == line_sebelumnya and naik_kendaraan(jalur):
+        sebelumnya = daftar_jalur[indeks - 1]
+        if jadwal.arah_perjalanan(jalur["line"], sebelumnya["asal"], sebelumnya["tujuan"]) != jadwal.arah_perjalanan(jalur["line"], jalur["asal"], jalur["tujuan"]):
+            line_sebelumnya = BALIK_ARAH
+    if naik_kendaraan(jalur) and jalur["line"] != line_sebelumnya:
+        menit_siap = menit + waktu_pindah_peron(line_sebelumnya, sudah_naik, jalur)
+        pilihan = jadwal.keberangkatan_sampai(jalur["line"], jalur["asal"], jalur["tujuan"], cari_turun(daftar_jalur, indeks), menit_siap + jadwal.MENIT_MASUK_PERON, bool(bobot.get("akhir_pekan")))
+        tunggu = pilihan["berangkat"][0] - menit_siap
+        waktu.update({"jadwal": pilihan["sumber"], "berikutnya": pilihan["berangkat"][1:]})
+    rincian = hitung_rincian_langkah(line_sebelumnya, sudah_naik, jalur, jam, bobot, tunggu_jadwal=tunggu)
+    waktu["menit_turun"] = menit + rincian["waktu_total"]
+    waktu["menit_berangkat"] = waktu["menit_turun"] - rincian["waktu_tempuh"]
+    return rincian, waktu
+
+
 def evaluasi_rute(daftar_jalur, jam, bobot):
     graf = muat_graf()
+    berjadwal = _PAKAI_JADWAL.get()
+    menit_berjalan = jam * 60
     line_sekarang = None
     sudah_naik = False
     total = {
@@ -951,8 +1129,13 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
     langkah_detail = []
     tunda_per_line = {}
     titik_tangga = []
-    for jalur in daftar_jalur:
-        rincian = hitung_rincian_langkah(line_sekarang, sudah_naik, jalur, jam, bobot)
+    for indeks, jalur in enumerate(daftar_jalur):
+        waktu = None
+        if berjadwal:
+            rincian, waktu = rincian_berjadwal(daftar_jalur, indeks, line_sekarang, sudah_naik, menit_berjalan, jam, bobot)
+            menit_berjalan = waktu["menit_turun"]
+        else:
+            rincian = hitung_rincian_langkah(line_sekarang, sudah_naik, jalur, jam, bobot)
         tunda = rincian["waktu_tempuh"] - jalur["waktu_dasar_menit"]
         if tunda > 1e-9 and naik_kendaraan(jalur):
             tunda_lama, dasar_lama = tunda_per_line.get(jalur["line"], (0.0, 0.0))
@@ -973,7 +1156,7 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
         for nilai, kode, jenis in kandidat_padat:
             if titik_terpadat is None or nilai > titik_terpadat["kepadatan"]:
                 titik_terpadat = {"kepadatan": nilai, "simpul": kode, "nama": graf["simpul"][kode]["nama"], "jenis": jenis}
-        langkah_detail.append({"jalur": jalur, "rincian": rincian})
+        langkah_detail.append({"jalur": jalur, "rincian": rincian, "waktu": waktu})
         line_sekarang = jalur["line"]
         sudah_naik = sudah_naik or naik_kendaraan(jalur)
     kepadatan_rata = jumlah_kepadatan_berbobot / waktu_berkepadatan if waktu_berkepadatan > 0 else 0.0
@@ -995,7 +1178,7 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
         "titik_terpadat": {**titik_terpadat, "kepadatan": round(titik_terpadat["kepadatan"] * 100)} if titik_terpadat else None,
         "waktu_total_menit": round(total["waktu_total"], 1),
         "waktu_tempuh_menit": round(total["waktu_tempuh"], 1),
-        "waktu_tunggu_menit": round(total["waktu_tunggu"] + total["waktu_tertinggal"], 1),
+        "waktu_tunggu_menit": round(total["waktu_tunggu"] + (0.0 if berjadwal else total["waktu_tertinggal"]), 1),
         "waktu_tunggu_jadwal_menit": round(total["waktu_tunggu"], 1),
         "tunda_kemacetan_menit": round(sum(tunda for tunda, _ in tunda_per_line.values()), 1),
         "line_termacet": susun_line_termacet(tunda_per_line),
@@ -1077,6 +1260,8 @@ def susun_langkah_perjalanan(langkah_detail, jam):
             terakhir["durasi_menit"] = round(terakhir["durasi_menit"] + rincian["waktu_tempuh"], 1)
             terakhir["jarak_km"] = round(terakhir["jarak_km"] + jalur["jarak_km"], 2)
             terakhir["kepadatan_maks"] = max(terakhir["kepadatan_maks"], round(rincian["kepadatan"] * 100))
+            if item["waktu"]:
+                terakhir["jam_turun"] = format_menit(item["waktu"]["menit_turun"])
             continue
         akses = bool(jalur.get("akses"))
         hasil.append({
@@ -1099,6 +1284,16 @@ def susun_langkah_perjalanan(langkah_detail, jam):
             "tangga": rincian["tangga"],
             "transit": bool(rincian["transit"]),
         })
+        if item["waktu"]:
+            waktu = item["waktu"]
+            hasil[-1].update({
+                "tunggu_menit": round(rincian["waktu_tunggu"], 1),
+                "jam_tiba_di_titik": format_menit(waktu["menit_tiba"]),
+                "jam_berangkat": format_menit(waktu["menit_berangkat"]),
+                "jam_turun": format_menit(waktu["menit_turun"]),
+                "jadwal": waktu["jadwal"],
+                "berikutnya": [format_menit(menit) for menit in waktu["berikutnya"]],
+            })
     return hasil
 
 
@@ -1163,6 +1358,13 @@ def hitung_kontribusi_faktor(hasil_baseline, hasil_ai, bobot):
     }
 
 
+def susun_alasan_jadwal(langkah, langsung_naik):
+    tanda = "" if langkah["jadwal"] == "resmi" else "sekitar "
+    tunggu = format_durasi(langkah["tunggu_menit"])
+    posisi = "Kamu mulai dari" if langsung_naik else "Kamu sampai di"
+    return f"{posisi} {langkah['naik_di']} pukul {langkah['jam_tiba_di_titik']}, jadi kendaraan terdekat yang masih sempat dikejar adalah {langkah['nama_line']} {tanda}pukul {langkah['jam_berangkat']} (tunggu {tunggu})."
+
+
 def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
     jam_teks = format_jam(jam)
     periode = label_periode(jam)
@@ -1171,6 +1373,9 @@ def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
     selisih_nyaman = round(hasil_ai["indeks_kenyamanan"] - hasil_baseline["indeks_kenyamanan"], 1)
     selisih_tarif = hasil_ai["tarif"]["total"] - hasil_baseline["tarif"]["total"]
     alasan = []
+    naik_pertama = next((langkah for langkah in hasil_ai["langkah"] if langkah.get("jadwal")), None)
+    if naik_pertama:
+        alasan.append(susun_alasan_jadwal(naik_pertama, hasil_ai["langkah"][0] is naik_pertama))
     faktor_utama = "tidak_ada"
     kontribusi = {kunci: 0.0 for kunci in ("kemacetan", "peron_padat", "jadwal", "lintasan", "transit", "aksesibilitas")}
     if rute_sama:
@@ -1206,7 +1411,8 @@ def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
             lokasi = f" di {titik_tangga['nama']}" if titik_tangga else ""
             pembuka = f"JakaRoute menghindari tangga dan jembatan penyeberangan (JPO){lokasi} karena mode ramah disabilitas aktif (jumlah tangga {hasil_baseline['tingkat_tangga']} → {hasil_ai['tingkat_tangga']})"
         elif faktor_utama == "jadwal":
-            pembuka = f"JakaRoute memilih layanan yang datang lebih sering pada pukul {jam_teks} sehingga waktu tunggu lebih singkat"
+            alasan_tunggu = "kendaraan yang jam berangkatnya lebih pas" if naik_pertama else "layanan yang datang lebih sering"
+            pembuka = f"JakaRoute memilih {alasan_tunggu} pada pukul {jam_teks} sehingga waktu tunggu lebih singkat"
         else:
             pembuka = f"JakaRoute memilih lintasan yang lebih cepat ditempuh pada pukul {jam_teks} walaupun jaraknya {hasil_ai['jarak_km']:g} km (rute standar {hasil_baseline['jarak_km']:g} km)"
         if selisih_waktu > 0:
@@ -1406,7 +1612,7 @@ def rencanakan_rute_berantai(daftar_titik, jam, prioritas="seimbang", ramah_disa
     hasil_tahap = []
     jam_berjalan = jam
     for nomor, (kode_a, kode_b) in enumerate(zip(daftar_titik, daftar_titik[1:]), start=1):
-        hasil = rencanakan_rute(kode_a, kode_b, jam_berjalan % 24, prioritas, ramah_disabilitas, bobot_heuristik=bobot_heuristik, akhir_pekan=akhir_pekan)
+        hasil = rencanakan_rute(kode_a, kode_b, jam_berjalan % 24, prioritas, ramah_disabilitas, bobot_heuristik=bobot_heuristik, akhir_pekan=akhir_pekan, dengan_keyakinan=len(daftar_titik) == 2)
         hasil_tahap.append(hasil)
         tahapan.append(ringkas_tahap(nomor, hasil["ai"], info[kode_a]["nama"], info[kode_b]["nama"], jam_berjalan % 24))
         jam_berjalan += hasil["ai"]["waktu_total_menit"] / 60
@@ -1622,7 +1828,7 @@ def jalankan_brute_force(jumlah_titik, matriks, akhir):
 
 
 def cari_biaya_pasangan(asal, tujuan, jam, bobot):
-    with graf_dengan_titik(asal, tujuan):
+    with pakai_jadwal(False), graf_dengan_titik(asal, tujuan):
         hasil = cari_rute_informasi(asal, tujuan, jam, bobot, simpan_log=False)
         ringkasan = evaluasi_rute(hasil["jalur"], jam, bobot)
     return hasil["biaya"], ringkasan["waktu_total_menit"]
@@ -1715,6 +1921,8 @@ def rencanakan_perjalanan(asal, tujuan, jam, singgah=None, prioritas="seimbang",
         else:
             awal = rencanakan_rute_berantai(urutan_awal, jam, prioritas, ramah_disabilitas, akhir_pekan, bobot_heuristik)
             waktu_awal = awal["total"]["waktu_menit"]
+            if _PAKAI_JADWAL.get() and waktu_awal < hasil["total"]["waktu_menit"]:
+                hasil, urutan_terbaik = awal, urutan_awal
         hemat = round(max(0.0, waktu_awal - hasil["total"]["waktu_menit"]), 1)
         hasil["optimasi_urutan"] = {
             "algoritma": "Simulated Annealing",
