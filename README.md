@@ -15,6 +15,8 @@ Proyek AOL mata kuliah Artificial Intelligence, Binus University. Topik **SDG 11
 
 ![Perencana rute JakaRoute: Mall Alam Sutera → Summarecon Mall Bekasi](dokumen/gambar/beranda_tempat.png)
 
+<img src="dokumen/gambar/beranda_hp.png" alt="Tampilan JakaRoute di HP" width="260">
+
 ---
 
 ## Daftar isi
@@ -100,31 +102,31 @@ Dibuat oleh `python skrip/latih_model_ml.py` → `model/laporan_ml.json`. Tabel 
 | S08 | Blok M BCA → Bekasi | Hari kerja 17:30 | 1 jam 37 menit → 1 jam 16 menit | 21 menit (21,9%) |
 | S09 | Pasar Senen → Sudirman ♿ | Hari kerja 17:30 | 59 menit → 41 menit | 18 menit (30,5%) |
 | S10 | Bogor → Blok M BCA | Hari kerja 21:00 | 1 jam 38 menit → 1 jam 38 menit | rute sama |
-| S11 | Serpong → Bundaran HI Bank DKI | Hari kerja 07:30 | 1 jam 46 menit → 1 jam 22 menit | 24 menit (23,1%) |
+| S11 | Serpong → Bundaran HI Bank DKI | Hari kerja 07:30 | 1 jam 22 menit → 1 jam 22 menit | rute sama |
 | S12 | Cibinong → Dukuh Atas BNI | Hari kerja 07:30 | 1 jam 56 menit → 1 jam 52 menit | 3 menit (2,8%) |
 | S13 | Kuningan (LRT) → Cikarang | Hari kerja 17:30 | 1 jam 46 menit → 1 jam 46 menit | rute sama |
-| S14 | Tangerang → Harmoni (TJ) | Hari kerja 07:30 | 1 jam 31 menit → 1 jam 18 menit | 13 menit (14,3%) |
+| S14 | Tangerang → Harmoni (TJ) | Hari kerja 07:30 | 1 jam 17 menit → 1 jam 18 menit | 1 menit lebih lama, biaya total lebih rendah |
 | S15 | Tanjung Priok → Lebak Bulus Grab | Akhir pekan 12:00 | 2 jam 19 menit → 1 jam 36 menit | 44 menit (31,3%) |
 
 **Ringkasan 15 skenario:**
 
-- Rata-rata waktu dihemat **9 menit** per perjalanan (9,4% lebih cepat).
-- JakaRoute lebih cepat di 7 dari 15 skenario; sisanya rute standar memang sudah terbaik.
-- Waktu mencari satu rute dengan A\* rata-rata 1,9 ms.
+- Rata-rata waktu dihemat **6,5 menit** per perjalanan (6,9% lebih cepat).
+- JakaRoute memilih rute berbeda di 6 dari 15 skenario, 5 di antaranya lebih cepat. Di 9 skenario lain rute standar memang sudah terbaik.
+- Waktu mencari satu rute dengan A\* rata-rata beberapa milidetik.
 
 Detail uji menyeluruh (ribuan pasangan acak, A\* = UCS, pelanggaran admissible) ada di `dokumen/hasil_evaluasi.md`.
 
 ### Keputusan pindah/tetap terhadap hari acak (`python skrip/latih_evaluasi_model.py`)
 
-Setiap perjalanan uji dinilai sebagai keputusan **Pindah** dari rute standar atau **Tetap**. JakaRoute memutuskan sebelum berangkat (dari prediksi ML), lalu dinilai terhadap hari simulasi yang acak. Ambang terpilih: **10,0 menit-ekuivalen**.
+Setiap perjalanan uji dinilai sebagai keputusan **Pindah** dari rute standar atau **Tetap**. JakaRoute memutuskan sebelum berangkat (dari prediksi ML), lalu dinilai terhadap hari simulasi yang acak. Ambang terpilih: **7,5 menit-ekuivalen**.
 
 | Uji | Akurasi | Macro F1 |
 |---|---:|---:|
-| Latih | 93,7% | 0,934 |
+| Latih | 94,0% | 0,934 |
 | **Uji (pasangan & hari baru)** | **92,0%** | **0,914** |
-| Dummy "selalu tetap" | 57,7% | 0,366 |
+| Dummy "selalu tetap" | 64,0% | 0,390 |
 
-Optimalitas nyata terhadap rute terbaik yang baru diketahui setelah hari itu selesai: 98,99%.
+Optimalitas nyata terhadap rute terbaik yang baru diketahui setelah hari itu selesai: 98,68%.
 
 ---
 
@@ -132,6 +134,8 @@ Optimalitas nyata terhadap rute terbaik yang baru diketahui setelah hari itu sel
 
 | Data | Sumber | Live? |
 |---|---|---|
+| Suhu, awan, angin, dan prakiraan cuaca | **Open-Meteo** (model ICON dari DWD), diambil langsung oleh browser, cache 15 menit | **Ya**, berupa hasil model cuaca untuk waktu sekarang. Untuk tanggal dan jam lain ditampilkan prakiraannya. |
+| Letak hujan saat ini | Radar **RainViewer**, gambar baru tiap 10 menit | **Ya**. Bila radar gagal atau kosong 2 jam terakhir, dipakai data Open-Meteo. |
 | Kemacetan jalan untuk bus TransJakarta, Transjabodetabek tol, dan ojek | **TomTom Traffic Flow** (18 titik sampel, cache 15 menit) | **Ya**, bila `TOMTOM_API_KEY` diatur dan pengguna memilih "Berangkat sekarang". Bila API gagal, otomatis kembali ke prediksi ML. |
 | Waktu tempuh kereta (KRL, MRT, LRT) | Prediksi ML | Tidak. Tidak ada API posisi kereta yang terbuka. |
 | Kepadatan penumpang | Prediksi ML | Tidak. Operator tidak membuka data tap-in/kepadatan secara live. |
@@ -139,6 +143,9 @@ Optimalitas nyata terhadap rute terbaik yang baru diketahui setelah hari itu sel
 | Koordinat tempat & alamat | Daftar tempat + OpenStreetMap (Nominatim) | Pencarian alamat langsung ke OSM. |
 
 Google Maps tidak dipakai karena API-nya berbayar dan syaratnya melarang menampilkan datanya di atas peta selain Google Maps. Badge **"Lalu lintas live"** hanya muncul bila data TomTom benar-benar dipakai.
+
+
+**Cuaca hanya informasi dan tampilan**, jadi tidak mengubah pilihan rute atau angka evaluasi. Model ICON dipilih setelah dibandingkan dengan 181 catatan per jam Bandara Soekarno-Hatta dan Halim (13–17 Desember 2026): rata-rata selisih suhu 1,15°C (pilihan bawaan Open-Meteo 1,43°C) dan salah menyebut hujan 27 dari 166 jam kering (bawaan 80). Perbandingan ini kecil, hanya empat hari dan dua lokasi. ICON dipakai sampai 6 hari ke depan, setelah itu model bawaan Open-Meteo.
 
 ---
 
@@ -169,7 +176,7 @@ python skrip/latih_evaluasi_model.py   # model/laporan_model.json
 python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (--cepat untuk melewati uji menyeluruh)
 ```
 
-**Automated test:** `python -m unittest discover -s tests -v` (84 test). Cakupannya:
+**Automated test:** `python -m unittest discover -s tests -v` (88 test). Cakupannya:
 
 - dataset, cakupan 13 kota/kabupaten, dan tempat populer;
 - heuristik konsisten & admissible (termasuk dengan biaya ML, akhir pekan, dan dari/ke tempat);
@@ -178,6 +185,7 @@ python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (-
 - tabel prediksi ML, cadangan profil, faktor live hanya untuk bus/tol/ojek (TomTom di-*mock*);
 - ojek langsung, tidak ada ojek yang disambung ojek, jarak dan garis jalan (Valhalla di-*mock*), dan rute tetap keluar saat layanan mati;
 - jadwal: kendaraan yang dipilih selalu yang pertama masih terkejar, kereta yang berakhir sebelum tujuan tidak dipakai, A\* = UCS pada menit acak, dan perjalanan lewat tengah malam;
+- susunan halaman dan kecocokan `id` antara HTML dan JavaScript;
 - pencarian tempat (OSM di-*mock*), semua halaman dan endpoint API.
 
 **Alamat demo:**
@@ -215,15 +223,23 @@ Catatan Vercel:
    - Tombol **+ Tambah tujuan** menambah tujuan lain yang bisa dihapus dan diurutkan. Saklar **Atur urutan tujuan otomatis** muncul bila tujuan tambahan ≥ 2. Di kode, API, dan URL namanya tetap `singgah`.
    - **Berangkat:** Berangkat sekarang (jam WIB) atau Pilih waktu (kalender Tanggal, hari ini sampai 14 hari ke depan, dan Jam yang digulir bebas untuk jam dan menit, bisa juga diketik; jam sibuk diberi tulisan). Ini perkiraan menurut pola, bukan ramalan kejadian: model ML mengenal dua pola, hari kerja dan akhir pekan. Libur nasional dan cuti bersama (SKB 3 Menteri, `data/hari_libur.json`, perlu diperbarui tiap tahun) memakai pola akhir pekan. **Utamakan:** dropdown Seimbang, Tercepat, Paling sepi, Sedikit transit.
    - **Jenis peta:** Standar, Jalan, Satelit, dan Kemacetan. Warna Kemacetan adalah perkiraan model ML untuk koridor bus pada hari dan jam yang dipilih (lancar < 1,25× waktu dasar, ramai < 1,65×, macet di atasnya), bukan data lalu lintas langsung. Ikon tempat (mall, kampus, rumah sakit, dan lainnya) tampil penuh mulai zoom 12; klik untuk menjadikannya asal, tujuan, atau tujuan tambahan. Gambar peta diunduh dari server Esri, jadi kecepatannya bergantung pada koneksi internet.
-   - Hasil: kartu **Pilihan rute**, kartu optimasi urutan (termasuk **Waktu dihemat vs urutan awal** dalam format waktu), ringkasan dengan alasan, tabel **Rincian perjalanan**, perbandingan dengan rute standar, dan langkah perjalanan. Setiap langkah menampilkan jam berangkat, jam sampai, dan dua keberangkatan berikutnya. Tanda ± berarti perkiraan.
+   - **Susunan:** di laptop ada tiga bagian, yaitu isian dan pilihan rute di kiri, peta di tengah, dan detail perjalanan di kanan. Di HP dan tablet tegak, peta di atas dan lembar isi di bawahnya, dengan menu di bilah bawah. Setelah rute ditemukan, isian menyusut jadi satu baris dengan tombol **Ubah**.
+   - **Pilihan rute:** kartu Rekomendasi paling atas. Label seperti Tercepat atau Termurah hanya muncul di kartu yang unggul sendiri, maksimal dua label. Tiap kartu punya batang yang lebarnya sesuai lama tiap bagian perjalanan. Arahkan kursor ke kartu untuk melihat rutenya di peta.
+   - **Peta:** garis jaringan abu-abu, titik stasiun dan halte menyala sesuai moda (KRL merah, MRT biru, LRT hijau toska, TransJakarta oranye, Transjabodetabek ungu), dan rute pilihan oranye. Setelah rute dipilih, titik yang dilewati tetap menyala dan yang lain meredup. Tombol moda di peta (di HP ada di **Lapisan**) menyalakan atau mematikan titik tiap moda, dan pilihannya diingat. Titik naik diberi label nama lin dan jam berangkat.
+   - **Detail perjalanan:** jam tiba, durasi, ongkos, dan garis waktu perjalanan.
+   - **Tiga tab:** **Langkah** berisi jam berangkat, jam sampai, dan dua keberangkatan berikutnya (tanda ± berarti perkiraan), dan bisa diklik untuk mendekatkan peta. **Perbandingan** berisi tabel dengan rute standar dan perkiraan kepadatan tiap lin. **Kenapa rute ini?** berisi alasannya.
+   - **Beberapa tujuan:** total perjalanan, waktu yang dihemat dari urutan awal, dan daftar tahap yang bisa dipilih.
+   - **Cuaca:** kotak di kanan atas peta menampilkan suhu dan kondisi di daerah asal (Jakarta Pusat bila belum dipilih). Klik untuk rincian dan daftar 13 kota/kabupaten. Di peta, hujan, awan, cahaya cerah, dan angin hanya digambar di daerah yang mengalaminya. Mengikuti "Berangkat sekarang" atau waktu yang dipilih. Bila layanan cuaca gagal, kotaknya tidak tampil dan pencarian rute tetap jalan.
+   - Tombol **Lapisan** mengatur rute, jaringan, tempat, dan efek cuaca yang tampil di peta, serta memuat keterangan warna.
 2. **Evaluasi (`/evaluasi`)**
    - 4 kartu: **Saran rute yang tepat** (akurasi keputusan pindah/tetap), **Tebakan kepadatan yang tepat** (akurasi model ML), Rata-rata waktu dihemat, dan Cakupan Jabodetabek (termasuk kecepatan hitung rute).
+   - Grafik lama perjalanan 15 skenario dan peringkat waktu dihemat terbesar.
    - Tabel 15 skenario (Rute standar, Rute JakaRoute, Waktu dihemat) yang bisa diunduh sebagai CSV.
 3. **Tentang JakaRoute (`/tentang`)**
    - Paling atas: Analisis model dalam 4 tab: Model ML (dengan **tabel perbandingan 5 model**), Keputusan rute, Penelitian terdahulu, Data (status live hanya tampil bila TomTom aktif).
-   - Di bawahnya: Tentang JakaRoute, Latar belakang & SDG 11, Arsitektur hybrid AI, Etika & transparansi (termasuk catatan privasi pencarian OSM).
+   - Di bawahnya: Tentang JakaRoute, keunggulan, Latar belakang & SDG 11, Arsitektur hybrid AI, Etika & transparansi (termasuk catatan privasi pencarian OSM).
 
-Tema terang/gelap tersedia di semua halaman (tombol kanan atas atau `?tema=gelap`).
+Tampilan menyesuaikan laptop, tablet, iPhone, dan Android, termasuk posisi miring. Tema terang/gelap tersedia di semua halaman (tombol kanan atas atau `?tema=gelap`).
 
 ---
 
@@ -266,8 +282,8 @@ ai_transit_route_optimizer/
 ├── model/                    model_*.pkl, prediksi_segmen.json, laporan_ml.json, laporan_model.json
 ├── skrip/                    buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, buat_garis_akses.py, buat_jadwal_krl.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
 ├── templates/                dasar, beranda, evaluasi, tentang
-├── static/                   css/tampilan.css, js/ (umum, peta, kalender, pemilih_jam, perencana, evaluasi, tentang)
-├── tests/test_aplikasi.py    84 automated test
+├── static/                   css/tampilan.css (gaya umum), css/perencana.css (halaman peta), huruf/ (Plus Jakarta Sans), js/ (umum, peta, kalender, pemilih_jam, cuaca, efek_cuaca, perencana, evaluasi, tentang)
+├── tests/test_aplikasi.py    88 automated test
 └── dokumen/                  hasil_evaluasi.*, gambar/
 ```
 
@@ -304,6 +320,6 @@ ai_transit_route_optimizer/
 
 ---
 
-**Sumber:** peta dasar © Esri, HERE, Garmin, © OpenStreetMap contributors; geocoding Nominatim (OpenStreetMap); rute jalan Valhalla dari FOSSGIS (OpenStreetMap); lalu lintas TomTom Traffic (opsional); jadwal KRL Comuline (data KAI Commuter). Library: Flask, Leaflet.js; untuk pelatihan scikit-learn, LightGBM, XGBoost, CatBoost. Rujukan algoritma: Russell & Norvig, *AIMA* (4th ed.).
+**Sumber:** cuaca [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0); radar hujan [RainViewer](https://www.rainviewer.com/); peta dasar © Esri, HERE, Garmin, © OpenStreetMap contributors; geocoding Nominatim (OpenStreetMap); rute jalan Valhalla dari FOSSGIS (OpenStreetMap); lalu lintas TomTom Traffic (opsional); jadwal KRL Comuline (data KAI Commuter). Huruf: Plus Jakarta Sans (lisensi OFL, `static/huruf/OFL.txt`). Library: Flask, Leaflet.js; untuk pelatihan scikit-learn, LightGBM, XGBoost, CatBoost. Rujukan algoritma: Russell & Norvig, *AIMA* (4th ed.).
 
 > **Disclaimer:** JakaRoute adalah prototipe edukasi dengan data simulasi. Periksa informasi resmi KAI Commuter, MRT Jakarta, LRT Jabodebek, dan TransJakarta sebelum bepergian.

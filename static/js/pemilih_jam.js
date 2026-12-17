@@ -31,8 +31,8 @@ const PemilihJamJakaRoute = (() => {
         function segarkan() {
             const catatan = keterangan(nilai.jam + nilai.menit / 60);
             isian.value = ambil();
-            teks.textContent = catatan ? `${ambil()} · ${catatan}` : ambil();
-            panel.querySelector(".keterangan-jam").textContent = catatan;
+            teks.textContent = ambil();
+            wadah.querySelectorAll(".keterangan-jam").forEach((item) => { item.textContent = catatan; });
             Object.entries(kolom).forEach(([nama, item]) => {
                 item.setAttribute("aria-valuenow", nilai[nama]);
                 item.setAttribute("aria-valuetext", duaAngka(nilai[nama]));
@@ -63,6 +63,7 @@ const PemilihJamJakaRoute = (() => {
             tombol.setAttribute("aria-expanded", "true");
             atur(saatDibuka);
             kolom.jam.focus({ preventScroll: true });
+            panel.scrollIntoView({ block: "nearest" });
         }
 
         function tutup(kembalikanFokus = false) {

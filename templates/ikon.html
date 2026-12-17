@@ -1,0 +1,22 @@
+{% set BENTUK = {
+    "rute": '<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.3 3.3 0 0 0 0-6.6H9a3.3 3.3 0 0 1 0-6.4h6.5"/>',
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.3M12 7.6h.01"/>',
+    "lokasi": '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    "kalender": '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/>',
+    "jam": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/>',
+    "lapisan": '<path d="m12 3 9 4.8-9 4.8-9-4.8z"/><path d="m3.6 12.2 8.4 4.5 8.4-4.5M3.6 16.5 12 21l8.4-4.5"/>',
+    "standar": '<path d="m3 6.5 6-2.6 6 2.6 6-2.6v13.6l-6 2.6-6-2.6-6 2.6z"/><path d="M9 3.9v13.6M15 6.5v13.6"/>',
+    "jalan": '<path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/>',
+    "satelit": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z"/>',
+    "kemacetan": '<rect x="7.5" y="2.5" width="9" height="19" rx="4.5"/><path d="M12 7h.01M12 12h.01M12 17h.01"/>',
+    "tukar": '<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5M16 4v15M12.5 15.5 16 19l3.5-3.5"/>',
+    "ubah": '<path d="m4 20 1-4.2L16.2 4.6a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.2 19z"/><path d="m14.5 6.3 3.2 3.2"/>',
+    "terang": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>',
+    "gelap": '<path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/>',
+    "grafik": '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 2.5L19 7.5"/>',
+    "kompas": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    "kota": '<path d="M4 21V9l6-3v15M10 21V3.5l10 4V21M2.5 21h19M14 11h2M14 15h2M7 12h.01M7 16h.01"/>',
+    "otak": '<rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><path d="M10 2.8v3.7M14 2.8v3.7M10 17.5v3.7M14 17.5v3.7M2.8 10h3.7M2.8 14h3.7M17.5 10h3.7M17.5 14h3.7"/>',
+    "perisai": '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 7.9 7.5 9.5 4.4-1.6 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.5"/>'
+} %}
+{% macro ikon(nama, ukuran=18) %}<svg class="ikon" viewBox="0 0 24 24" width="{{ ukuran }}" height="{{ ukuran }}" aria-hidden="true">{{ BENTUK[nama] | safe }}</svg>{% endmacro %}

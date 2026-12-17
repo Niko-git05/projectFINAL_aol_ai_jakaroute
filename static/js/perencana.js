@@ -18,11 +18,29 @@
         daftarSinggah: document.getElementById("daftar-singgah"),
         pilihanTahap: document.getElementById("pilihan-tahap"),
         pilihanRute: document.getElementById("pilihan-rute"),
-        kartuOptimasi: document.getElementById("kartu-optimasi"),
+        panel: document.getElementById("panel-perencana"),
+        areaPeta: document.getElementById("peta"),
+        bagianIsian: document.getElementById("bagian-isian"),
+        ringkasIsian: document.getElementById("ringkas-isian"),
+        ringkasan: document.getElementById("ringkasan-hasil"),
+        kabarHasil: document.getElementById("kabar-hasil"),
+        tabDetail: document.getElementById("tab-detail"),
+        pilihLangkah: document.getElementById("pilih-langkah"),
+        linimasa: document.getElementById("linimasa"),
+        detailAlasan: document.getElementById("detail-alasan"),
+        panelDetail: document.getElementById("panel-detail"),
+        kepalaDetail: document.getElementById("kepala-detail"),
+        kartuAngka: document.getElementById("kartu-angka"),
+        saringModa: document.getElementById("saring-moda"),
+        tombolLapisan: document.getElementById("tombol-lapisan"),
+        panelLapisan: document.getElementById("panel-lapisan"),
         pesanError: document.getElementById("pesan-error"),
         hasil: document.getElementById("hasil"),
     };
 
+    const LAYAR_LEBAR = window.matchMedia("(min-width: 1100px), (min-width: 640px) and (orientation: landscape)");
+    const LAYAR_TIGA = window.matchMedia("(min-width: 1200px)");
+    const LAYAR_SARING = window.matchMedia("(min-width: 1100px)");
     let jaringan;
     let daftarTitikMaster;
     try {
@@ -36,6 +54,9 @@
     let tahapAktif = 0;
     let langkahAktif = "ai";
     let alternatifAktif = null;
+    let pratinjau = null;
+    let jedaPratinjau = null;
+    let detailAktif = "langkah";
     let pengatur = null;
     let nomorPermintaan = 0;
     let jamAktif = "07:30";
@@ -46,7 +67,35 @@
     const JEDA_COBA_GARIS = [0, 1500, 3000, 6000, 12000, 20000];
     const pemilihSinggah = [];
 
-    const peta = PetaJakaRoute.buat("peta", jaringan, { tombolPopup: true, tombolSinggah: true, tempat: daftarTitikMaster.filter((titik) => titik.jenis === "tempat"), saatTemaBerubah: () => hasilTerakhir && renderPeta(hasilTerakhir, false) });
+    function tepiPeta() {
+        if (!LAYAR_LEBAR.matches) return { kiri: 28, atas: 72, kanan: 60, bawah: 48 };
+        const detail = elemen.panelDetail.getBoundingClientRect();
+        const kanan = LAYAR_TIGA.matches && detail.width ? elemen.areaPeta.getBoundingClientRect().right - detail.left + 36 : 72;
+        return { kiri: 44, atas: LAYAR_SARING.matches ? 146 : 92, kanan, bawah: 44 };
+    }
+
+    function aturPosisiDetail() {
+        const terpisah = LAYAR_TIGA.matches;
+        elemen.panelDetail.classList.toggle("di-hasil", !terpisah);
+        (terpisah ? elemen.panel.parentElement : elemen.hasil).append(elemen.panelDetail);
+    }
+
+    function tampilkanDetail(tampil) {
+        elemen.panelDetail.hidden = !tampil;
+        document.body.classList.toggle("ada-detail", tampil);
+    }
+
+    aturPosisiDetail();
+    tampilkanDetail(false);
+    LAYAR_TIGA.addEventListener("change", aturPosisiDetail);
+
+    function aturPosisiSaring() {
+        document.querySelector(LAYAR_SARING.matches ? ".kontrol-peta" : "#tempat-saring").append(elemen.saringModa);
+    }
+    aturPosisiSaring();
+    LAYAR_SARING.addEventListener("change", aturPosisiSaring);
+
+    const peta = PetaJakaRoute.buat("peta", jaringan, { tepi: tepiPeta, legenda: document.getElementById("legenda-peta"), tombolPopup: true, tombolSinggah: true, tempat: daftarTitikMaster.filter((titik) => titik.jenis === "tempat"), saatTemaBerubah: () => hasilTerakhir && renderPeta(hasilTerakhir, false) });
     const pilihAsal = J.buatPilihSimpul(document.querySelector('[data-target="asal"]'), daftarTitikMaster, () => jadwalkanCari(0));
     const pilihTujuan = J.buatPilihSimpul(document.querySelector('[data-target="tujuan"]'), daftarTitikMaster, () => jadwalkanCari(0));
 
@@ -64,10 +113,16 @@
         const terpasang = peta.aturJenisPeta(jenis);
         document.querySelectorAll("#pilih-peta button").forEach((tombol) => tombol.setAttribute("aria-pressed", String(tombol.dataset.peta === terpasang)));
         if (terpasang === "kemacetan") {
-            document.getElementById("tampil-jaringan").checked = true;
-            peta.aturTampil("jaringan", true);
+            tampilkanLapisan("jaringan");
         }
         localStorage.setItem("jakaroute-peta", terpasang);
+    }
+
+    function aturSaringModa(daftarMati) {
+        const mati = new Set(daftarMati);
+        elemen.saringModa.querySelectorAll("[data-moda]").forEach((tombol) => tombol.setAttribute("aria-pressed", String(!mati.has(tombol.dataset.moda))));
+        peta.aturModa(mati);
+        localStorage.setItem("jakaroute-moda-mati", [...mati].join(","));
     }
 
     function aturPrioritas(kode) {
@@ -83,7 +138,7 @@
     const pemilihJam = PemilihJamJakaRoute.buat(document.getElementById("pemilih-jam"), {
         keterangan: (jam) => {
             const periode = J.labelPeriode(jam).split(" · ")[0];
-            return opsiAktif().dataset.kategori === "hari_kerja" && periode.startsWith("Jam sibuk") ? periode.toLowerCase() : "";
+            return opsiAktif().dataset.kategori === "hari_kerja" && periode.startsWith("Jam sibuk") ? `${periode}, kendaraan lebih ramai` : "";
         },
         sekarang: () => J.formatJam(waktuJakarta().jam),
         saatDipilih: (jam) => {
@@ -93,6 +148,21 @@
         },
     });
     const opsiTanggal = () => [...elemen.pilihTanggal.options];
+    const cuaca = CuacaJakaRoute.buat({
+        peta: peta.peta,
+        simpul: jaringan.simpul,
+        asal: () => {
+            const kode = pilihAsal.ambil();
+            return kode ? daftarTitikMaster.find((titik) => titik.id === kode) || J.titikDariKodeOsm(kode) : null;
+        },
+        waktu: () => ({ sekarang: modeWaktu === "sekarang", ...jamDanTanggal() }),
+        hariIni: () => waktuJakarta().tanggal,
+        teksTanggal: () => opsiAktif().dataset.teks,
+        saatWilayahDipilih: (koordinat) => {
+            petaDigeser = true;
+            peta.sorotKoordinat(koordinat, 12);
+        },
+    });
     const opsiAktif = () => elemen.pilihTanggal.selectedOptions[0];
 
     function aturTanggal(tanggal, hari) {
@@ -146,6 +216,7 @@
 
     async function perbaruiJam(muatKepadatan = true) {
         pemilihJam.atur(jamAktif);
+        cuaca.perbarui();
         if (muatKepadatan) {
             const waktu = jamDanTanggal();
             try {
@@ -168,7 +239,7 @@
         li.innerHTML = `
             <span class="ikon-jalur-gmaps" aria-hidden="true"><span class="nomor-singgah">${nomor}</span></span>
             <div class="pilih-simpul">
-                <input class="isian isian-gmaps" type="text" placeholder="Perhentian… Contoh: Universitas Indonesia" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Tujuan ${nomor}">
+                <input class="isian isian-gmaps" type="text" placeholder="Contoh: Universitas Indonesia" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Tujuan ${nomor}">
                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
             </div>
             <div class="aksi-singgah">
@@ -222,8 +293,22 @@
         return [pilihAsal.ambil(), ...pemilihSinggah.map((pemilih) => pemilih.ambil()).filter(Boolean), pilihTujuan.ambil()];
     }
 
+    function aturIsian(terbuka) {
+        elemen.bagianIsian.hidden = !terbuka;
+        elemen.ringkasIsian.setAttribute("aria-expanded", String(terbuka));
+        document.getElementById("teks-ubah").textContent = terbuka ? "Tutup" : "Ubah";
+    }
+
+    function aturMemuat(memuat) {
+        elemen.hasil.classList.toggle("memuat", memuat);
+        elemen.panelDetail.classList.toggle("memuat", memuat && !elemen.panelDetail.classList.contains("di-hasil"));
+    }
+
     function kosongkanHasil() {
         elemen.hasil.hidden = true;
+        tampilkanDetail(false);
+        elemen.ringkasIsian.hidden = true;
+        aturIsian(true);
         hasilTerakhir = null;
         ["ai", "baseline", "penanda"].forEach((nama) => peta.hapusRute(nama));
     }
@@ -237,6 +322,7 @@
     function jadwalkanCari(jeda = 250) {
         clearTimeout(pengatur);
         perbaruiTombolReset();
+        cuaca.perbarui();
         if (!pilihAsal.ambil() || !pilihTujuan.ambil()) {
             kosongkanHasil();
             return;
@@ -269,7 +355,7 @@
         tampilkanError("");
         const nomor = ++nomorPermintaan;
         const waktu = jamDanTanggal();
-        elemen.hasil.classList.add("memuat");
+        aturMemuat(true);
         if (elemen.statusMemuat) elemen.statusMemuat.hidden = false;
         try {
             const hasil = await J.kirimJson("/api/rute", {
@@ -288,16 +374,20 @@
             const baruTampil = elemen.hasil.hidden;
             tahapAktif = 0;
             alternatifAktif = null;
+            pratinjau = null;
             render(hasilTerakhir);
             simpanKeUrl(titik);
-            if (baruTampil && window.innerWidth <= 760) {
-                elemen.hasil.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (baruTampil) {
+                const fokusDiIsian = elemen.bagianIsian.contains(document.activeElement);
+                aturIsian(false);
+                if (fokusDiIsian) elemen.ringkasIsian.focus({ preventScroll: true });
+                keAtas();
             }
         } catch (galat) {
             if (nomor === nomorPermintaan) tampilkanError(galat.message);
         } finally {
             if (nomor === nomorPermintaan) {
-                elemen.hasil.classList.remove("memuat");
+                aturMemuat(false);
                 if (elemen.statusMemuat) elemen.statusMemuat.hidden = true;
             }
         }
@@ -307,18 +397,34 @@
         return hasil.detail_tahap || [hasil];
     }
 
+    function keAtas() {
+        elemen.panel.scrollTop = 0;
+        elemen.panelDetail.scrollTop = 0;
+        if (!LAYAR_LEBAR.matches) window.scrollTo({ top: 0 });
+    }
+
     function render(hasil) {
         elemen.hasil.hidden = false;
+        tampilkanDetail(true);
         petaDigeser = false;
+        renderRingkasIsian(hasil);
         renderPeta(hasil, true);
         lengkapiGaris(hasil);
         renderLencana(hasil);
         renderPilihanRute(hasil);
-        renderKartuOptimasi(hasil);
         renderRingkasan(hasil);
-        renderTabelPerjalanan(hasil);
         renderPilihanTahap(hasil);
         renderTahap();
+        elemen.kabarHasil.textContent = `Rute ditemukan, ${J.formatDurasi(hasil.total.waktu_menit)}, tiba sekitar pukul ${hasil.total.waktu_tiba}.`;
+    }
+
+    function renderRingkasIsian(hasil) {
+        const p = hasil.permintaan;
+        const jumlahSinggah = hasil.titik.length - 2;
+        const waktu = modeWaktu === "sekarang" ? `Sekarang, ${p.jam_teks}` : `${hasil.teks_tanggal}, ${p.jam_teks}`;
+        document.getElementById("ringkas-rute").textContent = `${p.nama_asal} → ${jumlahSinggah ? `${jumlahSinggah} tujuan → ` : ""}${p.nama_tujuan}`;
+        document.getElementById("ringkas-waktu").textContent = [waktu, p.label_prioritas, p.ramah_disabilitas && "Ramah disabilitas"].filter(Boolean).join(" · ");
+        elemen.ringkasIsian.hidden = false;
     }
 
     function penandaTitik(hasil) {
@@ -335,12 +441,13 @@
 
     function renderPeta(hasil, sorot) {
         const detail = daftarDetailTahap(hasil);
+        const alternatif = hasil.alternatif[pratinjau !== null ? pratinjau : alternatifAktif];
         peta.gambarRute("baseline", detail.flatMap((tahap) => tahap.baseline.segmen_peta), "baseline");
-        const segmenAi = alternatifAktif !== null ? hasil.alternatif[alternatifAktif].segmen_peta : detail.flatMap((tahap) => tahap.ai.segmen_peta);
+        const segmenAi = alternatif ? alternatif.segmen_peta : detail.flatMap((tahap) => tahap.ai.segmen_peta);
         peta.gambarRute("ai", segmenAi, "ai");
-        const titikTransit = alternatifAktif !== null ? hasil.alternatif[alternatifAktif].titik_transit : detail.flatMap((tahap) => tahap.ai.titik_transit);
-        const transit = titikTransit.map((titik) => ({ kode: titik.simpul, label: "⇄", kelas: "transit", judul: `Transit: ${titik.nama} (${titik.kepadatan}%)` }));
-        peta.tandaiTitik("penanda", [...transit, ...penandaTitik(hasil)]);
+        const langkah = alternatif ? alternatif.langkah : detail.flatMap((tahap) => tahap.ai.langkah);
+        const naik = langkah.filter((item) => item.jadwal).map((item) => ({ kode: item.kode_naik, kelas: "transit", label: `${namaSingkat(item)} · ${jamKendaraan(item, item.jam_berangkat)}`, judul: `Naik ${item.nama_line} di ${item.naik_di}` }));
+        peta.tandaiTitik("penanda", [...naik, ...penandaTitik(hasil)]);
         peta.aturTampil("baseline", document.getElementById("tampil-baseline").checked);
         peta.aturTampil("ai", document.getElementById("tampil-ai").checked);
         if (sorot) {
@@ -395,7 +502,7 @@
                 const koordinat = garisJalan.get(kunci);
                 if (!koordinat) continue;
                 daftar.forEach((segmen) => pasangGaris(segmen, koordinat));
-                const keluar = daftar.some((segmen) => aktif.includes(segmen)) && !peta.peta.getBounds().contains(L.latLngBounds(koordinat));
+                const keluar = daftar.some((segmen) => aktif.includes(segmen)) && !peta.terlihat(koordinat);
                 renderPeta(hasil, keluar && !petaDigeser);
             }
         }
@@ -411,167 +518,156 @@
         wadah.hidden = !chipLive;
     }
 
+    function warnaLin(langkah) {
+        return langkah.moda === "MRT" ? "var(--moda-MRT)" : langkah.warna;
+    }
+
+    function namaSingkat(langkah) {
+        if (langkah.line === "OJEK") return "Ojek";
+        if (langkah.line === "JALAN") return "Jalan kaki";
+        if (langkah.line === "LRT_JAKARTA") return "LRT Jakarta";
+        if (langkah.moda === "MRT") return "MRT";
+        if (langkah.moda === "TJ") return langkah.nama_line.replace("TransJakarta Koridor", "TJ").replace("Transjabodetabek ", "").replace(/\s*\(.*\)/, "");
+        return langkah.nama_line.replace("Jabodebek ", "").replace("Lin ", "");
+    }
+
     function chipLangkah(langkah) {
-        return langkah.filter((item) => item.line !== "JALAN" || item.akses).map((item) => {
-            const nama = item.line === "OJEK" ? "Ojek" : item.line === "JALAN" ? "Jalan kaki" : item.nama_line.replace("Lin ", "");
-            return `<span class="chip-line" style="--warna-line:${item.warna}">${J.IKON_MODA[item.moda] || "•"} ${J.amankanHtml(nama)}</span>`;
-        }).join('<span class="panah-line" aria-hidden="true">›</span>');
+        return langkah.filter((item) => item.line !== "JALAN" || item.akses).map((item) => `<span class="chip-line" style="--warna-line:${warnaLin(item)}">${J.amankanHtml(namaSingkat(item))}</span>`).join('<span class="panah-line" aria-hidden="true">›</span>');
+    }
+
+    function batangPerjalanan(langkah) {
+        const bagian = langkah.flatMap((item) => {
+            const menunggu = item.tunggu_menit + item.transfer_menit;
+            return [
+                menunggu > 0 && { kelas: "netral", lama: menunggu, teks: `menunggu ${J.formatDurasi(menunggu)}` },
+                item.durasi_menit > 0 && { kelas: item.line === "JALAN" ? "jalan" : "", lama: item.durasi_menit, teks: `${namaSingkat(item)} ${J.formatDurasi(item.durasi_menit)}` },
+            ].filter(Boolean);
+        });
+        return `<span class="batang-rute" role="img" aria-label="${J.amankanHtml(bagian.map((item) => item.teks).join(", "))}">${bagian.map((item) => `<span class="${item.kelas}" style="--lama:${item.lama}" title="${J.amankanHtml(item.teks)}"></span>`).join("")}</span>`;
     }
 
     function renderPilihanRute(hasil) {
-        const daftar = hasil.alternatif || [];
-        elemen.pilihanRute.hidden = daftar.length < 2;
-        if (daftar.length < 2) {
-            elemen.pilihanRute.innerHTML = "";
-            return;
-        }
+        const daftar = hasil.alternatif;
+        elemen.pilihanRute.hidden = !daftar.length;
         const indeksUtama = daftar.findIndex((item) => item.aktif);
-        elemen.pilihanRute.innerHTML = `<h2 class="judul-bagian">Pilihan rute</h2><div class="daftar-pilihan-rute">${daftar.map((item, indeks) => {
-            const terpilih = alternatifAktif === null ? indeks === indeksUtama : indeks === alternatifAktif;
-            const label = item.label.map((teks) => `<span class="lencana-label">${J.amankanHtml(teks)}</span>`).join("");
-            return `<button type="button" class="kartu kartu-rute ${terpilih ? "aktif" : ""}" data-alternatif="${indeks}" aria-pressed="${terpilih}">
-                <span class="label-rute">${label || '<span class="lencana-label netral">Alternatif</span>'}</span>
-                <span class="durasi-rute">${J.formatDurasi(item.waktu_menit)}</span>
-                <span class="catatan-kecil">tiba ±${item.waktu_tiba} · ${J.formatRupiah(item.tarif)} · ${item.transit}× transit</span>
+        elemen.pilihanRute.innerHTML = !daftar.length ? "" : `<h2 class="judul-bagian">Pilihan rute</h2><div class="daftar-pilihan-rute">${[indeksUtama, ...daftar.keys()].filter((indeks, urutan, semua) => semua.indexOf(indeks) === urutan).map((indeks) => {
+            const item = daftar[indeks];
+            const terpilih = indeks === (alternatifAktif === null ? indeksUtama : alternatifAktif);
+            const label = [indeks === indeksUtama && '<span class="lencana-label utama">Rekomendasi</span>', item.label.length && `<span>${J.amankanHtml(item.label.join(", "))}</span>`].filter(Boolean);
+            return `<button type="button" class="kartu-rute ${terpilih ? "aktif" : ""}" data-alternatif="${indeks}" aria-pressed="${terpilih}">
+                <span class="atas-kartu"><span class="label-rute">${label.join("") || "<span>Alternatif</span>"}</span>${adaKendaraanUmum(item.langkah) ? J.lencanaLevel(item.kepadatan.level) : ""}</span>
+                <span class="baris-durasi"><span class="durasi-rute">${J.formatDurasi(item.waktu_menit)}</span><span class="jam-rute">${hasil.permintaan.jam_teks} → ±${item.waktu_tiba}</span></span>
+                ${batangPerjalanan(item.langkah)}
                 <span class="ringkas-line">${chipLangkah(item.langkah)}</span>
-                ${adaKendaraanUmum(item.langkah) ? J.lencanaLevel(item.kepadatan.level) : ""}
+                <span class="meta-rute">${J.formatRupiah(item.tarif)} · ${item.transit}× transit · ${J.formatAngka(item.jarak_km)} km</span>
             </button>`;
         }).join("")}</div>`;
     }
 
-    function renderKartuOptimasi(hasil) {
-        const opt = hasil.optimasi_urutan;
-        elemen.kartuOptimasi.hidden = !opt;
-        if (!opt) {
-            elemen.kartuOptimasi.innerHTML = "";
-            return;
-        }
-        const total = hasil.total;
-        const kartu = [
-            { label: "Total durasi", nilai: J.formatDurasi(total.waktu_menit), catatan: `tiba ±${total.waktu_tiba}` },
-            { label: "Total jarak", nilai: `${J.formatAngka(total.jarak_km)} km`, catatan: `${total.jumlah_tahap} tahap · ${J.formatRupiah(total.tarif)}` },
-            { label: "Jumlah transit", nilai: `${total.transit}×`, catatan: "pindah kendaraan selama perjalanan" },
-            {
-                label: "Waktu dihemat vs urutan awal",
-                nilai: opt.hemat_menit >= 1 ? opt.hemat_teks : "0 menit",
-                catatan: opt.hemat_menit >= 1 ? `Urutan awal ${opt.waktu_awal_teks} → urutan terbaik ${opt.waktu_terbaik_teks} (${J.formatAngka(opt.hemat_persen)}% lebih cepat)` : "Urutanmu sudah yang terbaik",
-            },
-        ];
-        elemen.kartuOptimasi.innerHTML = kartu.map((item) => `<article class="kartu kartu-kpi">
-            <span class="label-kpi">${item.label}</span>
-            <span class="nilai-kpi">${item.nilai}</span>
-            <span class="catatan-kecil">${J.amankanHtml(item.catatan)}</span>
-        </article>`).join("");
-    }
-
     const STATUS_KEPUTUSAN = {
-        pindah: { kelas: "baik", judul: "Ambil rute JakaRoute", teks: () => "Diperkirakan jelas lebih baik daripada rute standar, jadi layak dipilih." },
-        setara: { kelas: "netral", judul: "Dua rute hampir setara", teks: () => "Selisihnya kecil. Pilih yang paling nyaman bagimu." },
-        sama: { kelas: "netral", judul: "Rute standar sudah terbaik", teks: () => "Rute JakaRoute sama dengan rute jarak terpendek pada jam ini." },
+        pindah: "Ambil rute JakaRoute",
+        setara: "Dua rute hampir setara",
+        sama: "Rute standar sudah terbaik",
     };
 
     function renderRingkasan(hasil) {
         const total = hasil.total;
         const detail = daftarDetailTahap(hasil);
-        const p = hasil.permintaan;
-        const satuTahap = detail.length === 1;
-        const tahap = detail[0];
         const opt = hasil.optimasi_urutan;
-        const status = satuTahap ? STATUS_KEPUTUSAN[tahap.keputusan.status] : { kelas: "baik", judul: opt ? "Urutan diatur otomatis" : `Perjalanan ${detail.length} tahap` };
-        const hemat = detail.reduce((jumlah, item) => jumlah + item.baseline.waktu_total_menit - item.ai.waktu_total_menit, 0);
-        const teksHemat = Math.abs(hemat) < 0.5 ? "sama cepat dengan rute standar" : hemat > 0 ? `hemat ${J.formatDurasi(hemat)} dibanding rute standar` : `${J.formatDurasi(-hemat)} lebih lama, tapi lebih nyaman`;
-        const keyakinan = satuTahap ? tahap.keyakinan : null;
-        const teksKeyakinan = keyakinan ? `<p class="keyakinan">Dalam <strong>${J.formatAngka(keyakinan.peluang_lebih_baik_persen)}%</strong> dari ${keyakinan.jumlah_hari} hari simulasi (macet, kepadatan, dan gangguan acak), rute ini lebih baik.</p>` : "";
-        const rute = satuTahap ? `<div class="ringkas-line">${chipLangkah(tahap.ai.langkah)}</div>` : "";
-        let penjelasan;
-        if (satuTahap) {
-            penjelasan = `<p>${status.teks()} ${J.amankanHtml(tahap.xai.ringkasan)}</p>${teksKeyakinan}<details class="alasan-xai"><summary>Kenapa rute ini?</summary><ul>${tahap.xai.alasan.map((alasan) => `<li>${J.amankanHtml(alasan)}</li>`).join("")}</ul></details>`;
-        } else if (opt) {
-            penjelasan = `<p>${opt.urutan_berubah ? "JakaRoute mengubah urutan tujuanmu" : "Urutan yang kamu masukkan sudah yang tercepat"}: ${hasil.titik.map((titik) => `<strong>${J.amankanHtml(titik.nama)}</strong>`).join(" → ")}.</p>
-                <p class="catatan-kecil">Urutan dicari dengan Simulated Annealing (${J.formatAngka(opt.jumlah_iterasi_sa, 0)} percobaan) dan ${opt.sama_dengan_brute_force ? `sudah dicek dengan memeriksa semua ${J.formatAngka(opt.jumlah_urutan_dicek_brute_force, 0)} kemungkinan urutan: hasilnya sama, jadi ini urutan terbaik.` : "hampir sama dengan urutan terbaik dari pemeriksaan semua kemungkinan."} Jam berangkat tiap tahap ikut bergeser sesuai perkiraan tiba.</p>`;
-        } else {
-            penjelasan = `<p>Rute disusun berurutan: ${hasil.titik.map((titik) => `<strong>${J.amankanHtml(titik.nama)}</strong>`).join(" → ")}. Jam berangkat tiap tahap otomatis digeser sesuai perkiraan tiba di tahap sebelumnya.</p>`;
-        }
-        const waktuBerangkat = hasil.waktu_berangkat && hasil.waktu_berangkat.sekarang ? `berangkat sekarang (${p.jam_teks})` : `${J.amankanHtml(hasil.teks_tanggal)} ${p.jam_teks}`;
-        document.getElementById("ringkasan-hasil").innerHTML = `
-            <div class="kepala-ringkasan">
-                <span class="lencana-keputusan ${status.kelas}">${status.judul}</span>
-                <span class="teks-kedua kecil">${J.amankanHtml(p.nama_asal)} → ${J.amankanHtml(p.nama_tujuan)} · ${waktuBerangkat} · ${J.amankanHtml(p.label_prioritas)}</span>
-            </div>
-            <div class="angka-ringkasan">
-                <div><span class="nilai">${J.formatDurasi(total.waktu_menit)}</span><span class="catatan-kecil">${teksHemat}</span></div>
-                <div><span class="nilai kecil">${J.formatRupiah(total.tarif)}</span><span class="catatan-kecil">perkiraan ongkos</span></div>
-                <div><span class="nilai kecil">${total.transit}×</span><span class="catatan-kecil">transit</span></div>
-                <div><span class="nilai kecil">±${total.waktu_tiba}</span><span class="catatan-kecil">tiba</span></div>
-            </div>
-            ${rute}
+        elemen.ringkasan.hidden = detail.length === 1;
+        if (detail.length === 1) return;
+        const penjelasan = opt
+            ? `<p>${opt.hemat_menit >= 1 ? `Urutan baru hemat <strong>${opt.hemat_teks}</strong>, dari ${opt.waktu_awal_teks} menjadi ${opt.waktu_terbaik_teks}.` : "Urutan yang kamu masukkan sudah yang terbaik."}</p>
+                <p class="catatan-kecil">Urutan dicari dengan Simulated Annealing (${J.formatAngka(opt.jumlah_iterasi_sa, 0)} percobaan)${opt.sama_dengan_brute_force ? ` dan hasilnya sama dengan pemeriksaan semua ${J.formatAngka(opt.jumlah_urutan_dicek_brute_force, 0)} kemungkinan urutan` : ""}.</p>`
+            : `<p class="catatan-kecil">Jam berangkat tiap tahap mengikuti perkiraan tiba di tahap sebelumnya.</p>`;
+        elemen.ringkasan.innerHTML = `
+            <h2 class="judul-bagian">${opt ? "Urutan diatur otomatis" : `Perjalanan ${detail.length} tahap`}</h2>
+            <dl class="angka-ringkasan">
+                <div class="utama"><dt>Total perjalanan</dt><dd>${J.formatDurasi(total.waktu_menit)}</dd></div>
+                <div><dt>Tiba</dt><dd>±${total.waktu_tiba}</dd></div>
+                <div><dt>Ongkos</dt><dd>${J.formatRupiah(total.tarif)}</dd></div>
+                <div><dt>Transit</dt><dd>${total.transit}×</dd></div>
+            </dl>
             ${penjelasan}`;
-    }
-
-    function namaModaLangkah(langkah) {
-        if (langkah.line === "OJEK") return "🛵 Ojek online";
-        if (langkah.line === "JALAN") return "🚶 Jalan kaki";
-        return `${J.IKON_MODA[langkah.moda] || ""} ${langkah.nama_line}`;
     }
 
     function jamKendaraan(langkah, jam) {
         return langkah.jadwal === "resmi" ? jam : `±${jam}`;
     }
 
-    function barisDariLangkah(daftarLangkah) {
-        return daftarLangkah.map((langkah, indeks) => ({
-            nomor: indeks + 1,
-            rute: `${langkah.naik_di} → ${langkah.turun_di}`,
-            moda: namaModaLangkah(langkah),
-            waktu: langkah.durasi_menit + langkah.tunggu_menit + langkah.transfer_menit,
-            level: langkah.line === "JALAN" || langkah.line === "OJEK" ? null : J.tingkatKepadatan(langkah.kepadatan_maks).label,
-            catatan: langkah.line === "OJEK" ? `termasuk ±${J.formatDurasi(langkah.tunggu_menit)} menunggu pengemudi` : langkah.jadwal ? `berangkat ${jamKendaraan(langkah, langkah.jam_berangkat)}` : "",
-        }));
-    }
-
-    function renderTabelPerjalanan(hasil) {
-        const detail = daftarDetailTahap(hasil);
-        let baris;
-        let total = hasil.total;
-        if (alternatifAktif !== null) {
-            const alt = hasil.alternatif[alternatifAktif];
-            document.getElementById("judul-tabel-perjalanan").textContent = "Rincian rute alternatif";
-            document.getElementById("info-tabel-perjalanan").textContent = "Pratinjau. Perbandingan & langkah di bawah tetap untuk rute utama.";
-            baris = barisDariLangkah(alt.langkah);
-            total = { jarak_km: alt.jarak_km, transit: alt.transit, tarif: alt.tarif, waktu_menit: alt.waktu_menit, kepadatan_level: alt.kepadatan.level };
-        } else if (detail.length === 1) {
-            document.getElementById("judul-tabel-perjalanan").textContent = "Rincian perjalanan";
-            document.getElementById("info-tabel-perjalanan").textContent = "Per bagian perjalanan · kepadatan dari model ML";
-            baris = barisDariLangkah(detail[0].ai.langkah);
-        } else {
-            document.getElementById("judul-tabel-perjalanan").textContent = hasil.optimasi_urutan ? "Urutan perjalanan terbaik" : "Urutan perjalanan";
-            document.getElementById("info-tabel-perjalanan").textContent = `${hasil.optimasi_urutan ? "Urutan diatur otomatis" : "Urutan sesuai pilihanmu"} · ${hasil.tahapan.length} tahap`;
-            baris = hasil.tahapan.map((tahap) => ({ nomor: tahap.nomor, rute: `${tahap.asal} → ${tahap.tujuan}`, moda: tahap.moda, waktu: tahap.waktu_menit, level: tahap.kepadatan.level, catatan: `berangkat ±${tahap.berangkat}` }));
-        }
-        document.getElementById("tabel-perjalanan").innerHTML = `
-            <thead><tr><th class="angka">Tahap</th><th>Asal → Tujuan</th><th>Transportasi</th><th class="angka">Estimasi waktu</th><th>Status kepadatan ML</th></tr></thead>
-            <tbody>${baris.map((item) => `<tr>
-                <td class="angka"><span class="nomor-urut">${item.nomor}</span></td>
-                <td><strong>${J.amankanHtml(item.rute)}</strong>${item.catatan ? `<span class="catatan-kecil blok">${J.amankanHtml(item.catatan)}</span>` : ""}</td>
-                <td>${J.amankanHtml(item.moda)}</td>
-                <td class="angka">${J.formatDurasi(item.waktu)}</td>
-                <td>${item.level ? J.lencanaLevel(item.level) : '<span class="catatan-kecil">—</span>'}</td>
-            </tr>`).join("")}</tbody>
-            <tfoot><tr><td></td><td><strong>Total</strong></td><td>${J.formatAngka(total.jarak_km)} km · ${total.transit}× transit · ${J.formatRupiah(total.tarif)}</td><td class="angka"><strong>${J.formatDurasi(total.waktu_menit)}</strong></td><td>${baris.some((item) => item.level) ? J.lencanaLevel(total.kepadatan_level) : ""}</td></tr></tfoot>`;
-    }
-
     function renderPilihanTahap(hasil) {
-        const detail = daftarDetailTahap(hasil);
-        elemen.pilihanTahap.hidden = detail.length < 2;
-        elemen.pilihanTahap.innerHTML = detail.length < 2 ? "" : hasil.tahapan.map((tahap, indeks) => `<button type="button" class="chip" role="tab" data-tahap="${indeks}">Tahap ${tahap.nomor}: ${J.amankanHtml(tahap.asal)} → ${J.amankanHtml(tahap.tujuan)}</button>`).join("");
+        const banyak = daftarDetailTahap(hasil).length > 1;
+        elemen.pilihanTahap.hidden = !banyak;
+        elemen.pilihanTahap.innerHTML = !banyak ? "" : `<h2 class="judul-bagian">Tahap perjalanan</h2>${hasil.tahapan.map((tahap, indeks) => `<button type="button" class="kartu-tahap" data-tahap="${indeks}">
+            <span class="nomor-tahap">${tahap.nomor}</span>
+            <strong>${J.amankanHtml(tahap.asal)} → ${J.amankanHtml(tahap.tujuan)}</strong>
+            <span>${indeks ? "±" : ""}${tahap.berangkat} → ±${tahap.tiba} · ${J.formatDurasi(tahap.waktu_menit)} · ${J.formatRupiah(tahap.tarif)}</span>
+            <span class="catatan-kecil">${J.amankanHtml(tahap.moda)}</span>
+        </button>`).join("")}`;
     }
 
     function renderTahap() {
         if (!hasilTerakhir) return;
-        const detail = daftarDetailTahap(hasilTerakhir);
-        aturChip(elemen.pilihanTahap, "tahap", tahapAktif);
-        renderBanding(detail[tahapAktif]);
-        renderLinimasa(detail[tahapAktif]);
+        const tahap = daftarDetailTahap(hasilTerakhir)[tahapAktif];
+        elemen.pilihanTahap.querySelectorAll("[data-tahap]").forEach((kartu) => {
+            const aktif = Number(kartu.dataset.tahap) === tahapAktif;
+            kartu.classList.toggle("aktif", aktif);
+            kartu.setAttribute("aria-pressed", String(aktif));
+        });
+        elemen.pilihLangkah.hidden = alternatifAktif !== null;
+        const alternatif = alternatifAktif === null ? null : hasilTerakhir.alternatif[alternatifAktif];
+        renderKepalaDetail(tahap, alternatif);
+        renderAngka(tahap, alternatif);
+        renderBanding(tahap);
+        renderLinimasa(tahap);
+        renderAlasan(tahap);
+        aturDetail(detailAktif);
+    }
+
+    function renderKepalaDetail(tahap, alternatif) {
+        const hemat = tahap.baseline.waktu_total_menit - tahap.ai.waktu_total_menit;
+        const banyak = hasilTerakhir.tahapan.length > 1;
+        const teksHemat = tahap.rute_sama ? "Rute JakaRoute sama dengan jarak terpendek." : Math.abs(hemat) < 0.5 ? "Sama cepat dengan rute standar." : hemat > 0 ? `Hemat ${J.formatDurasi(hemat)} dibanding rute standar.` : `${J.formatDurasi(-hemat)} lebih lama, tapi lebih nyaman.`;
+        const judul = alternatif ? "Rute alternatif" : banyak ? `Tahap ${tahapAktif + 1}: ${tahap.permintaan.nama_asal} → ${tahap.permintaan.nama_tujuan}` : STATUS_KEPUTUSAN[tahap.keputusan.status];
+        elemen.kepalaDetail.innerHTML = `<h2>${J.amankanHtml(judul)}</h2><p>${alternatif ? "Pilih kartu Rekomendasi untuk kembali ke rute utama." : teksHemat}</p>`;
+    }
+
+    function renderAngka(tahap, alternatif) {
+        const rute = alternatif || tahap.ai;
+        const menit = alternatif ? alternatif.waktu_menit : tahap.ai.waktu_total_menit;
+        const tarif = alternatif ? alternatif.tarif : tahap.ai.tarif.total;
+        const adaJalan = rute.langkah.some((item) => item.line === "JALAN");
+        const jamKe = (bagian) => J.formatJam(tahap.permintaan.jam + (menit * bagian) / 60);
+        const durasi = menit < 60 ? `${Math.round(menit)} mnt` : `${Math.floor(Math.round(menit) / 60)}j ${Math.round(menit) % 60}m`;
+        elemen.kartuAngka.innerHTML = `
+            <dl class="kotak-angka">
+                <div><dt>Tiba</dt><dd>±${rute.waktu_tiba}</dd></div>
+                <div><dt>Durasi</dt><dd title="${J.formatDurasi(menit)}">${durasi}</dd></div>
+                <div><dt>Ongkos</dt><dd>${J.formatRupiah(tarif)}</dd></div>
+            </dl>
+            <div class="garis-waktu">
+                ${batangPerjalanan(rute.langkah)}
+                <div class="sumbu-waktu" aria-hidden="true"><span>${jamKe(0)}</span><span>${jamKe(0.5)}</span><span>${jamKe(1)}</span></div>
+                <p class="legenda-waktu"><span>Naik kendaraan</span><span class="tunggu">Menunggu</span>${adaJalan ? '<span class="jalan">Jalan kaki</span>' : ""}</p>
+            </div>`;
+    }
+
+    function aturDetail(nama) {
+        detailAktif = nama;
+        elemen.tabDetail.querySelectorAll("[data-detail]").forEach((tombol) => {
+            const aktif = tombol.dataset.detail === nama;
+            tombol.setAttribute("aria-selected", String(aktif));
+            tombol.tabIndex = aktif ? 0 : -1;
+            document.getElementById(`detail-${tombol.dataset.detail}`).hidden = !aktif;
+        });
+    }
+
+    function renderAlasan(tahap) {
+        const yakin = tahap.keyakinan;
+        elemen.detailAlasan.innerHTML = `${alternatifAktif === null ? "" : '<p class="catatan-kecil">Penjelasan ini untuk rute Rekomendasi.</p>'}
+            <p>${J.amankanHtml(tahap.xai.ringkasan)}</p>
+            ${yakin ? `<p>Dalam <strong>${J.formatAngka(yakin.peluang_lebih_baik_persen)}%</strong> dari ${yakin.jumlah_hari} hari simulasi (macet, kepadatan, dan gangguan acak), rute ini lebih baik.</p>` : ""}
+            <ul>${tahap.xai.alasan.map((alasan) => `<li>${J.amankanHtml(alasan)}</li>`).join("")}</ul>`;
     }
 
     function selisihSel(nilai, format, lebihKecilLebihBaik = true) {
@@ -595,44 +691,73 @@
         ];
         document.getElementById("tabel-banding").innerHTML = `<thead><tr><th></th><th class="angka">Rute standar</th><th class="angka">JakaRoute</th><th class="angka">Selisih</th></tr></thead>
             <tbody>${baris.map(([label, nb, na, sel]) => `<tr><td>${label}</td><td class="angka">${nb}</td><td class="angka"><strong>${na}</strong></td><td class="angka">${sel}</td></tr>`).join("")}</tbody>`;
+        const kendaraan = a.langkah.filter((item) => item.line !== "OJEK" && item.line !== "JALAN");
+        document.getElementById("kepadatan-lin").innerHTML = !kendaraan.length ? "" : `<h3 class="judul-kecil">Perkiraan kepadatan di rute JakaRoute</h3><ul class="daftar-batang batang-kepadatan">${kendaraan.map((item) => `<li>
+            <span>${J.amankanHtml(item.nama_line)}</span>${J.lencanaKepadatan(item.kepadatan_maks)}
+            <span class="batang" aria-hidden="true" style="--lebar:${item.kepadatan_maks}%;--warna-batang:var(--status-${J.tingkatKepadatan(item.kepadatan_maks).kelas})"></span>
+        </li>`).join("")}</ul>`;
     }
 
     function renderLinimasa(tahap) {
-        const data = tahap[langkahAktif];
-        const daftar = document.getElementById("linimasa");
-        daftar.innerHTML = data.langkah.map((langkah, indeks) => {
+        const alternatif = alternatifAktif === null ? null : hasilTerakhir.alternatif[alternatifAktif];
+        const data = alternatif || tahap[langkahAktif];
+        const totalMenit = alternatif ? alternatif.waktu_menit : data.waktu_total_menit;
+        let awalSegmen = 0;
+        elemen.linimasa.innerHTML = data.langkah.map((langkah, indeks) => {
             const jalan = langkah.line === "JALAN";
             const ojek = langkah.line === "OJEK";
-            const tambahan = [];
-            if (langkah.tunggu_menit > 0) tambahan.push(`${ojek ? "menunggu pengemudi" : "tunggu"} ±${J.formatDurasi(langkah.tunggu_menit)}`);
-            if (langkah.transfer_menit > 0) tambahan.push(`pindah peron ${J.formatDurasi(langkah.transfer_menit)}`);
-            if (langkah.tangga > 0) tambahan.push(`${langkah.tangga} tangga/JPO`);
-            const sampai = `sampai ±${langkah.jam_turun}`;
-            let jam = jalan && indeks === 0 ? langkah.jam_berangkat : `±${langkah.jam_berangkat}`;
-            let judul;
-            let keterangan;
-            if (jalan) {
-                judul = `Jalan kaki ke ${J.amankanHtml(langkah.turun_di)}`;
-                keterangan = `dari ${J.amankanHtml(langkah.naik_di)} · ${sampai}`;
-            } else if (ojek) {
-                judul = `Naik ojek online ke ${J.amankanHtml(langkah.turun_di)}`;
-                keterangan = `dari ${J.amankanHtml(langkah.naik_di)} · ${sampai}`;
-            } else {
-                jam = jamKendaraan(langkah, langkah.jam_berangkat);
-                judul = J.amankanHtml(langkah.nama_line);
-                keterangan = `Naik di <b>${J.amankanHtml(langkah.naik_di)}</b> → turun di <b>${J.amankanHtml(langkah.turun_di)}</b> · ${sampai}`;
-                if (langkah.berikutnya.length) tambahan.push(`berikutnya ${langkah.berikutnya.map((item) => jamKendaraan(langkah, item)).join(", ")}`);
-            }
-            return `<li class="${jalan || ojek ? "jalan" : ""}" style="--warna-line:${langkah.warna}">
-                <span class="ikon-langkah" aria-hidden="true">${J.IKON_MODA[langkah.moda] || "•"}</span>
+            const nama = { naik: J.amankanHtml(langkah.naik_di), turun: J.amankanHtml(langkah.turun_di), line: J.amankanHtml(langkah.nama_line) };
+            const segmen = `${awalSegmen},${awalSegmen + langkah.jumlah_segmen}`;
+            awalSegmen += langkah.jumlah_segmen;
+            const jam = langkah.jadwal ? jamKendaraan(langkah, langkah.jam_berangkat) : jalan && indeks === 0 ? langkah.jam_berangkat : `±${langkah.jam_berangkat}`;
+            const judul = jalan ? `Jalan kaki ke ${nama.turun}` : ojek ? `Naik ojek online ke ${nama.turun}` : nama.line;
+            const tempat = jalan || ojek ? `dari ${nama.naik}, sampai ±${langkah.jam_turun}` : `Naik di <b>${nama.naik}</b><br>Turun di <b>${nama.turun}</b>, ±${langkah.jam_turun}`;
+            const rincian = [J.formatDurasi(langkah.durasi_menit), `${J.formatAngka(langkah.jarak_km)} km`];
+            if (langkah.tunggu_menit > 0) rincian.push(`${ojek ? "menunggu pengemudi" : "tunggu"} ±${J.formatDurasi(langkah.tunggu_menit)}`);
+            if (langkah.transfer_menit > 0) rincian.push(`pindah peron ${J.formatDurasi(langkah.transfer_menit)}`);
+            if (langkah.tangga > 0) rincian.push(`${langkah.tangga} tangga/JPO`);
+            const berikutnya = langkah.berikutnya.length ? `<span class="rincian-langkah">Berikutnya ${langkah.berikutnya.map((item) => `<span class="chip-jam">${jamKendaraan(langkah, item)}</span>`).join("")}</span>` : "";
+            return `<li class="${jalan || ojek ? "jalan" : ""}" style="--warna-line:${warnaLin(langkah)}" data-segmen="${segmen}">
+                <span class="ikon-langkah">${J.IKON_MODA[langkah.moda]}</span>
                 <div class="isi-langkah">
-                    <strong><span class="jam-langkah">${jam}</span> ${judul}</strong>
-                    <span>${keterangan}</span>
-                    <span class="catatan-kecil">${J.formatDurasi(langkah.durasi_menit)} · ${J.formatAngka(langkah.jarak_km)} km${tambahan.length ? " · " + tambahan.join(" · ") : ""}</span>
+                    <button type="button" class="judul-langkah" title="Lihat di peta">${jalan || ojek ? "" : '<span class="titik-lin"></span>'}${judul}</button>
+                    <span>${tempat}</span>
+                    <span class="rincian-langkah">${rincian.join(" · ")}</span>
+                    ${berikutnya}
+                    ${jalan || ojek ? "" : `<span>${J.lencanaKepadatan(langkah.kepadatan_maks)}</span>`}
                 </div>
-                ${jalan || ojek ? "" : J.lencanaKepadatan(langkah.kepadatan_maks)}
+                <span class="jam-langkah ${langkah.jadwal ? "berangkat" : ""}">${jam}</span>
             </li>`;
-        }).join("") + `<li class="selesai"><span class="ikon-langkah" aria-hidden="true">🏁</span><div class="isi-langkah"><strong>Tiba di ${J.amankanHtml(tahap.permintaan.nama_tujuan)}</strong><span class="catatan-kecil">±${data.waktu_tiba} · total ${J.formatDurasi(data.waktu_total_menit)}</span></div></li>`;
+        }).join("") + `<li class="selesai"><span class="ikon-langkah">${J.IKON_MODA.TUJUAN}</span><div class="isi-langkah"><strong>Tiba di ${J.amankanHtml(tahap.permintaan.nama_tujuan)}</strong><span class="rincian-langkah">Total ${J.formatDurasi(totalMenit)}</span></div><span class="jam-langkah">±${data.waktu_tiba}</span></li>`;
+        elemen.pilihLangkah.querySelectorAll("[data-langkah]").forEach((tombol) => tombol.setAttribute("aria-pressed", String(tombol.dataset.langkah === langkahAktif)));
+    }
+
+    function sorotLangkah(baris) {
+        const sumber = alternatifAktif === null ? daftarDetailTahap(hasilTerakhir)[tahapAktif][langkahAktif] : hasilTerakhir.alternatif[alternatifAktif];
+        petaDigeser = true;
+        peta.sorotKoordinat(sumber.segmen_peta.slice(...baris.dataset.segmen.split(",").map(Number)).flatMap((segmen) => segmen.koordinat), 15);
+        if (!LAYAR_LEBAR.matches) window.scrollTo({ top: 0 });
+    }
+
+    function jadwalkanPratinjau(sasaran) {
+        const kartu = sasaran && sasaran.closest("[data-alternatif]");
+        const indeks = kartu ? Number(kartu.dataset.alternatif) : null;
+        clearTimeout(jedaPratinjau);
+        jedaPratinjau = setTimeout(() => {
+            if (!hasilTerakhir || indeks === pratinjau) return;
+            pratinjau = indeks;
+            renderPeta(hasilTerakhir, false);
+        }, 90);
+    }
+
+    function tampilkanLapisan(nama) {
+        document.getElementById(`tampil-${nama}`).checked = true;
+        peta.aturTampil(nama, true);
+    }
+
+    function aturPanelLapisan(terbuka) {
+        elemen.panelLapisan.hidden = !terbuka;
+        elemen.tombolLapisan.setAttribute("aria-expanded", String(terbuka));
     }
 
     elemen.pilihanRute.addEventListener("click", (kejadian) => {
@@ -649,11 +774,48 @@
         } else {
             alternatifAktif = indeks;
         }
+        clearTimeout(jedaPratinjau);
+        pratinjau = null;
         renderPilihanRute(hasilTerakhir);
+        elemen.pilihanRute.querySelector(`[data-alternatif="${indeks}"]`).focus({ preventScroll: true });
         petaDigeser = false;
         renderPeta(hasilTerakhir, true);
         lengkapiGaris(hasilTerakhir);
-        renderTabelPerjalanan(hasilTerakhir);
+        renderRingkasan(hasilTerakhir);
+        renderTahap();
+    });
+    elemen.pilihanRute.addEventListener("pointerover", (kejadian) => { if (kejadian.pointerType === "mouse") jadwalkanPratinjau(kejadian.target); });
+    elemen.pilihanRute.addEventListener("pointerleave", (kejadian) => { if (kejadian.pointerType === "mouse") jadwalkanPratinjau(null); });
+    elemen.pilihanRute.addEventListener("focusin", (kejadian) => { if (kejadian.target.matches(":focus-visible")) jadwalkanPratinjau(kejadian.target); });
+    elemen.pilihanRute.addEventListener("focusout", () => jadwalkanPratinjau(null));
+    elemen.ringkasIsian.addEventListener("click", () => {
+        aturIsian(elemen.bagianIsian.hidden);
+        elemen.panel.scrollTop = 0;
+    });
+    elemen.linimasa.addEventListener("click", (kejadian) => {
+        const baris = kejadian.target.closest("[data-segmen]");
+        if (baris && hasilTerakhir) sorotLangkah(baris);
+    });
+    elemen.tabDetail.addEventListener("click", (kejadian) => {
+        const tombol = kejadian.target.closest("[data-detail]");
+        if (tombol) aturDetail(tombol.dataset.detail);
+    });
+    elemen.tabDetail.addEventListener("keydown", (kejadian) => {
+        const geser = { ArrowRight: 1, ArrowLeft: -1 }[kejadian.key];
+        if (!geser) return;
+        const daftar = [...elemen.tabDetail.querySelectorAll("[data-detail]")];
+        const tujuan = daftar[(daftar.findIndex((tombol) => tombol.dataset.detail === detailAktif) + geser + daftar.length) % daftar.length];
+        aturDetail(tujuan.dataset.detail);
+        tujuan.focus();
+    });
+    elemen.tombolLapisan.addEventListener("click", () => aturPanelLapisan(elemen.panelLapisan.hidden));
+    document.getElementById("lapisan-peta").addEventListener("keydown", (kejadian) => {
+        if (kejadian.key !== "Escape") return;
+        aturPanelLapisan(false);
+        elemen.tombolLapisan.focus();
+    });
+    document.addEventListener("pointerdown", (kejadian) => {
+        if (!kejadian.target.closest("#lapisan-peta")) aturPanelLapisan(false);
     });
 
     document.addEventListener("click", (kejadian) => {
@@ -668,17 +830,29 @@
     });
 
     elemen.pilihanTahap.addEventListener("click", (kejadian) => {
-        const chip = kejadian.target.closest(".chip");
-        if (!chip) return;
-        tahapAktif = Number(chip.dataset.tahap);
+        const kartu = kejadian.target.closest("[data-tahap]");
+        if (!kartu) return;
+        tahapAktif = Number(kartu.dataset.tahap);
+        renderTahap();
+        petaDigeser = true;
+        peta.sorotKoordinat(daftarDetailTahap(hasilTerakhir)[tahapAktif].ai.segmen_peta.flatMap((segmen) => segmen.koordinat));
+    });
+    elemen.pilihLangkah.addEventListener("click", (kejadian) => {
+        const tombol = kejadian.target.closest("[data-langkah]");
+        if (!tombol) return;
+        langkahAktif = tombol.dataset.langkah;
+        if (langkahAktif === "baseline") tampilkanLapisan("baseline");
         renderTahap();
     });
-    document.querySelectorAll("[data-langkah]").forEach((tombol) => tombol.addEventListener("click", () => {
-        langkahAktif = tombol.dataset.langkah;
-        document.querySelectorAll("[data-langkah]").forEach((lain) => { lain.classList.toggle("aktif", lain === tombol); lain.setAttribute("aria-selected", String(lain === tombol)); });
-        renderTahap();
-    }));
     ["baseline", "ai", "jaringan", "tempat"].forEach((nama) => document.getElementById(`tampil-${nama}`).addEventListener("change", (kejadian) => peta.aturTampil(nama, kejadian.target.checked)));
+
+    const tampilCuaca = document.getElementById("tampil-cuaca");
+    function aturEfekCuaca(tampil) {
+        tampilCuaca.checked = tampil;
+        cuaca.tampilkanEfek(tampil);
+        localStorage.setItem("jakaroute-efek-cuaca", tampil ? "1" : "0");
+    }
+    tampilCuaca.addEventListener("change", () => aturEfekCuaca(tampilCuaca.checked));
 
     elemen.pilihanWaktu.addEventListener("click", (kejadian) => {
         const chip = kejadian.target.closest(".chip");
@@ -689,6 +863,12 @@
     document.getElementById("pilih-peta").addEventListener("click", (kejadian) => {
         const tombol = kejadian.target.closest("[data-peta]");
         if (tombol) pilihJenisPeta(tombol.dataset.peta);
+    });
+    elemen.saringModa.addEventListener("click", (kejadian) => {
+        const tombol = kejadian.target.closest("[data-moda]");
+        if (!tombol) return;
+        tombol.setAttribute("aria-pressed", String(tombol.getAttribute("aria-pressed") !== "true"));
+        aturSaringModa([...elemen.saringModa.querySelectorAll('[aria-pressed="false"]')].map((item) => item.dataset.moda));
     });
     elemen.pilihPrioritas.addEventListener("change", () => { aturPrioritas(elemen.pilihPrioritas.value); jadwalkanCari(0); });
     elemen.saklarRamah.addEventListener("change", () => jadwalkanCari(0));
@@ -735,6 +915,7 @@
             tampilkanError("");
             kosongkanHasil();
             perbaruiTombolReset();
+            cuaca.perbarui();
             history.replaceState(null, "", window.location.pathname);
         });
     }
@@ -763,6 +944,9 @@
     setInterval(perbaruiWaktu, 30000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) perbaruiWaktu(); });
     pilihJenisPeta(localStorage.getItem("jakaroute-peta"));
+    aturSaringModa((localStorage.getItem("jakaroute-moda-mati") || "").split(",").filter((kode) => elemen.saringModa.querySelector(`[data-moda="${kode}"]`)));
+
+    aturEfekCuaca(localStorage.getItem("jakaroute-efek-cuaca") !== "0");
 
     function bacaJamUrl(teks) {
         if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(teks || "")) return teks.padStart(5, "0");

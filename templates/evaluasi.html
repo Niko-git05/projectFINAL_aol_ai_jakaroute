@@ -3,7 +3,7 @@
 {% block judul %}Evaluasi{% endblock %}
 
 {% block konten %}
-<section class="pembuka">
+<section class="pembuka kepala-halaman">
     <h1>Evaluasi JakaRoute</h1>
     <p class="teks-kedua">{{ jumlah_skenario }} contoh perjalanan se-Jabodetabek: rute standar (jarak terpendek) dibandingkan dengan rute pilihan JakaRoute.</p>
 </section>
@@ -14,14 +14,25 @@
     </section>
     <p class="catatan-kecil catatan-kpi">Akurasi diuji pada data simulasi yang tidak dipakai saat melatih model. Rincian teknis ada di <a href="{{ url_for('tampilkan_tentang') }}#analisis-model">Tentang JakaRoute</a>.</p>
 
+    <section class="kartu panel-evaluasi" aria-label="Perbandingan lama perjalanan">
+        <div>
+            <h2>Lama perjalanan tiap contoh</h2>
+            <div class="legenda-grafik"><span>Rute standar</span><span class="utama">Rute JakaRoute</span></div>
+            <ol class="grafik-kolom" id="grafik-skenario"></ol>
+        </div>
+        <div class="peringkat">
+            <h2>Waktu dihemat terbesar</h2>
+            <p class="catatan-kecil">Dibanding rute standar.</p>
+            <ul class="daftar-batang" id="peringkat-hemat"></ul>
+        </div>
+    </section>
+
     <article class="kartu">
         <div class="kepala-tab">
-            <h2>Contoh perjalanan</h2>
-            <div class="baris-aksi">
-                <a class="tombol-kedua" href="/api/evaluasi.csv" download>Unduh CSV</a>
-            </div>
+            <h2>Semua contoh perjalanan</h2>
+            <a class="tombol-kedua" href="/api/evaluasi.csv" download>Unduh CSV</a>
         </div>
-        <div class="tabel-gulir"><table class="tabel tabel-evaluasi" id="tabel-skenario"></table></div>
+        <table class="tabel tabel-evaluasi" id="tabel-skenario"></table>
     </article>
 </div>
 {% endblock %}

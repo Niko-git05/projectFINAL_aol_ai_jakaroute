@@ -54,6 +54,7 @@ const KalenderJakaRoute = (() => {
             panel.hidden = false;
             tombol.setAttribute("aria-expanded", "true");
             fokus(pilih.value);
+            panel.scrollIntoView({ block: "nearest" });
         }
 
         function tutup(kembalikanFokus = false) {

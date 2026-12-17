@@ -1,5 +1,6 @@
 import itertools
 import random
+import re
 import sys
 import tempfile
 import unittest
@@ -420,6 +421,18 @@ class UjiTitikTempat(unittest.TestCase):
         self.assertEqual(hasil["simulated_annealing"]["urutan_kode"][-1], "bekasi")
 
 
+class UjiLabelRute(unittest.TestCase):
+    def test_label_hanya_untuk_rute_yang_unggul_sendiri(self):
+        ukuran = {"Tercepat": lambda item: item["waktu_menit"], "Termurah": lambda item: item["tarif"], "Paling sepi": lambda item: item["kepadatan"]["persen"], "Sedikit transit": lambda item: item["transit"]}
+        for asal, tujuan, jam in (("bogor", "sudirman", 17.5), ("lokasi:mall_alam_sutera", "lokasi:summarecon_mall_bekasi", 7.5), ("lokasi:central_park", "lokasi:glodok", 17.5)):
+            daftar = mesin_rute.rencanakan_perjalanan(asal, tujuan, jam)["alternatif"]
+            for item in daftar:
+                self.assertLessEqual(len(item["label"]), mesin_rute.BATAS_LABEL_RUTE)
+                for label in set(item["label"]) & set(ukuran):
+                    nilai = ukuran[label]
+                    self.assertTrue(all(nilai(item) < nilai(lain) for lain in daftar if lain is not item))
+
+
 class UjiOjek(unittest.TestCase):
     def test_tempat_berdekatan_naik_ojek_langsung(self):
         hasil = mesin_rute.rencanakan_perjalanan("lokasi:central_park", "lokasi:glodok", 17.5)
@@ -708,6 +721,31 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertIn('id="pilih-peta"', beranda)
         self.assertNotIn("keadaan-kosong", beranda)
 
+    def test_susunan_tampilan(self):
+        beranda = self.klien.get("/").get_data(as_text=True)
+        for kode in ("peta", "panel-perencana", "ringkas-isian", "bagian-isian", "hasil", "pilihan-rute", "pilihan-tahap", "linimasa", "tabel-banding", "detail-alasan", "panel-detail", "kartu-angka", "tombol-lapisan", "saring-moda", "tampil-baseline", "legenda-peta"):
+            self.assertEqual(beranda.count(f'id="{kode}"'), 1, kode)
+        for detail in ("langkah", "banding", "alasan"):
+            self.assertIn(f'data-detail="{detail}"', beranda)
+            self.assertIn(f'id="detail-{detail}"', beranda)
+        self.assertIn("css/perencana.css", beranda)
+        self.assertNotIn("grid-fitur", beranda)
+        evaluasi = self.klien.get("/evaluasi").get_data(as_text=True)
+        for kode in ("grid-kpi", "grafik-skenario", "peringkat-hemat", "tabel-skenario"):
+            self.assertIn(f'id="{kode}"', evaluasi)
+        self.assertEqual(self.klien.get("/static/huruf/plus-jakarta-sans.woff2").status_code, 200)
+        self.assertIn("grid-fitur", self.klien.get("/tentang").get_data(as_text=True))
+        for alamat in ("/", "/evaluasi", "/tentang"):
+            halaman = self.klien.get(alamat).get_data(as_text=True)
+            self.assertIn("viewport-fit=cover", halaman)
+            self.assertIn('name="theme-color"', halaman)
+
+    def test_id_di_skrip_ada_di_halaman(self):
+        folder = Path(mesin_rute.FOLDER_PROYEK) / "static" / "js"
+        beranda = self.klien.get("/").get_data(as_text=True)
+        for kode in re.findall(r'getElementById\("([\w-]+)"\)', (folder / "perencana.js").read_text(encoding="utf-8")):
+            self.assertIn(f'id="{kode}"', beranda, kode)
+
     def test_api_jaringan_dan_kepadatan(self):
         self.assertEqual(self.klien.get("/api/jaringan").status_code, 200)
         respons = self.klien.get("/api/kepadatan?jam=17.5")
@@ -783,6 +821,15 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertGreater(len(data["log_iterasi"]["ai"]), 0)
         self.assertEqual(len(data["tahapan"]), 1)
         self.assertIn("prediksi_ml", data)
+
+    def test_segmen_peta_punya_kode_titik(self):
+        data = self.klien.post("/api/rute", json={"asal": "cisauk", "tujuan": "lokasi:glodok", "jam": "08:00", "kategori_hari": "hari_kerja"}).get_json()
+        for rute in (data["ai"], data["baseline"], *data["alternatif"]):
+            segmen = rute["segmen_peta"]
+            self.assertEqual(segmen[0]["asal"], "cisauk")
+            self.assertEqual(segmen[-1]["tujuan"], "lokasi:glodok")
+            for sebelum, sesudah in zip(segmen, segmen[1:]):
+                self.assertEqual(sebelum["tujuan"], sesudah["asal"])
 
     def test_api_rute_berantai_akhir_pekan(self):
         respons = self.klien.post("/api/rute", json={"asal": "bogor", "tujuan": "bekasi", "singgah": ["depok", "tanah_abang"], "jam": 9, "kategori_hari": "akhir_pekan"})

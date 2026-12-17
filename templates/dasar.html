@@ -1,43 +1,46 @@
+{% from "ikon.html" import ikon %}
 <!DOCTYPE html>
 <html lang="id" data-tema="terang">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
     <title>{% block judul %}Perencana Rute{% endblock %} · JakaRoute</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚆</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%231c1c1c'/%3E%3Cpath d='M9 22 C 12 10, 20 22, 23 10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='10' r='3.6' fill='%23f95d22'/%3E%3C/svg%3E">
     <script>
         (function () {
             var dariAlamat = new URLSearchParams(window.location.search).get("tema");
             if (dariAlamat === "terang" || dariAlamat === "gelap") localStorage.setItem("jakaroute-tema", dariAlamat);
             var tersimpan = localStorage.getItem("jakaroute-tema");
             var gelapSistem = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-            document.documentElement.setAttribute("data-tema", tersimpan || (gelapSistem ? "gelap" : "terang"));
+            var tema = tersimpan || (gelapSistem ? "gelap" : "terang");
+            document.documentElement.setAttribute("data-tema", tema);
+            document.querySelector('meta[name="theme-color"]').content = tema === "gelap" ? "#191919" : "#ffffff";
         })();
     </script>
-    {% block kepala_tambahan %}{% endblock %}
+    <link rel="preload" href="{{ url_for('static', filename='huruf/plus-jakarta-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ alamat_statis('css/tampilan.css') }}">
+    {% block kepala_tambahan %}{% endblock %}
 </head>
-<body>
+<body class="{% block kelas_badan %}{% endblock %}">
+    {% set MENU = [("tampilkan_perencana", "Rute", "rute"), ("tampilkan_evaluasi", "Evaluasi", "grafik"), ("tampilkan_tentang", "Tentang", "info")] %}
     <header class="navigasi">
         <div class="navigasi-isi">
-            <a class="merek" href="{{ url_for('tampilkan_perencana') }}">
-                <span class="merek-ikon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" width="28" height="28"><rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" opacity="0.18"/><path d="M8 22 C 12 10, 20 22, 24 10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="8" cy="22" r="3" fill="currentColor"/><circle cx="24" cy="10" r="3" fill="currentColor"/></svg>
-                </span>
-                <span class="merek-teks"><strong>JakaRoute</strong></span>
+            <a class="merek" href="{{ url_for('tampilkan_perencana') }}" aria-label="JakaRoute, halaman utama">
+                <svg class="merek-ikon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect class="merek-kotak" width="32" height="32" rx="10"/><path class="merek-garis" d="M9 22 C 12 10, 20 22, 23 10"/><circle class="merek-awal" cx="9" cy="22" r="2.6"/><circle class="merek-akhir" cx="23" cy="10" r="3.4"/></svg>
+                <strong>JakaRoute</strong>
             </a>
             <nav class="menu-navigasi" aria-label="Menu utama">
-                <a href="{{ url_for('tampilkan_perencana') }}" class="{{ 'aktif' if request.endpoint == 'tampilkan_perencana' }}" {{ 'aria-current=page' if request.endpoint == 'tampilkan_perencana' }}>Perencana Rute</a>
-                <a href="{{ url_for('tampilkan_evaluasi') }}" class="{{ 'aktif' if request.endpoint == 'tampilkan_evaluasi' }}" {{ 'aria-current=page' if request.endpoint == 'tampilkan_evaluasi' }}>Evaluasi</a>
-                <a href="{{ url_for('tampilkan_tentang') }}" class="{{ 'aktif' if request.endpoint == 'tampilkan_tentang' }}" {{ 'aria-current=page' if request.endpoint == 'tampilkan_tentang' }}>Tentang JakaRoute</a>
-                <button type="button" class="tombol-tema" id="tombol-tema" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
-                    <span class="ikon-tema-terang" aria-hidden="true">☀</span><span class="ikon-tema-gelap" aria-hidden="true">☾</span>
-                </button>
+                {% for tujuan, label, gambar in MENU %}<a href="{{ url_for(tujuan) }}" class="{{ 'aktif' if request.endpoint == tujuan }}" {{ 'aria-current=page' if request.endpoint == tujuan }}>{{ ikon(gambar, 21) }}<span>{{ label }}</span></a>
+                {% endfor %}
             </nav>
+            <button type="button" class="tombol-tema" id="tombol-tema" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+                <span class="ikon-tema-terang">{{ ikon("terang") }}</span><span class="ikon-tema-gelap">{{ ikon("gelap") }}</span>
+            </button>
         </div>
     </header>
 
-    <main class="konten-utama {% block kelas_konten %}{% endblock %}">
+    <main class="konten-utama">
         {% block konten %}{% endblock %}
     </main>
 

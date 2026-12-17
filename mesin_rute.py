@@ -61,6 +61,7 @@ JARAK_TARIF_MINIMUM_OJEK_KM = 4.0
 PENGALI_PENALTI_ALTERNATIF = 1.6
 PENGALI_OJEK_ANGKUTAN_UMUM = 2.0
 JUMLAH_PERCOBAAN_ALTERNATIF = 5
+BATAS_LABEL_RUTE = 2
 BATAS_WAKTU_ALTERNATIF = 1.5
 DATA_LINE_AKSES = {
     LINE_OJEK: {"nama": "Ojek online", "moda": "OJEK", "warna": "#00880f", "faktor_kepadatan": 0.0, "headway_menit": {"sibuk": 8, "normal": 8, "malam": 10}, "profil_kemacetan": PROFIL_JALAN_RAYA},
@@ -1235,6 +1236,8 @@ def susun_segmen_peta(langkah_detail):
         tujuan = graf["simpul"][jalur["tujuan"]]
         koordinat = koordinat_jalur(jalur, asal, tujuan)
         segmen.append({
+            "asal": jalur["asal"],
+            "tujuan": jalur["tujuan"],
             "line": jalur["line"],
             "moda": jalur["moda"],
             "warna": graf["line"][jalur["line"]]["warna"],
@@ -1701,19 +1704,11 @@ def rute_alternatif(asal, tujuan, jam, prioritas_aktif="seimbang", ramah_disabil
         "Paling sepi": lambda item: item["kepadatan"]["persen"],
         "Sedikit transit": lambda item: item["transit"],
     }
-    for item in daftar:
-        item["label"] = []
     angkutan_umum = None
-    if len(daftar) > 1:
-        for label, fungsi in ukuran.items():
-            nilai_terbaik = min(fungsi(item) for item in daftar)
-            if sum(1 for item in daftar if fungsi(item) == nilai_terbaik) < len(daftar):
-                for item in daftar:
-                    if fungsi(item) == nilai_terbaik:
-                        item["label"].append(label)
     for item in daftar:
-        if item.pop("wajib"):
-            item["label"].append("Angkutan umum")
+        wajib = item.pop("wajib")
+        item["label"] = ["Angkutan umum"] if wajib else []
+        if wajib:
             angkutan_umum = item
     daftar.sort(key=lambda item: item["waktu_menit"])
     aktif = next((item for item in daftar if prioritas_aktif in item["prioritas"]), None)
@@ -1722,6 +1717,12 @@ def rute_alternatif(asal, tujuan, jam, prioritas_aktif="seimbang", ramah_disabil
     if any(item not in terpilih for item in penting):
         lainnya = [item for item in daftar if item not in penting][:max(0, batas - len(penting))]
         terpilih = [item for item in daftar if item in penting or item in lainnya]
+    if len(terpilih) > 1:
+        for label, fungsi in ukuran.items():
+            nilai_terbaik = min(fungsi(item) for item in terpilih)
+            terbaik = [item for item in terpilih if fungsi(item) == nilai_terbaik]
+            if len(terbaik) == 1 and len(terbaik[0]["label"]) < BATAS_LABEL_RUTE:
+                terbaik[0]["label"].append(label)
     for item in terpilih:
         item["aktif"] = item is aktif
         item["label_prioritas"] = [PRESET_PRIORITAS[kode]["label"] for kode in item["prioritas"]]

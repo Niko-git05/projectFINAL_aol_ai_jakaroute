@@ -1,6 +1,15 @@
 const JakaRoute = (() => {
     const NAMA_MODA_SINGKAT = { KRL: "KRL", MRT: "MRT", LRT: "LRT", TJ: "TJ", JALAN: "Jalan" };
-    const IKON_MODA = { KRL: "🚆", MRT: "🚇", LRT: "🚈", TJ: "🚌", JALAN: "🚶", OJEK: "🛵", TEMPAT: "📍" };
+    const gambarIkon = (isi) => `<svg class="ikon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">${isi}</svg>`;
+    const IKON_MODA = {
+        KRL: gambarIkon('<rect x="5" y="3" width="14" height="14.5" rx="3.5"/><path d="M5 11h14M12 3v8M8.5 14.3h.01M15.5 14.3h.01M8.5 17.5 6.5 21M15.5 17.5l2 3.5"/>'),
+        MRT: gambarIkon('<path d="M5 17.5V10a7 7 0 0 1 14 0v7.5z"/><path d="M8 12V9.6a4 4 0 0 1 8 0V12zM8.5 14.8h.01M15.5 14.8h.01M3.5 21h17"/>'),
+        LRT: gambarIkon('<rect x="6" y="5" width="12" height="12.5" rx="3"/><path d="M9.5 2.5h5M12 2.5V5M6 11.5h12M9 14.5h.01M15 14.5h.01M9 17.5 7.5 21M15 17.5l1.5 3.5"/>'),
+        TJ: gambarIkon('<rect x="4.5" y="3.5" width="15" height="14.5" rx="3"/><path d="M4.5 12h15M8 15.2h.01M16 15.2h.01M7 18v2.5M17 18v2.5M2.5 8v3M21.5 8v3"/>'),
+        JALAN: gambarIkon('<circle cx="13" cy="4" r="1.6"/><path d="m10 21 2-6-2.5-2.5L11 8l3 2.5 3 .8M14 21l-.8-4.5-1.2-1.5M11 8 8 9.8 7 13"/>'),
+        OJEK: gambarIkon('<circle cx="6" cy="17" r="3"/><circle cx="18.5" cy="17" r="2.5"/><path d="M9 17h4.5l3-6H19M14 6h2.5l2 8.5M4 11h6.5l2 3"/>'),
+        TUJUAN: gambarIkon('<path d="M6 21V4M6 4.5h11l-2.2 3.7L17 12H6"/>'),
+    };
     let dataJaringanJanji = null;
 
     function ambilTema() {
@@ -10,6 +19,7 @@ const JakaRoute = (() => {
     function aturTema(tema) {
         document.documentElement.setAttribute("data-tema", tema);
         localStorage.setItem("jakaroute-tema", tema);
+        document.querySelector('meta[name="theme-color"]').content = warnaCss("--latar-kartu");
         document.dispatchEvent(new CustomEvent("tema-berubah", { detail: { tema } }));
     }
 
@@ -87,31 +97,36 @@ const JakaRoute = (() => {
 
     function lencanaLevel(level) {
         const kelas = { Sepi: "lengang", Lengang: "lengang", Sedang: "sedang", Padat: "padat" }[level] || "lengang";
-        const ikon = { lengang: "●", sedang: "◆", padat: "▲" }[kelas];
-        return `<span class="lencana-padat ${kelas}"><span aria-hidden="true">${ikon}</span> ${amankanHtml(level)}</span>`;
+        return `<span class="lencana-padat ${kelas}">${amankanHtml(level)}</span>`;
     }
 
     function tingkatKepadatan(persen) {
-        if (persen >= 75) return { kelas: "padat", label: "Padat", ikon: "▲" };
-        if (persen >= 50) return { kelas: "sedang", label: "Sedang", ikon: "◆" };
-        return { kelas: "lengang", label: "Sepi", ikon: "●" };
-    }
-
-    function warnaKepadatan(persen) {
-        const tingkat = tingkatKepadatan(persen).kelas;
-        return warnaCss(`--status-${tingkat}`);
+        if (persen >= 75) return { kelas: "padat", label: "Padat" };
+        if (persen >= 50) return { kelas: "sedang", label: "Sedang" };
+        return { kelas: "lengang", label: "Sepi" };
     }
 
     function lencanaKepadatan(persen) {
         const tingkat = tingkatKepadatan(persen);
-        return `<span class="lencana-padat ${tingkat.kelas}" title="Indeks kepadatan ${persen}%"><span aria-hidden="true">${tingkat.ikon}</span> ${tingkat.label} ${Math.round(persen)}%</span>`;
+        return `<span class="lencana-padat ${tingkat.kelas}" title="Indeks kepadatan ${persen}%">${tingkat.label} ${Math.round(persen)}%</span>`;
     }
 
     function amankanHtml(teks) {
         return String(teks ?? "").replace(/[&<>"']/g, (huruf) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[huruf]));
     }
 
-    const IKON_KATEGORI = { mall: "🛍️", belanja: "🛒", kampus: "🎓", rumah_sakit: "🏥", wisata: "📍", transportasi: "✈️", kantor: "🏢", perumahan: "🏘️", osm: "🌐" };
+    const ikonKecil = (isi) => `<svg class="ikon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">${isi}</svg>`;
+    const IKON_KATEGORI = {
+        mall: ikonKecil('<path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.7 10.5V7a3.3 3.3 0 0 1 6.6 0v3.5"/>'),
+        belanja: ikonKecil('<path d="M3 4h2.5l2.3 11h10l2-8H6.3"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="16.5" cy="19" r="1.3"/>'),
+        kampus: ikonKecil('<path d="m2.5 9.5 9.5-4.5 9.5 4.5-9.5 4.5z"/><path d="M6.5 11.8V17c3 2.2 8 2.2 11 0v-5.2"/>'),
+        rumah_sakit: ikonKecil('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'),
+        wisata: ikonKecil('<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>'),
+        transportasi: ikonKecil('<path d="M10 14 3 11.5v-2l7 1V5.2a2 2 0 0 1 4 0v5.3l7-1v2L14 14v4l2 1.5V21l-4-1-4 1v-1.5l2-1.5z"/>'),
+        kantor: ikonKecil('<rect x="5.5" y="3.5" width="13" height="17" rx="2"/><path d="M9.5 8h.01M14.5 8h.01M9.5 12h.01M14.5 12h.01M10.5 20.5V16h3v4.5"/>'),
+        perumahan: ikonKecil('<path d="m3.5 11.5 8.5-7.5 8.5 7.5M6 9.8V20h12V9.8M10.2 20v-5.5h3.6V20"/>'),
+        osm: ikonKecil('<path d="M12 21.5S5 15.2 5 10a7 7 0 0 1 14 0c0 5.2-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.4"/>'),
+    };
     const JUMLAH_SARAN = 3;
     const NAMA_HARI = { senin: "Senin", selasa: "Selasa", rabu: "Rabu", kamis: "Kamis", jumat: "Jumat", sabtu: "Sabtu", minggu: "Minggu" };
     let daftarTitikJanji = null;
@@ -160,7 +175,7 @@ const JakaRoute = (() => {
 
     function ikonTitik(titik) {
         if (titik.jenis === "simpul") return `<span class="titik-moda moda-${titik.moda}" aria-hidden="true"></span>`;
-        return `<span class="ikon-tempat" aria-hidden="true">${IKON_KATEGORI[titik.kategori] || "📍"}</span>`;
+        return IKON_KATEGORI[titik.kategori] || IKON_KATEGORI.osm;
     }
 
     function infoTitik(titik) {
@@ -428,8 +443,8 @@ const JakaRoute = (() => {
     document.addEventListener("tema-berubah", aturDefaultGrafik);
 
     return {
-        NAMA_MODA_SINGKAT, IKON_MODA, ambilTema, warnaCss, ambilJson, kirimJson, ambilJaringan,
-        NAMA_HARI, kategoriHari, formatJam, labelPeriode, formatRupiah, formatAngka, formatMenit, formatDurasi, lencanaLevel, tingkatKepadatan, warnaKepadatan,
+        NAMA_MODA_SINGKAT, IKON_MODA, gambarIkon, ambilTema, warnaCss, ambilJson, kirimJson, ambilJaringan,
+        NAMA_HARI, kategoriHari, formatJam, labelPeriode, formatRupiah, formatAngka, formatMenit, formatDurasi, lencanaLevel, tingkatKepadatan,
         lencanaKepadatan, amankanHtml, buatPilihSimpul, ambilDaftarTitik, titikDariKodeOsm, IKON_KATEGORI, unduhTeks, keCsv, keMarkdown, salinTeks,
         tampilkanNotifikasi, gayaGrafik, aturDefaultGrafik, bacaParameterUrl,
     };

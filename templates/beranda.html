@@ -1,48 +1,97 @@
 {% extends "dasar.html" %}
+{% from "ikon.html" import ikon %}
 
 {% block judul %}Perencana Rute{% endblock %}
 
 {% block kepala_tambahan %}
 <link rel="preconnect" href="https://server.arcgisonline.com">
 <link rel="preconnect" href="https://services.arcgisonline.com">
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{{ alamat_statis('css/perencana.css') }}">
 {% endblock %}
 
+{% block kelas_badan %}halaman-peta{% endblock %}
+
 {% block konten %}
-<section class="pembuka">
-    <h1>Jabodetabek luas. Jalanmu nggak harus ribet.</h1>
-    <p class="teks-kedua">KRL, MRT, LRT, sampai TransJakarta dalam satu rute. Pilih tujuanmu, JakaRoute carikan jalan yang lebih cepat, hemat, atau sepi.</p>
+<section class="area-peta" aria-label="Peta jaringan transportasi">
+    <div id="peta" class="peta"></div>
+    <div class="kontrol-peta">
+        <div class="pilih-peta" id="pilih-peta" role="group" aria-label="Jenis peta">
+            <button type="button" data-peta="standar">{{ ikon("standar") }}<span>Standar</span></button>
+            <button type="button" data-peta="jalan">{{ ikon("jalan") }}<span>Jalan</span></button>
+            <button type="button" data-peta="satelit">{{ ikon("satelit") }}<span>Satelit</span></button>
+            <button type="button" data-peta="kemacetan">{{ ikon("kemacetan") }}<span>Kemacetan</span></button>
+        </div>
+        <div class="lapisan-peta" id="lapisan-peta">
+            <button type="button" class="tombol-lapisan" id="tombol-lapisan" aria-expanded="false" aria-controls="panel-lapisan">{{ ikon("lapisan") }}<span>Lapisan</span></button>
+            <div class="panel-lapisan" id="panel-lapisan" hidden>
+                <div id="tempat-saring"></div>
+                <label><input type="checkbox" id="tampil-ai" checked> Rute JakaRoute</label>
+                <label><input type="checkbox" id="tampil-baseline"> Rute standar</label>
+                <label><input type="checkbox" id="tampil-jaringan" checked> Jaringan</label>
+                <label><input type="checkbox" id="tampil-tempat" checked> Tempat</label>
+                <label><input type="checkbox" id="tampil-cuaca" checked> Efek cuaca</label>
+                <details class="legenda-peta">
+                    <summary>Keterangan warna</summary>
+                    <div id="legenda-peta"></div>
+                </details>
+                <p class="catatan-kecil">Klik peta untuk memilih titik mana pun.</p>
+            </div>
+        </div>
+        <div class="saring-moda" id="saring-moda" role="group" aria-label="Titik yang ditampilkan">
+            {% for kode, nama in [("KRL", "KRL"), ("MRT", "MRT"), ("LRT", "LRT"), ("TJ", "TransJakarta"), ("TJB", "Transjabodetabek")] %}<button type="button" data-moda="{{ kode }}" aria-pressed="true"><span class="titik-moda moda-{{ kode }}" aria-hidden="true"></span>{{ nama }}</button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="cuaca" id="cuaca" hidden>
+        <button type="button" class="tombol-cuaca" id="tombol-cuaca" aria-expanded="false" aria-controls="panel-cuaca">
+            <span id="ikon-cuaca"></span>
+            <strong id="suhu-cuaca"></strong>
+            <span class="teks-cuaca"><span id="kondisi-cuaca"></span><small id="wilayah-cuaca"></small></span>
+        </button>
+        <div class="panel-cuaca" id="panel-cuaca" hidden></div>
+    </div>
 </section>
 
-<section class="tata-perencana">
-    <aside class="kartu panel-kontrol" aria-label="Panel kontrol rute">
+<div class="panel-perencana" id="panel-perencana">
+    <button type="button" class="ringkas-isian" id="ringkas-isian" aria-expanded="false" aria-controls="bagian-isian" hidden>
+        <span class="isi-ringkas"><strong id="ringkas-rute"></strong><span id="ringkas-waktu"></span></span>
+        <span class="tanda-ubah">{{ ikon("ubah", 16) }}<span id="teks-ubah">Ubah</span></span>
+    </button>
+
+    <section class="bagian-isian" id="bagian-isian" aria-label="Isian perjalanan">
+        <div class="pembuka">
+            <h1>Jabodetabek luas. Jalanmu nggak harus ribet.</h1>
+            <p class="teks-kedua">KRL, MRT, LRT, sampai TransJakarta dalam satu rute. Pilih tujuanmu, JakaRoute carikan jalan yang lebih cepat, hemat, atau sepi.</p>
+        </div>
         <form id="form-rute" autocomplete="off">
             <div class="grup-asal-tujuan">
                 <div class="kepala-label">
                     <span class="catatan-kecil">Rute perjalanan</span>
-                    <button type="button" class="tombol-teks" id="tombol-lokasi-saya" title="Gunakan lokasi GPS saat ini">📍 Lokasi saya</button>
+                    <button type="button" class="tombol-teks" id="tombol-lokasi-saya" title="Gunakan lokasi GPS saat ini">{{ ikon("lokasi", 16) }}<span>Lokasi saya</span></button>
                 </div>
                 <div class="kotak-rute-gmaps">
                     <div class="daftar-input-gmaps">
                         <div class="baris-rute-gmaps baris-asal">
                             <span class="ikon-jalur-gmaps" aria-hidden="true"><span class="titik-asal-gmaps"></span></span>
                             <div class="pilih-simpul" data-target="asal">
-                                <input id="input-asal" class="isian isian-gmaps" type="text" placeholder="Titik awal… Contoh: Mall Alam Sutera" aria-label="Dari" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                                <input id="input-asal" class="isian isian-gmaps" type="text" placeholder="Contoh: Mall Alam Sutera" aria-label="Dari" role="combobox" aria-expanded="false" aria-autocomplete="list">
                                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
                             </div>
                         </div>
                         <ol class="daftar-singgah-rute" id="daftar-singgah" aria-label="Tujuan tambahan"></ol>
                         <div class="baris-rute-gmaps baris-tujuan">
                             <span class="ikon-jalur-gmaps akhir" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2C7.86 2 4.5 5.36 4.5 9.5c0 5.4 6.3 11.7 7.02 12.4a.68.68 0 0 0 .96 0c.72-.7 7.02-7 7.02-12.4C19.5 5.36 16.14 2 12 2z" fill="#ea4335"/><circle cx="12" cy="9.5" r="2.8" fill="#ffffff"/></svg>
+                                <span class="titik-tujuan-gmaps"></span>
                             </span>
                             <div class="pilih-simpul" data-target="tujuan">
-                                <input id="input-tujuan" class="isian isian-gmaps" type="text" placeholder="Tujuan akhir… Contoh: Summarecon Mall Bekasi" aria-label="Ke" role="combobox" aria-expanded="false" aria-autocomplete="list">
+                                <input id="input-tujuan" class="isian isian-gmaps" type="text" placeholder="Contoh: Summarecon Mall Bekasi" aria-label="Ke" role="combobox" aria-expanded="false" aria-autocomplete="list">
                                 <ul class="daftar-pilihan" role="listbox" hidden></ul>
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="tombol-tukar" id="tombol-tukar" title="Balik urutan perjalanan" aria-label="Balik urutan perjalanan">⇅</button>
+                    <button type="button" class="tombol-tukar" id="tombol-tukar" title="Balik urutan perjalanan" aria-label="Balik urutan perjalanan">{{ ikon("tukar") }}</button>
                 </div>
                 <div class="baris-aksi-tujuan">
                     <button type="button" class="tombol-tambah-gmaps" id="tombol-tambah-singgah">
@@ -69,7 +118,7 @@
                     <div class="baris-waktu">
                         <span id="label-tanggal">Tanggal</span>
                         <div class="pilih-tanggal" id="kalender">
-                        <button type="button" class="isian tombol-kalender" id="tombol-kalender" aria-labelledby="label-tanggal teks-tanggal" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-kalender"><span aria-hidden="true">📅</span> <span class="teks-tanggal" id="teks-tanggal"></span></button>
+                        <button type="button" class="isian tombol-kalender" id="tombol-kalender" aria-labelledby="label-tanggal teks-tanggal" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-kalender">{{ ikon("kalender") }} <span class="teks-tanggal" id="teks-tanggal"></span></button>
                         <div class="panel-kalender" id="panel-kalender" role="dialog" aria-label="Pilih tanggal" hidden></div>
                         <select id="pilih-tanggal" hidden>
                             {% for item in daftar_tanggal %}<option value="{{ item.tanggal }}" data-hari="{{ item.hari }}" data-kategori="{{ item.kategori }}" data-libur="{{ item.libur }}" data-teks="{{ item.teks }}">{{ item.label }}</option>
@@ -78,8 +127,9 @@
                         </div>
                         <span id="label-jam">Jam</span>
                         <div class="pilih-tanggal" id="pemilih-jam">
-                        <button type="button" class="isian tombol-kalender tombol-jam" aria-labelledby="label-jam teks-jam" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-jam"><span aria-hidden="true">🕒</span> <span class="teks-tanggal teks-jam" id="teks-jam"></span></button>
+                        <button type="button" class="isian tombol-kalender tombol-jam" aria-labelledby="label-jam teks-jam" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-jam">{{ ikon("jam") }} <span class="teks-tanggal teks-jam" id="teks-jam"></span></button>
                         <div class="panel-kalender panel-jam" id="panel-jam" role="dialog" aria-label="Pilih jam berangkat" hidden></div>
+                        <p class="keterangan-jam catatan-kecil"></p>
                         <input type="hidden" id="pilih-jam">
                         </div>
                     </div>
@@ -95,100 +145,57 @@
             <label class="saklar">
                 <input type="checkbox" id="saklar-ramah">
                 <span class="saklar-jalur" aria-hidden="true"></span>
-                <span>Ramah disabilitas <span class="catatan-kecil">(hindari tangga &amp; jembatan penyeberangan)</span></span>
+                <span>Ramah disabilitas <span class="catatan-kecil blok">Hindari tangga dan jembatan penyeberangan.</span></span>
             </label>
 
-            <div class="status-memuat" id="status-memuat" role="status" aria-live="polite" hidden>
-                <span class="spinner-kecil" aria-hidden="true"></span>
-                <span>Menyusun rute terbaik…</span>
-            </div>
-            <p class="pesan-error" id="pesan-error" role="alert" hidden></p>
         </form>
-    </aside>
-
-    <section class="kartu area-peta" aria-label="Peta jaringan transportasi">
-        <div class="kontrol-peta">
-            <div class="pilih-peta" id="pilih-peta" role="group" aria-label="Jenis peta">
-                <button type="button" data-peta="standar"><span aria-hidden="true">🗺️</span> Standar</button>
-                <button type="button" data-peta="jalan"><span aria-hidden="true">🛣️</span> Jalan</button>
-                <button type="button" data-peta="satelit"><span aria-hidden="true">🛰️</span> Satelit</button>
-                <button type="button" data-peta="kemacetan"><span aria-hidden="true">🚦</span> Kemacetan</button>
-            </div>
-            <label><input type="checkbox" id="tampil-baseline"> Rute standar</label>
-            <label><input type="checkbox" id="tampil-ai" checked> Rute JakaRoute</label>
-            <label><input type="checkbox" id="tampil-jaringan" checked> Jaringan</label>
-            <label><input type="checkbox" id="tampil-tempat" checked> Tempat</label>
-            <span class="catatan-kecil">Klik peta untuk memilih titik mana pun</span>
-        </div>
-        <div id="peta" class="peta"></div>
     </section>
-</section>
 
-<section id="hasil" class="hasil" hidden aria-live="polite">
-    <div class="lencana-ml" id="lencana-ml"></div>
-
-    <section id="pilihan-rute" class="pilihan-rute" aria-label="Pilihan rute" hidden></section>
-
-    <section id="kartu-optimasi" class="grid-kpi" aria-label="Hasil pengaturan urutan" hidden></section>
-
-    <article class="kartu ringkasan-hasil" id="ringkasan-hasil"></article>
-
-    <article class="kartu">
-        <div class="kepala-kartu">
-            <h2 id="judul-tabel-perjalanan">Rincian perjalanan</h2>
-            <span class="catatan-kecil" id="info-tabel-perjalanan"></span>
-        </div>
-        <div class="tabel-gulir"><table class="tabel tabel-urutan" id="tabel-perjalanan"></table></div>
-    </article>
-
-    <div class="pilihan-chip pilihan-tahap" id="pilihan-tahap" role="tablist" aria-label="Pilih tahap perjalanan" hidden></div>
-
-    <div class="grid-dua" id="grid-detail">
-        <article class="kartu">
-            <h2>Dibanding rute standar</h2>
-            <p class="catatan-kecil">Rute standar = jarak terpendek, tanpa memperhitungkan jam sibuk dan kepadatan.</p>
-            <div class="tabel-gulir"><table class="tabel tabel-banding" id="tabel-banding"></table></div>
-        </article>
-        <article class="kartu">
-            <div class="kepala-tab">
-                <h2>Langkah perjalanan</h2>
-                <div class="tab-mini" role="tablist">
-                    <button type="button" role="tab" class="aktif" data-langkah="ai" aria-selected="true">JakaRoute</button>
-                    <button type="button" role="tab" data-langkah="baseline" aria-selected="false">Rute standar</button>
-                </div>
-            </div>
-            <ol class="linimasa" id="linimasa"></ol>
-        </article>
+    <div class="status-memuat" id="status-memuat" role="status" aria-live="polite" hidden>
+        <span class="spinner-kecil" aria-hidden="true"></span>
+        <span>Menyusun rute terbaik…</span>
     </div>
-</section>
+    <p class="pesan-error" id="pesan-error" role="alert" hidden></p>
 
-<section class="grid-fitur" aria-label="Keunggulan JakaRoute">
-    <article class="kartu kartu-fitur">
-        <span class="ikon-fitur" aria-hidden="true">🗺️</span>
-        <h3>Dari pintu ke pintu se-Jabodetabek</h3>
-        <p>Cari mall, kampus, kantor, atau alamat. JakaRoute menambahkan ojek atau jalan kaki ke stasiun/halte terdekat, lalu menyambungkan KRL, MRT, LRT, dan bus.</p>
-    </article>
-    <article class="kartu kartu-fitur">
-        <span class="ikon-fitur" aria-hidden="true">📈</span>
-        <h3>Prediksi kepadatan dengan machine learning</h3>
-        <p>Model gradient boosting memperkirakan waktu tempuh dan kepadatan tiap ruas.{% if status_live.dikonfigurasi %} Kalau berangkat sekarang, lalu lintas jalan diambil live dari TomTom.{% endif %}</p>
-    </article>
-    <article class="kartu kartu-fitur">
-        <span class="ikon-fitur" aria-hidden="true">🧭</span>
-        <h3>Beberapa pilihan rute &amp; banyak tujuan</h3>
-        <p>Bandingkan rute tercepat, termurah, dan paling sepi. Mau mampir ke beberapa tempat? Biarkan JakaRoute mengatur urutan paling cepat.</p>
-    </article>
-    <article class="kartu kartu-fitur">
-        <span class="ikon-fitur" aria-hidden="true">🏙️</span>
-        <h3>Mendukung SDG #11</h3>
-        <p>Membantu warga kota penyangga dan pusat Jakarta memakai transportasi umum yang lebih nyaman dan inklusif (Target 11.2).</p>
-    </article>
-</section>
+    <section id="hasil" class="hasil" aria-label="Hasil rute" hidden>
+        <p class="khusus-pembaca" id="kabar-hasil" role="status"></p>
+        <div class="lencana-ml" id="lencana-ml"></div>
+        <section id="pilihan-rute" class="pilihan-rute" aria-label="Pilihan rute" hidden></section>
+        <section class="ringkasan-hasil" id="ringkasan-hasil" aria-label="Ringkasan"></section>
+        <section class="pilihan-tahap" id="pilihan-tahap" aria-label="Tahap perjalanan" hidden></section>
+        <aside class="panel-detail di-hasil" id="panel-detail" aria-label="Detail perjalanan">
+            <header class="kepala-detail" id="kepala-detail"></header>
+            <div class="kartu-hitam" id="kartu-angka"></div>
+            <section class="detail-rute" id="detail-rute" aria-label="Detail rute">
+                <div class="tab-detail" id="tab-detail" role="tablist" aria-label="Detail rute">
+                    <button type="button" role="tab" id="tab-langkah" data-detail="langkah" aria-controls="detail-langkah">Langkah</button>
+                    <button type="button" role="tab" id="tab-banding" data-detail="banding" aria-controls="detail-banding">Perbandingan</button>
+                    <button type="button" role="tab" id="tab-alasan" data-detail="alasan" aria-controls="detail-alasan">Kenapa rute ini?</button>
+                </div>
+                <div id="detail-langkah" role="tabpanel" aria-labelledby="tab-langkah">
+                    <div class="pilih-langkah" id="pilih-langkah" role="group" aria-label="Langkah untuk rute">
+                        <button type="button" data-langkah="ai" aria-pressed="true">JakaRoute</button>
+                        <button type="button" data-langkah="baseline" aria-pressed="false">Rute standar</button>
+                    </div>
+                    <ol class="linimasa" id="linimasa"></ol>
+                </div>
+                <div id="detail-banding" role="tabpanel" aria-labelledby="tab-banding" hidden>
+                    <p class="catatan-kecil">Rute standar adalah jarak terpendek, tanpa memperhitungkan jam sibuk dan kepadatan.</p>
+                    <table class="tabel tabel-banding" id="tabel-banding"></table>
+                    <div id="kepadatan-lin"></div>
+                </div>
+                <div id="detail-alasan" role="tabpanel" aria-labelledby="tab-alasan" hidden></div>
+            </section>
+        </aside>
+    </section>
+</div>
 {% endblock %}
 
 {% block skrip_tambahan %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="{{ alamat_statis('js/peta.js') }}"></script>
+<script src="{{ alamat_statis('js/efek_cuaca.js') }}"></script>
+<script src="{{ alamat_statis('js/cuaca.js') }}"></script>
 <script src="{{ alamat_statis('js/kalender.js') }}"></script>
 <script src="{{ alamat_statis('js/pemilih_jam.js') }}"></script>
 <script src="{{ alamat_statis('js/perencana.js') }}"></script>

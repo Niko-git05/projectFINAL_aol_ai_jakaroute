@@ -1,6 +1,6 @@
 # Hasil Evaluasi JakaRoute (Bab 4 Laporan)
 
-Dibangkitkan otomatis oleh `python skrip/jalankan_evaluasi.py` pada 2026-12-16. Jaringan: 172 simpul, 237 ruas, v_max = 55.3 km/jam. Semua angka memakai data simulasi Jabodetabek. Biaya tiap segmen berasal dari prediksi machine learning (aktif).
+Dibangkitkan otomatis oleh `python skrip/jalankan_evaluasi.py` pada 2026-12-17. Jaringan: 172 simpul, 236 ruas, v_max = 55.3 km/jam. Semua angka memakai data simulasi Jabodetabek. Biaya tiap segmen berasal dari prediksi machine learning (aktif).
 
 ## 4.1 Desain pengujian
 
@@ -17,18 +17,18 @@ Rute baseline dinilai ulang dengan metrik yang sama (waktu termasuk tunggu, tari
 | Kode | Skenario | Hari & jam | Prioritas | Waktu B → AI | Hemat waktu | Tarif B → AI | Transit B → AI | Kenyamanan B → AI | Efisiensi f | Optimalitas A\* | Ekspansi A\*/UCS |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | S01 | Bogor → Blok M BCA | Hari kerja 07:30 | Seimbang | 2 jam 37 menit → 2 jam 37 menit | 0,0% | Rp3.500 → Rp3.500 | 0 → 0 | 35,2 → 35,2 | 0,0% | 100,00% | 92 / 106 |
-| S02 | Bekasi → Blok M BCA | Hari kerja 07:30 | Seimbang | 1 jam 26 menit → 1 jam 26 menit | 0,0% | Rp3.500 → Rp3.500 | 0 → 0 | 35,6 → 35,6 | 0,0% | 100,00% | 54 / 74 |
+| S02 | Bekasi → Blok M BCA | Hari kerja 07:30 | Seimbang | 1 jam 29 menit → 1 jam 29 menit | 0,0% | Rp3.500 → Rp3.500 | 0 → 0 | 36,2 → 36,2 | 0,0% | 100,00% | 64 / 85 |
 | S03 | Depok → Tanah Abang | Hari kerja 07:30 | Seimbang | 1 jam 19 menit → 1 jam 19 menit | 0,0% | Rp4.000 → Rp4.000 | 1 → 1 | 16,0 → 16,0 | 0,0% | 100,00% | 75 / 81 |
 | S04 | Tebet → Sudirman | Hari kerja 07:30 | Paling sepi | 33 menit → 33 menit | 0,0% | Rp3.000 → Rp3.000 | 1 → 1 | 8,1 → 8,1 | 0,0% | 100,00% | 60 / 64 |
 | S05 | Bogor → Blok M BCA | Hari kerja 12:00 | Seimbang | 1 jam 53 menit → 1 jam 53 menit | 0,0% | Rp3.500 → Rp3.500 | 0 → 0 | 57,0 → 57,0 | 0,0% | 100,00% | 58 / 73 |
 | S06 | Depok → Jakarta Kota | Hari kerja 12:00 | Seimbang | 1 jam 6 menit → 1 jam 6 menit | 0,0% | Rp5.000 → Rp5.000 | 0 → 0 | 61,8 → 61,8 | 0,0% | 100,00% | 25 / 33 |
 | S07 | Jatinegara → Harmoni (TJ) | Hari kerja 17:30 | Seimbang | 1 jam 5 menit → 53 menit | 17,5% | Rp3.000 → Rp6.500 | 1 → 1 | 22,2 → 32,6 | 17,3% | 100,00% | 114 / 129 |
-| S08 | Blok M BCA → Bekasi | Hari kerja 17:30 | Seimbang | 1 jam 31 menit → 1 jam 31 menit | 0,0% | Rp3.500 → Rp3.500 | 0 → 0 | 30,2 → 30,2 | 0,0% | 100,00% | 153 / 203 |
+| S08 | Blok M BCA → Bekasi | Hari kerja 17:30 | Seimbang | 1 jam 37 menit → 1 jam 16 menit | 21,9% | Rp3.500 → Rp10.000 | 0 → 1 | 30,9 → 19,3 | 2,5% | 100,00% | 161 / 215 |
 | S09 | Pasar Senen → Sudirman ♿ | Hari kerja 17:30 | Seimbang | 59 menit → 41 menit | 30,5% | Rp3.500 → Rp3.000 | 1 → 1 | 28,0 → 27,9 | 57,1% | 100,00% | 27 / 36 |
 | S10 | Bogor → Blok M BCA | Hari kerja 21:00 | Seimbang | 1 jam 38 menit → 1 jam 38 menit | 0,0% | Rp3.500 → Rp3.500 | 0 → 0 | 72,2 → 72,2 | 0,0% | 100,00% | 30 / 37 |
 | S11 | Serpong → Bundaran HI Bank DKI | Hari kerja 07:30 | Seimbang | 1 jam 22 menit → 1 jam 22 menit | 0,0% | Rp8.000 → Rp8.000 | 2 → 2 | 21,2 → 21,2 | 0,0% | 100,00% | 36 / 45 |
 | S12 | Cibinong → Dukuh Atas BNI | Hari kerja 07:30 | Seimbang | 1 jam 56 menit → 1 jam 52 menit | 2,8% | Rp5.000 → Rp14.100 | 2 → 2 | 18,6 → 27,3 | 6,3% | 100,00% | 65 / 73 |
-| S13 | Kuningan (LRT) → Cikarang | Hari kerja 17:30 | Seimbang | 2 jam 6 menit → 1 jam 46 menit | 15,5% | Rp15.600 → Rp12.300 | 2 → 1 | 22,6 → 18,5 | 17,0% | 100,00% | 229 / 261 |
+| S13 | Kuningan (LRT) → Cikarang | Hari kerja 17:30 | Seimbang | 1 jam 46 menit → 1 jam 46 menit | 0,0% | Rp12.300 → Rp12.300 | 1 → 1 | 18,5 → 18,5 | 0,0% | 100,00% | 225 / 259 |
 | S14 | Tangerang → Harmoni (TJ) | Hari kerja 07:30 | Seimbang | 1 jam 17 menit → 1 jam 18 menit | -0,8% | Rp6.500 → Rp6.500 | 1 → 1 | 24,5 → 25,6 | 0,5% | 100,00% | 34 / 42 |
 | S15 | Tanjung Priok → Lebak Bulus Grab | Akhir pekan 12:00 | Seimbang | 2 jam 19 menit → 1 jam 36 menit | 31,3% | Rp13.000 → Rp16.000 | 3 → 2 | 34,8 → 37,8 | 34,4% | 100,00% | 150 / 179 |
 
@@ -39,39 +39,39 @@ Keterangan: B = rute konvensional (baseline). Kenyamanan = 100 − rata-rata kep
 | Metrik | Semua (15) | Jam sibuk | Di luar jam sibuk |
 |---|---:|---:|---:|
 | Jumlah skenario | 15 | 11 | 4 |
-| Rata-rata hemat waktu (menit) | 6,3 | 4,7 | 10,9 |
-| Rata-rata hemat waktu (%) | 6,5% | 6,0% | 7,8% |
-| Rata-rata penurunan kepadatan (%) | 1,6% | 1,8% | 1,1% |
-| Rata-rata efisiensi biaya f (%) | 8,8% | 8,9% | 8,6% |
-| Rata-rata selisih tarif (AI − B) | +Rp786 | +Rp800 | +Rp750 |
-| Rata-rata selisih transit (AI − B) | -0,13 | -0,09 | -0,25 |
+| Rata-rata hemat waktu (menit) | 6,5 | 4,8 | 10,9 |
+| Rata-rata hemat waktu (%) | 6,9% | 6,5% | 7,8% |
+| Rata-rata penurunan kepadatan (%) | 0,9% | 0,8% | 1,1% |
+| Rata-rata efisiensi biaya f (%) | 7,9% | 7,6% | 8,6% |
+| Rata-rata selisih tarif (AI − B) | +Rp1.440 | +Rp1.690 | +Rp750 |
+| Rata-rata selisih transit (AI − B) | +0,00 | +0,09 | -0,25 |
 | Optimalitas A\* minimum | 100,00% | 100,00% | 100,00% |
 | AI tidak lebih buruk dari baseline (biaya f) | 100,0% | 100,0% | 100,0% |
-| Rata-rata ekspansi A\* / UCS | 80,1 / 95,7 | 85,4 / 101,3 | 65,8 / 80,5 |
+| Rata-rata ekspansi A\* / UCS | 81,1 / 97,1 | 86,6 / 103,2 | 65,8 / 80,5 |
 | Rute AI berbeda dari baseline | 6 | 5 | 1 |
 
 ## 4.4 Analisis sensitivitas bobot heuristik w
 
 | w | Rata-rata ekspansi A\* | Rata-rata ekspansi UCS | Optimalitas rata-rata | Optimalitas minimum | Waktu A\* (ms) |
 |---:|---:|---:|---:|---:|---:|
-| 1 | 80,1 | 95,7 | 100,00% | 100,00% | 1,50 |
-| 1.25 | 75,7 | 95,7 | 100,00% | 100,00% | 1,45 |
-| 1.5 | 71,7 | 95,7 | 100,00% | 100,00% | 1,42 |
-| 2 | 64,2 | 95,7 | 100,00% | 100,00% | 1,24 |
-| 3 | 52,9 | 95,7 | 100,00% | 100,00% | 1,06 |
+| 1 | 81,1 | 97,1 | 100,00% | 100,00% | 2,86 |
+| 1.25 | 77,2 | 97,1 | 100,00% | 100,00% | 2,39 |
+| 1.5 | 72,5 | 97,1 | 100,00% | 100,00% | 2,14 |
+| 2 | 64,5 | 97,1 | 100,00% | 100,00% | 2,03 |
+| 3 | 52,9 | 97,1 | 100,00% | 100,00% | 1,69 |
 
 Waktu eksekusi (ms) bergantung pada perangkat. Nilai di atas diukur pada laptop pengembang dan hanya untuk perbandingan relatif.
 
 ## 4.5 Uji menyeluruh sampel acak pasangan asal–tujuan
 
-1.500 pasangan acak (benih 42) dari 29.412 pasangan simpul diuji pada 4 jam preset (prioritas Seimbang, hari kerja), total 6.000 perencanaan rute (81,3 detik).
+1.500 pasangan acak (benih 42) dari 29.412 pasangan simpul diuji pada 4 jam preset (prioritas Seimbang, hari kerja), total 6.000 perencanaan rute (102,8 detik).
 
 | Jam | Periode | Pasangan | AI ≤ baseline | A\* = UCS (optimal) | Optimalitas min. | Rute berbeda | Rata-rata hemat waktu | Rata-rata efisiensi f | Hemat maks. (mnt) | Ekspansi A\*/UCS | Pelanggaran admissible |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 07:30 | jam sibuk pagi | 1500 | 100,00% | 100,00% | 100,00% | 43,5% | 6,9% | 8,8% | 125,6 | 108,0 / 133,3 | 0 |
-| 12:00 | jam normal | 1500 | 100,00% | 100,00% | 100,00% | 41,3% | 6,4% | 9,1% | 87,8 | 98,0 / 132,5 | 0 |
-| 17:30 | jam sibuk sore | 1500 | 100,00% | 100,00% | 100,00% | 42,7% | 7,3% | 8,9% | 137,8 | 116,5 / 135,6 | 0 |
-| 21:00 | malam hari yang sepi | 1500 | 100,00% | 100,00% | 100,00% | 39,9% | 5,9% | 8,1% | 80,7 | 99,5 / 136,7 | 0 |
+| 07:30 | jam sibuk pagi | 1500 | 100,00% | 100,00% | 100,00% | 42,9% | 6,8% | 8,8% | 125,6 | 107,5 / 132,8 | 0 |
+| 12:00 | jam normal | 1500 | 100,00% | 100,00% | 100,00% | 40,6% | 6,4% | 9,0% | 87,8 | 97,7 / 132,1 | 0 |
+| 17:30 | jam sibuk sore | 1500 | 100,00% | 100,00% | 100,00% | 42,1% | 7,3% | 8,8% | 137,8 | 116,1 / 135,2 | 0 |
+| 21:00 | malam hari yang sepi | 1500 | 100,00% | 100,00% | 100,00% | 39,5% | 6,0% | 8,1% | 80,7 | 99,2 / 136,1 | 0 |
 
 Rata-rata hemat waktu di sini dihitung atas semua pasangan sampel, termasuk pasangan yang rutenya sama (hemat 0%), sehingga nilainya lebih kecil dari rata-rata skenario terpilih.
 
@@ -105,18 +105,18 @@ Log lengkap tiap rute tersedia di respons `/api/rute` (`log_iterasi`).
 ## 4.7 Penjelasan AI (XAI) per skenario
 
 - **S01** (Bogor → Blok M BCA, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 92 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S02** (Bekasi → Blok M BCA, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 54 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
+- **S02** (Bekasi → Blok M BCA, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 64 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S03** (Depok → Tanah Abang, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 75 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S04** (Tebet → Sudirman, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 60 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S05** (Bogor → Blok M BCA, 12:00): Pada pukul 12:00 (jam normal), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 58 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S06** (Depok → Jakarta Kota, 12:00): Pada pukul 12:00 (jam normal), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 25 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S07** (Jatinegara → Harmoni (TJ), 17:30): JakaRoute memilih lintasan yang lebih cepat ditempuh pada pukul 17:30 walaupun jaraknya 11.28 km (rute standar 10.17 km), lalu mengalihkan rute melalui TransJakarta Koridor 1 (transit di Dukuh Atas (TJ)) dengan penghematan waktu 11 menit.
-- **S08** (Blok M BCA → Bekasi, 17:30): Pada pukul 17:30 (jam sibuk sore), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 153 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
+- **S08** (Blok M BCA → Bekasi, 17:30): JakaRoute menghindari Transjabodetabek Bekasi–Blok M (via Tol) karena pada pukul 17:30 jalan tol sedang macet (waktu tempuh ×2.45, tertunda ±42 menit), lalu mengalihkan rute melalui MRT Lin Utara-Selatan, KRL Lin Cikarang (transit di Sudirman) dengan penghematan waktu 21 menit.
 - **S09** (Pasar Senen → Sudirman, 17:30): JakaRoute menghindari tangga dan jembatan penyeberangan (JPO) di Monas (TJ) karena mode ramah disabilitas aktif (jumlah tangga 8 → 1), lalu mengalihkan rute melalui KRL Lin Cikarang (via Pasar Senen), KRL Lin Cikarang (transit di Jatinegara) dengan penghematan waktu 18 menit.
 - **S10** (Bogor → Blok M BCA, 21:00): Pada pukul 21:00 (malam hari yang sepi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 30 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S11** (Serpong → Bundaran HI Bank DKI, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 36 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S12** (Cibinong → Dukuh Atas BNI, 07:30): JakaRoute menghindari transit di Manggarai pada pukul 07:30 karena kepadatannya mencapai 99%, lalu mengalihkan rute melalui LRT Jabodebek Lin Cibubur (transit di Citayam, Cikoko (LRT)) dengan penghematan waktu 3 menit.
-- **S13** (Kuningan (LRT) → Cikarang, 17:30): JakaRoute menghindari Transjabodetabek Bekasi–Blok M (via Tol) karena pada pukul 17:30 jalan tol sedang macet (waktu tempuh ×2.15, tertunda ±20 menit), lalu mengalihkan rute melalui LRT Jabodebek Lin Cibubur, KRL Lin Cikarang (transit di Sudirman) dengan penghematan waktu 20 menit.
+- **S13** (Kuningan (LRT) → Cikarang, 17:30): Pada pukul 17:30 (jam sibuk sore), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 225 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
 - **S14** (Tangerang → Harmoni (TJ), 07:30): JakaRoute menghindari melintas di Tangerang pada pukul 07:30 karena kepadatannya mencapai 80%, lalu mengalihkan rute melalui TransJakarta Koridor 8 (transit di Terminal Grogol (TJ)) dengan tambahan waktu 1 menit demi perjalanan yang lebih nyaman, skor kenyamanan +1.1 poin.
 - **S15** (Tanjung Priok → Lebak Bulus Grab, 12:00): JakaRoute menghindari transit di Semanggi / Benhil (TJ) pada pukul 12:00 karena kepadatannya mencapai 63%, lalu mengalihkan rute melalui KRL Lin Cikarang (transit di Kampung Bandan, Dukuh Atas BNI) dengan penghematan waktu 44 menit.
 
@@ -138,6 +138,6 @@ Batas atas teoretis akurasi level (rumus pola rata-rata diketahui persis): 84,7%
 
 ## 4.9 Pembahasan singkat
 
-- Pada jam sibuk, JakaRoute menghemat rata-rata **6,0%** waktu tempuh (±5 menit per perjalanan). Di luar jam sibuk penghematannya 7,8%, karena rute terpendek umumnya sudah cukup baik ketika jaringan sepi.
-- Weighted A\* dengan w = 1 selalu menemukan rute dengan biaya sama dengan UCS (optimalitas minimum 100,00%), sambil memperluas lebih sedikit keadaan (80,1 vs 95,7). Angka 100% ini adalah jaminan matematis (heuristik consistent) terhadap model biaya yang sama, bukan akurasi dunia nyata. Uji terhadap hari acak ada di `model/laporan_model.json`.
+- Pada jam sibuk, JakaRoute menghemat rata-rata **6,5%** waktu tempuh (±5 menit per perjalanan). Di luar jam sibuk penghematannya 7,8%, karena rute terpendek umumnya sudah cukup baik ketika jaringan sepi.
+- Weighted A\* dengan w = 1 selalu menemukan rute dengan biaya sama dengan UCS (optimalitas minimum 100,00%), sambil memperluas lebih sedikit keadaan (81,1 vs 97,1). Angka 100% ini adalah jaminan matematis (heuristik consistent) terhadap model biaya yang sama, bukan akurasi dunia nyata. Uji terhadap hari acak ada di `model/laporan_model.json`.
 - Rute JakaRoute berbeda dari rute terpendek pada 6 dari 15 skenario. Hal yang perlu diperhatikan (tarif, kepadatan, transit) dilaporkan apa adanya di tabel 4.2.
