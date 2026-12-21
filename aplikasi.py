@@ -160,6 +160,7 @@ def ringkas_perbandingan_ml(laporan_ml):
             "jenis": model.get("jenis", ""),
             "ml": "detik_latih" in model,
             "terpilih": model.get("terpilih", False),
+            "terpilih_waktu": model_waktu.get("terpilih", False),
             "akurasi": model["uji"]["akurasi_level"] * 100,
             "f1": model["uji"]["f1_makro"],
             "mae_waktu": model_waktu.get("uji", {}).get("mae_menit"),
@@ -171,32 +172,42 @@ def ringkas_perbandingan_ml(laporan_ml):
     terbaik = {
         "akurasi": max(item["akurasi"] for item in model_ml),
         "f1": max(item["f1"] for item in model_ml),
-        "mae_waktu": min(item["mae_waktu"] for item in model_ml),
-        "r2_waktu": max(item["r2_waktu"] for item in model_ml),
+        "mae_waktu": min(item["mae_waktu"] for item in model_ml if item["mae_waktu"] is not None),
+        "r2_waktu": max(item["r2_waktu"] for item in model_ml if item["r2_waktu"] is not None),
         "detik_latih": min(item["detik_latih"] for item in model_ml),
         "mikrodetik_prediksi": min(item["mikrodetik_prediksi"] for item in model_ml),
     }
-    terpilih = next((item for item in model_ml if item["terpilih"]), model_ml[0])
-    baris.sort(key=lambda item: not item["terpilih"])
-    pesaing = sorted((item for item in model_ml if item is not terpilih), key=lambda item: item["mae_waktu"])
-    kedua = pesaing[0] if pesaing else None
-    tercepat_latih = min(model_ml, key=lambda item: item["detik_latih"])
-    kesimpulan = f"{terpilih['nama']} dipakai karena galat validasi silangnya paling kecil: akurasi kepadatan {format_angka(terpilih['akurasi'], 1)}% dan meleset rata-rata {format_angka(terpilih['mae_waktu'], 2)} menit per segmen."
-    if kedua:
-        selisih = abs(terpilih["akurasi"] - kedua["akurasi"])
-        penilaian = "praktis setara" if selisih < 0.5 else "terpaut cukup jelas"
-        kesimpulan += f" Pesaing terdekatnya, {kedua['nama']}, berbeda {format_angka(selisih, 2)} poin akurasi, jadi keduanya {penilaian} pada data ini."
-    if tercepat_latih is not terpilih:
-        kesimpulan += f" {tercepat_latih['nama']} paling cepat dilatih ({format_angka(tercepat_latih['detik_latih'], 2)} detik vs {format_angka(terpilih['detik_latih'], 1)} detik), tetapi waktu latih tidak terasa oleh pengguna karena model hanya dilatih sekali."
-    return {"baris": baris, "terbaik": terbaik, "kesimpulan": kesimpulan, "terpilih": terpilih["nama"]}
+    baris.sort(key=lambda item: not (item["terpilih"] or item["terpilih_waktu"]))
+    padat = next(item for item in model_ml if item["terpilih"])
+    waktu = next(item for item in model_ml if item["terpilih_waktu"])
+    dummy = next(item for item in baris if not item["ml"])
+    kesimpulan = f"{waktu['nama']} dipakai untuk waktu tempuh karena galat validasi silangnya paling kecil. Pada wilayah yang belum pernah dilihat, perkiraannya meleset rata-rata {format_angka(waktu['mae_waktu'], 2)} menit tiap 10 km, sedangkan tebakan rata-rata meleset {format_angka(dummy['mae_waktu'], 2)} menit."
+    kesimpulan += f" {padat['nama']} dipakai untuk kepadatan KRL dengan alasan yang sama. Angkanya adalah rata-rata dari tiga model sekaligus. Level yang ditebak benar {format_angka(padat['akurasi'], 1)}%, sedangkan selalu menebak level terbanyak hanya benar {format_angka(laporan_ml['kepadatan']['akurasi_kelas_terbanyak'] * 100, 1)}%."
+    return {"baris": baris, "terbaik": terbaik, "kesimpulan": kesimpulan, "terpilih": " dan ".join(dict.fromkeys((waktu["nama"], padat["nama"])))}
+
+
+def ringkas_akurasi():
+    laporan, laporan_ml = mesin_rute.muat_laporan_model(), mesin_rute.muat_laporan_ml()
+    if not laporan:
+        return None
+    return {
+        "saran": round(laporan["evaluasi_uji"]["akurasi"] * 100),
+        "jumlah_uji": laporan["evaluasi_uji"]["jumlah_data"],
+        "kepadatan": round(laporan_ml["kepadatan"]["uji"]["akurasi_level"] * 100) if laporan_ml else None,
+    }
 
 
 @aplikasi.route("/tentang")
 def tampilkan_tentang():
+    return render_template("tentang.html", akurasi=ringkas_akurasi())
+
+
+@aplikasi.route("/rincian-ai")
+def tampilkan_rincian_ai():
     graf = mesin_rute.muat_graf()
     laporan_ml = mesin_rute.muat_laporan_ml()
     return render_template(
-        "tentang.html",
+        "rincian_ai.html",
         laporan=mesin_rute.muat_laporan_model(),
         laporan_ml=laporan_ml,
         perbandingan_ml=ringkas_perbandingan_ml(laporan_ml),
@@ -204,8 +215,6 @@ def tampilkan_tentang():
         jumlah_jalur=len(graf["jalur"]),
         jumlah_line=len([kode for kode in graf["line"] if kode != mesin_rute.LINE_JALAN]),
         jumlah_wilayah=len({simpul.get("wilayah") for simpul in graf["simpul"].values() if simpul.get("wilayah")}),
-        jumlah_lokasi=len(mesin_rute.muat_lokasi_populer()),
-        status_live=lalu_lintas_live.status_live(),
     )
 
 

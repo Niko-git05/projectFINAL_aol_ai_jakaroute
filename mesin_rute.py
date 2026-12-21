@@ -30,7 +30,7 @@ OPERATOR_JAKLINGKO = ("MRT", "TJ", "LRT_JAKARTA")
 LINE_JALAN = "JALAN"
 AMBANG_KEPUTUSAN_BAWAAN = 3.0
 JUMLAH_HARI_KEYAKINAN = 60
-SIMPANGAN_KEMACETAN = {"TOL": 0.30, "TJ": 0.18, "KRL": 0.06, "MRT": 0.04, "LRT": 0.05, "JALAN": 0.05}
+SIMPANGAN_KEMACETAN = {"TOL": 0.22, "TJ": 0.22, "KRL": 0.06, "MRT": 0.04, "LRT": 0.05, "JALAN": 0.05}
 PELUANG_GANGGUAN = {"KRL": 0.05, "MRT": 0.02, "LRT": 0.02, "TJ": 0.04, "TOL": 0.05, "JALAN": 0.0}
 SIMPANGAN_KEPADATAN = 0.15
 JUMLAH_SLOT_PREDIKSI = 48
@@ -420,35 +420,46 @@ def ambil_faktor_kemacetan(moda, jam, akhir_pekan=False):
     return max(1.0, interpolasi_kurva(muat_graf()["profil"][kunci_profil("faktor_kemacetan_moda", akhir_pekan)][moda], jam))
 
 
-def hitung_intensitas_sibuk(jam):
-    pagi = max(0.0, 1 - abs(jam - 7.75) / 2.5)
-    sore = max(0.0, 1 - abs(jam - 18.0) / 2.5)
-    return pagi, sore
+@lru_cache(maxsize=1)
+def muat_kemacetan_terukur():
+    return baca_json("kemacetan_terukur.json")["segmen"]
 
 
-def hitung_faktor_arah(jam, arah_masuk_kota, akhir_pekan=False):
-    if akhir_pekan:
-        return 1.0
-    pagi, sore = hitung_intensitas_sibuk(jam)
-    if arah_masuk_kota:
-        return 1 - 0.40 * sore
-    return 1 - 0.45 * pagi
+def ambil_faktor_jalur(jalur, jam, akhir_pekan=False):
+    terukur = muat_kemacetan_terukur().get(kunci_segmen(jalur))
+    if terukur:
+        return max(1.0, interpolasi_kurva(terukur[1 if akhir_pekan else 0], jam))
+    return ambil_faktor_kemacetan(jalur["profil_kemacetan"], jam, akhir_pekan)
+
+
+def interpolasi_posisi(titik, jarak):
+    if jarak <= titik[0][0]:
+        return titik[0][1]
+    for (jarak_awal, nilai_awal), (jarak_akhir, nilai_akhir) in zip(titik[:-1], titik[1:]):
+        if jarak <= jarak_akhir:
+            return nilai_awal + (nilai_akhir - nilai_awal) * (jarak - jarak_awal) / (jarak_akhir - jarak_awal)
+    return titik[-1][1]
+
+
+def ambil_kurva_kepadatan(moda, line_jakarta, akhir_pekan):
+    return muat_graf()["profil"][kunci_profil("kurva_kepadatan_moda", akhir_pekan)]["LRT_JAKARTA" if line_jakarta else moda]
 
 
 def hitung_kepadatan_simpul(kode_simpul, jam, akhir_pekan=False):
     graf = muat_graf()
     simpul = graf["simpul"][kode_simpul]
-    kurva = graf["profil"][kunci_profil("kurva_kepadatan_moda", akhir_pekan)][simpul["moda"]]
+    kurva = ambil_kurva_kepadatan(simpul["moda"], kode_simpul.endswith("_lrtj"), akhir_pekan)
     return min(BATAS_KEPADATAN, interpolasi_kurva(kurva, jam) * simpul["faktor_hub"])
 
 
 def hitung_kepadatan_jalur(jalur, jam, akhir_pekan=False):
     graf = muat_graf()
-    kurva = graf["profil"][kunci_profil("kurva_kepadatan_moda", akhir_pekan)][jalur["moda"]]
-    faktor_line = graf["line"][jalur["line"]]["faktor_kepadatan"]
-    hub = max(graf["simpul"][jalur["asal"]]["faktor_hub"], graf["simpul"][jalur["tujuan"]]["faktor_hub"])
-    nilai = interpolasi_kurva(kurva, jam) * faktor_line * hitung_faktor_arah(jam, jalur["arah_masuk_kota"], akhir_pekan) * (0.55 + 0.45 * hub)
-    return min(BATAS_KEPADATAN, nilai)
+    if jalur["moda"] == "KRL":
+        terukur = graf["profil"]["keterisian_krl"]
+        kurva = terukur["akhir_pekan" if akhir_pekan else "masuk" if jalur["arah_masuk_kota"] else "keluar"]
+        jarak = (graf["simpul"][jalur["asal"]]["jarak_pusat_km"] + graf["simpul"][jalur["tujuan"]]["jarak_pusat_km"]) / 2
+        return min(BATAS_KEPADATAN, interpolasi_kurva(kurva, jam) * interpolasi_posisi(terukur["posisi"], jarak))
+    return min(BATAS_KEPADATAN, interpolasi_kurva(ambil_kurva_kepadatan(jalur["moda"], jalur["line"] == "LRT_JAKARTA", akhir_pekan), jam))
 
 
 def kunci_segmen(jalur):
@@ -519,7 +530,7 @@ def perkiraan_segmen(jalur, jam, akhir_pekan=False):
     if live:
         return {"faktor": max(1.0, live), "kepadatan": hitung_kepadatan_jalur(jalur, jam, akhir_pekan), "sumber": "live"}
     return {
-        "faktor": ambil_faktor_kemacetan(jalur["profil_kemacetan"], jam, akhir_pekan),
+        "faktor": ambil_faktor_jalur(jalur, jam, akhir_pekan),
         "kepadatan": hitung_kepadatan_jalur(jalur, jam, akhir_pekan),
         "sumber": "profil",
     }
@@ -589,7 +600,7 @@ def hitung_rincian_langkah(line_sebelumnya, sudah_naik, jalur, jam, bobot, kondi
     if statis:
         faktor_kemacetan = 1.0
     elif acak:
-        faktor_kemacetan = max(0.85, ambil_faktor_kemacetan(jalur["profil_kemacetan"], jam, akhir_pekan) * kondisi["kemacetan"].get(jalur["line"], 1.0))
+        faktor_kemacetan = max(0.85, ambil_faktor_jalur(jalur, jam, akhir_pekan) * kondisi["kemacetan"].get(jalur["line"], 1.0))
     else:
         perkiraan = perkiraan_segmen(jalur, jam, akhir_pekan)
         faktor_kemacetan = perkiraan["faktor"]
@@ -1332,10 +1343,9 @@ def sama_rute(rute_a, rute_b):
 
 
 def label_periode(jam):
-    pagi, sore = hitung_intensitas_sibuk(jam)
-    if pagi >= 0.3:
+    if 6 <= jam <= 9.5:
         return "jam sibuk pagi"
-    if sore >= 0.3:
+    if 16.25 <= jam <= 19.75:
         return "jam sibuk sore"
     if 21 <= jam or jam < 5:
         return "malam hari yang sepi"
@@ -2056,7 +2066,8 @@ def jalankan_evaluasi(daftar_skenario=None, bobot_heuristik=1.0):
     daftar_skenario = daftar_skenario or SKENARIO_EVALUASI
     baris = []
     for skenario in daftar_skenario:
-        hasil = rencanakan_rute(skenario["asal"], skenario["tujuan"], skenario["jam"], skenario["prioritas"], skenario["ramah_disabilitas"], bobot_heuristik=bobot_heuristik, akhir_pekan=skenario.get("akhir_pekan", False))
+        with pakai_jadwal():
+            hasil = rencanakan_rute(skenario["asal"], skenario["tujuan"], skenario["jam"], skenario["prioritas"], skenario["ramah_disabilitas"], bobot_heuristik=bobot_heuristik, akhir_pekan=skenario.get("akhir_pekan", False))
         baris.append(ringkas_hasil_skenario(skenario, hasil))
     return {
         "bobot_heuristik": bobot_heuristik,
@@ -2118,12 +2129,11 @@ def ringkas_kpi_evaluasi(evaluasi):
     return {
         "akurasi_keputusan_persen": None if akurasi_keputusan is None else round(akurasi_keputusan * 100, 1),
         "akurasi_ml_persen": ml["akurasi_level_persen"],
-        "batas_atas_ml_persen": round((muat_laporan_ml() or {}).get("kepadatan", {}).get("batas_atas_derau", 0) * 100, 1) or None,
-        "akurasi_ml_kondisi_rata_persen": round((muat_laporan_ml() or {}).get("kepadatan", {}).get("akurasi_vs_kondisi_rata_rata", 0) * 100, 1) or None,
         "model_ml": ml["model_kepadatan"],
         "rata_efisiensi_waktu_persen": rata_rata(hemat),
         "rata_hemat_menit": rata_rata([item["hemat_waktu_menit"] for item in baris]),
         "jumlah_skenario_lebih_cepat": sum(1 for item in baris if item["hemat_waktu_menit"] > 0.05),
+        "jumlah_skenario_lebih_lama": sum(1 for item in baris if item["hemat_waktu_menit"] < -0.05),
         "jumlah_skenario": len(baris),
         "rata_ms_komputasi": rata_rata([item["ms_ai"] for item in baris]),
         "maks_ms_komputasi": round(max((item["ms_ai"] for item in baris), default=0.0), 2),

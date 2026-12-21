@@ -5,18 +5,30 @@
 {% block konten %}
 <section class="pembuka kepala-halaman">
     <h1>Evaluasi JakaRoute</h1>
-    <p class="teks-kedua">{{ jumlah_skenario }} contoh perjalanan se-Jabodetabek: rute standar (jarak terpendek) dibandingkan dengan rute pilihan JakaRoute.</p>
+    <p class="teks-kedua">{{ jumlah_skenario }} perjalanan di Jabodetabek dicoba dengan dua cara. Rute standar adalah jalur terpendek, rute JakaRoute adalah yang kami sarankan.</p>
 </section>
 
 <div class="tumpuk">
     <section class="grid-kpi" id="grid-kpi" aria-live="polite">
         <article class="kartu kartu-kpi"><span class="label-kpi">Memuat evaluasi…</span></article>
     </section>
-    <p class="catatan-kecil catatan-kpi">Akurasi diuji pada data simulasi yang tidak dipakai saat melatih model. Rincian teknis ada di <a href="{{ url_for('tampilkan_tentang') }}#analisis-model">Tentang JakaRoute</a>.</p>
+    <p class="catatan-kecil catatan-kpi">Diuji pada perjalanan simulasi. Stasiun, jalur, dan jadwalnya dari data operator. <button type="button" class="tombol-teks" data-buka-rincian aria-haspopup="dialog">Lihat rincian AI</button></p>
 
-    <section class="kartu panel-evaluasi" aria-label="Perbandingan lama perjalanan">
+    <div class="tab-besar" role="group" id="pilih-sumber" aria-label="Perjalanan yang ditampilkan">
+        <button type="button" data-sumber="riwayat" aria-pressed="false">Perjalananmu</button>
+        <button type="button" class="aktif" data-sumber="uji" aria-pressed="true">{{ jumlah_skenario }} perjalanan uji</button>
+    </div>
+
+    <section class="kartu ajakan-riwayat" id="ajakan-riwayat" hidden>
+        <h2>Belum ada perjalanan</h2>
+        <p class="teks-kedua">Cari rute dulu, nanti perjalananmu muncul di sini. Setelah sampai, catat lama perjalanan yang sebenarnya untuk melihat seberapa tepat perkiraan JakaRoute.</p>
+        <a class="tombol-kedua" href="{{ url_for('tampilkan_perencana') }}">Cari rute</a>
+    </section>
+
+    <section class="kartu panel-evaluasi" id="panel-grafik" aria-label="Perbandingan lama perjalanan">
         <div>
-            <h2>Lama perjalanan tiap contoh</h2>
+            <h2>Lama tiap perjalanan</h2>
+            <p class="catatan-kecil" id="keterangan-sumber"></p>
             <div class="legenda-grafik"><span>Rute standar</span><span class="utama">Rute JakaRoute</span></div>
             <ol class="grafik-kolom" id="grafik-skenario"></ol>
         </div>
@@ -27,16 +39,21 @@
         </div>
     </section>
 
-    <article class="kartu">
+    <article class="kartu" id="panel-tabel">
         <div class="kepala-tab">
-            <h2>Semua contoh perjalanan</h2>
-            <a class="tombol-kedua" href="/api/evaluasi.csv" download>Unduh CSV</a>
+            <h2 id="judul-tabel">Semua perjalanan yang diuji</h2>
+            <div class="aksi-tabel">
+                <button type="button" class="tombol-kedua" id="hapus-riwayat" hidden>Hapus riwayat</button>
+                <a class="tombol-kedua" id="unduh-csv" href="/api/evaluasi.csv" download>Unduh CSV</a>
+            </div>
         </div>
+        <p class="ringkas-riwayat" id="ringkas-riwayat" aria-live="polite" hidden></p>
         <table class="tabel tabel-evaluasi" id="tabel-skenario"></table>
     </article>
 </div>
 {% endblock %}
 
 {% block skrip_tambahan %}
+<script src="{{ alamat_statis('js/riwayat.js') }}"></script>
 <script src="{{ alamat_statis('js/evaluasi.js') }}"></script>
 {% endblock %}

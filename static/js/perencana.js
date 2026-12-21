@@ -289,6 +289,8 @@
         jadwalkanCari(0);
     });
 
+    let dariTautan = false;
+
     function daftarTitik() {
         return [pilihAsal.ambil(), ...pemilihSinggah.map((pemilih) => pemilih.ambil()).filter(Boolean), pilihTujuan.ambil()];
     }
@@ -377,6 +379,8 @@
             pratinjau = null;
             render(hasilTerakhir);
             simpanKeUrl(titik);
+            if (dariTautan) dariTautan = false;
+            else RiwayatJakaRoute.simpan(hasil, waktu.tanggal, window.location.search);
             if (baruTampil) {
                 const fokusDiIsian = elemen.bagianIsian.contains(document.activeElement);
                 aturIsian(false);
@@ -967,5 +971,6 @@
     elemen.saklarRamah.checked = parameter.ramah === "1";
     perbaruiNomorSinggah();
     aturModeWaktu(parameter.jam ? "atur" : "sekarang");
+    dariTautan = Boolean(pilihAsal.ambil() && pilihTujuan.ambil());
     jadwalkanCari(0);
 })();

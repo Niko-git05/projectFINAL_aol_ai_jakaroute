@@ -1,0 +1,253 @@
+<div class="tab-besar" role="tablist" id="tab-rincian" aria-label="Bagian rincian AI">
+    <button type="button" role="tab" class="aktif" data-halaman="model-ml" aria-selected="true">Model ML</button>
+    <button type="button" role="tab" data-halaman="keputusan-rute" aria-selected="false">Keputusan rute</button>
+    <button type="button" role="tab" data-halaman="penelitian" aria-selected="false">Penelitian terdahulu</button>
+</div>
+
+<section class="panel-halaman tumpuk" id="halaman-model-ml">
+    {% if laporan_ml %}
+    {% set kp = laporan_ml.kepadatan %}
+    {% set wk = laporan_ml.waktu %}
+    {% set krl = kp.ketahanan %}
+    <section class="grid-kpi">
+        <article class="kartu kartu-kpi">
+            <span class="label-kpi">Akurasi kepadatan KRL</span>
+            <span class="nilai-kpi">{{ (kp.uji.akurasi_level * 100) | angka(1) }}%</span>
+            <p>Untuk tiga level, Sepi, Sedang, atau Padat (Macro F1 {{ kp.uji.f1_makro | angka(3) }}). Untuk "Padat atau tidak" saja, {{ (kp.uji.akurasi_padat * 100) | angka(1) }}%.</p>
+        </article>
+        <article class="kartu kartu-kpi">
+            <span class="label-kpi">Galat waktu tempuh</span>
+            <span class="nilai-kpi">{{ wk.uji.mape_waktu_persen | angka(1) }}%</span>
+            <p>Meleset rata-rata {{ wk.uji.mae_menit | angka(2) }} menit tiap 10 km jalan (R² {{ wk.uji.r2 | angka(3) }}).</p>
+        </article>
+        <article class="kartu kartu-kpi">
+            <span class="label-kpi">Ruas jalan terukur</span>
+            <span class="nilai-kpi">{{ laporan_ml.data.ruas_jalan | angka(0) }}</span>
+            <p>Kecepatan nyata di Jakarta, Maret 2025 sampai Maret 2026.</p>
+        </article>
+        <article class="kartu kartu-kpi">
+            <span class="label-kpi">Pengamatan kepadatan</span>
+            <span class="nilai-kpi">{{ (laporan_ml.data.jumlah_krl + laporan_ml.data.jumlah_bus) | angka(0) }}</span>
+            <p>{{ laporan_ml.data.jumlah_krl }} dari KRL dan {{ laporan_ml.data.jumlah_bus }} dari bus TransJakarta.</p>
+        </article>
+    </section>
+
+    <article class="kartu belah">
+        <div>
+        <h3>Cara model dilatih</h3>
+        <p><strong>Waktu tempuh.</strong> Model belajar dari {{ laporan_ml.data.jumlah_latih | angka(0) }} catatan kecepatan jalan dan diuji pada {{ laporan_ml.data.jumlah_uji | angka(0) }} catatan dari wilayah lain yang tidak ikut dilatih.</p>
+        <p><strong>Kepadatan KRL.</strong> Model belajar dari {{ laporan_ml.data.jumlah_krl }} angka keterisian kereta. Tiap ruas diuji bergantian dengan model yang belum pernah melihat ruas itu. Pembagian ruasnya diacak {{ kp.jumlah_pengacakan }} kali, lalu hasilnya dirata-rata.</p>
+        <p><strong>Kepadatan bus.</strong> Memakai rata-rata per jam dari {{ laporan_ml.data.jumlah_bus }} pengamatan di halte.</p>
+        <p><strong>Kepadatan MRT dan LRT.</strong> Tidak memakai ML. MRT dihitung dari jumlah penumpang dan perjalanan per jam, LRT dari angka keterisian yang disampaikan operator.</p>
+        </div>
+        <div>
+            <h3>Fitur yang dipelajari</h3>
+            <ul class="daftar-label">{% for fitur in laporan_ml.fitur %}<li>{{ fitur.label }}</li>{% endfor %}</ul>
+        </div>
+    </article>
+
+    <article class="kartu" id="sumber-data">
+        <h3>Sumber data</h3>
+        <p class="teks-kedua">Semua sumber terbuka untuk umum. Klik namanya untuk melihat aslinya.</p>
+        <div class="tabel-gulir"><table class="tabel tabel-penelitian">
+            <thead><tr><th>Sumber</th><th>Isi</th><th>Dipakai untuk</th></tr></thead>
+            <tbody>{% for item in laporan_ml.sumber %}<tr>
+                <td><a href="{{ item.alamat }}" target="_blank" rel="noopener">{{ item.nama }}</a><span class="catatan-kecil blok">{{ item.pembuat }}{% if item.atribusi %}. {{ item.atribusi }}{% endif %}. {{ item.lisensi }}</span></td>
+                <td>{{ item.isi }}</td>
+                <td>{{ item.dipakai_untuk }}</td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+    </article>
+
+    {% if perbandingan_ml %}
+    {% set tb = perbandingan_ml.terbaik %}
+    <article class="kartu">
+        <h3>Perbandingan 5 model machine learning</h3>
+        <div class="belah">
+        <ul class="daftar-batang" aria-label="Akurasi kepadatan KRL tiap model">{% for m in perbandingan_ml.baris | selectattr('ml') | sort(attribute='akurasi', reverse=True) %}
+            <li class="{{ 'utama' if m.terpilih }}"><span>{{ m.nama }}{% if m.terpilih %} <span class="tanda-terpilih">Dipakai</span>{% endif %}</span><span class="nilai-batang">{{ m.akurasi | angka(1) }}%</span><span class="batang" aria-hidden="true" style="--lebar:{{ m.akurasi | round(1) }}%"></span></li>{% endfor %}
+        </ul>
+        <div>
+            <p>{{ perbandingan_ml.kesimpulan }}</p>
+            <p class="teks-kedua">Ridge, Random Forest, LightGBM, XGBoost, dan CatBoost dilatih dengan data dan fitur yang sama, lalu diuji pada jalan dan ruas yang tidak pernah dilihat. Gabungan 3 model adalah rata-rata tebakan LightGBM, XGBoost, dan CatBoost, khusus untuk kepadatan KRL. Model dipilih dari rata-rata meleset terkecil, bukan dari akurasi level. Angka tebal berarti terbaik di kolom itu.</p>
+        </div>
+        </div>
+        <div class="tabel-gulir"><table class="tabel tabel-model">
+            <thead><tr><th>Model</th><th class="angka">Akurasi kepadatan KRL</th><th class="angka">Macro F1</th><th class="angka">Meleset waktu</th><th class="angka">R² waktu</th><th class="angka">Waktu latih</th><th class="angka">Waktu prediksi</th></tr></thead>
+            <tbody>{% for m in perbandingan_ml.baris %}<tr class="{{ 'baris-terpilih' if m.terpilih or m.terpilih_waktu }}">
+                <td><strong>{{ m.nama }}</strong>{% if m.terpilih_waktu %} <span class="tanda-terpilih">Waktu</span>{% endif %}{% if m.terpilih %} <span class="tanda-terpilih">Kepadatan</span>{% endif %}{% if not m.ml %}<span class="catatan-kecil blok">pembanding tanpa ML</span>{% endif %}</td>
+                <td class="angka">{% if m.ml and m.akurasi == tb.akurasi %}<strong>{{ m.akurasi | angka(2) }}%</strong>{% else %}{{ m.akurasi | angka(2) }}%{% endif %}</td>
+                <td class="angka">{% if m.ml and m.f1 == tb.f1 %}<strong>{{ m.f1 | angka(3) }}</strong>{% else %}{{ m.f1 | angka(3) }}{% endif %}</td>
+                <td class="angka">{% if m.mae_waktu is none %}–{% elif m.ml and m.mae_waktu == tb.mae_waktu %}<strong>{{ m.mae_waktu | angka(2) }} mnt</strong>{% else %}{{ m.mae_waktu | angka(2) }} mnt{% endif %}</td>
+                <td class="angka">{% if m.r2_waktu is none %}–{% elif m.ml and m.r2_waktu == tb.r2_waktu %}<strong>{{ m.r2_waktu | angka(3) }}</strong>{% else %}{{ m.r2_waktu | angka(3) }}{% endif %}</td>
+                <td class="angka">{% if m.detik_latih is none %}–{% elif m.detik_latih == tb.detik_latih %}<strong>{{ m.detik_latih | angka(2) }} dtk</strong>{% else %}{{ m.detik_latih | angka(2) }} dtk{% endif %}</td>
+                <td class="angka">{% if m.mikrodetik_prediksi is none %}–{% elif m.mikrodetik_prediksi == tb.mikrodetik_prediksi %}<strong>{{ m.mikrodetik_prediksi | angka(2) }} µs</strong>{% else %}{{ m.mikrodetik_prediksi | angka(2) }} µs{% endif %}</td>
+            </tr>{% endfor %}</tbody>
+        </table></div>
+        <p class="catatan-kecil">Meleset waktu = rata-rata selisih perkiraan waktu tempuh tiap 10 km jalan (MAE). Waktu latih = total dua model (waktu tempuh + kepadatan), untuk gabungan hanya kepadatan. Waktu prediksi per satu segmen. Saat situs berjalan, JakaRoute membaca tabel prediksi yang sudah dihitung, jadi tidak perlu memuat library ML.</p>
+    </article>
+    {% endif %}
+
+    <div class="grid-dua pasangan-tabel">
+        <article class="kartu">
+            <h3>Perbandingan model kepadatan KRL</h3>
+            <div class="tabel-gulir"><table class="tabel tabel-rata tabel-enam">
+                <thead><tr><th>Model</th><th class="angka">MAE CV</th><th class="angka">Akurasi level</th><th class="angka">Padat atau tidak</th><th class="angka">Macro F1</th><th class="angka">R²</th></tr></thead>
+                <tbody>{% for model in kp.perbandingan | sort(attribute='terpilih', reverse=True) %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
+                    <td><strong>{{ model.nama }}</strong>{% if model.terpilih %} <span class="tanda-terpilih">dipakai</span>{% endif %}<span class="catatan-kecil blok">{{ model.jenis }}</span></td>
+                    <td class="angka">{{ model.cv.rata | angka(2) if model.cv else "–" }}</td>
+                    <td class="angka">{{ (model.uji.akurasi_level * 100) | angka(1) }}%</td>
+                    <td class="angka">{{ (model.uji.akurasi_padat * 100) | angka(1) }}%</td>
+                    <td class="angka">{{ model.uji.f1_makro | angka(3) }}</td>
+                    <td class="angka">{{ model.uji.r2 | angka(3) }}</td>
+                </tr>{% endfor %}</tbody>
+            </table></div>
+            <p class="catatan-kecil">MAE dalam poin persen keterisian kereta. Semua angka adalah rata-rata {{ kp.jumlah_pengacakan }} kali pengacakan pada ruas yang tidak ikut dilatih. Akurasi model terpilih antara {{ (kp.uji.akurasi_terendah * 100) | angka(1) }}% dan {{ (kp.uji.akurasi_tertinggi * 100) | angka(1) }}%. Selalu menebak level terbanyak benar {{ (kp.akurasi_kelas_terbanyak * 100) | angka(1) }}%, dan selalu menebak "tidak padat" benar {{ (kp.akurasi_padat_terbanyak * 100) | angka(1) }}%.</p>
+        </article>
+        <article class="kartu">
+            <h3>Perbandingan model waktu tempuh</h3>
+            <div class="tabel-gulir"><table class="tabel tabel-rata">
+                <thead><tr><th>Model</th><th class="angka">MAE CV</th><th class="angka">MAE uji</th><th class="angka">MAPE</th><th class="angka">R²</th></tr></thead>
+                <tbody>{% for model in wk.perbandingan | sort(attribute='terpilih', reverse=True) %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
+                    <td><strong>{{ model.nama }}</strong>{% if model.terpilih %} <span class="tanda-terpilih">dipakai</span>{% endif %}<span class="catatan-kecil blok">{{ model.jenis }}</span></td>
+                    <td class="angka">{{ model.cv.rata | angka(2) if model.cv else "–" }}</td>
+                    <td class="angka">{{ model.uji.mae_menit | angka(2) }} mnt</td>
+                    <td class="angka">{{ model.uji.mape_waktu_persen | angka(1) }}%</td>
+                    <td class="angka">{{ model.uji.r2 | angka(3) }}</td>
+                </tr>{% endfor %}</tbody>
+            </table></div>
+            <p class="catatan-kecil">MAE uji dalam menit tiap 10 km. MAE CV memakai satuan pengali waktu yang sama untuk semua model.</p>
+        </article>
+    </div>
+
+    <div class="grid-dua">
+        <article class="kartu">
+            <h3>Matriks konfusi kepadatan KRL</h3>
+            {% set m = kp.uji.matriks_konfusi %}
+            {% set label = laporan_ml.level_kepadatan %}
+            <div class="tabel-gulir wadah-matriks"><table class="tabel matriks-konfusi">
+                <thead><tr><th>Aktual&nbsp;↓ / Prediksi&nbsp;→</th>{% for item in label %}<th class="angka">{{ item.label }}</th>{% endfor %}</tr></thead>
+                <tbody>{% for baris in m %}{% set i = loop.index0 %}<tr><th>{{ label[i].label }}</th>{% for nilai in baris %}<td class="angka {{ 'benar' if loop.index0 == i else 'salah' }}">{{ nilai | angka(0) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table></div>
+            <p class="catatan-kecil">Jumlah dari {{ kp.jumlah_pengacakan }} kali pengacakan, masing-masing {{ kp.jumlah_krl }} angka. Sepi &lt; 50%, Sedang 50–74%, Padat ≥ 75% kapasitas. Sebagian besar kesalahan terjadi antara level yang bersebelahan. Sepi tertukar Padat {{ (m[0][2] + m[2][0]) | angka(0) }} kali.</p>
+        </article>
+        <article class="kartu">
+            <h3>Fitur paling berpengaruh (waktu tempuh)</h3>
+            <ul class="daftar-batang">
+                {% set maks = wk.kepentingan_fitur[0].kepentingan %}
+                {% for fitur in wk.kepentingan_fitur[:8] %}
+                <li class="{{ 'utama' if loop.first }}"><span>{{ fitur.label }}</span><span class="nilai-batang">{{ (fitur.kepentingan * 100) | angka(1) }}%</span><span class="batang" aria-hidden="true" style="--lebar:{{ (fitur.kepentingan / maks * 100) | round(1) }}%"></span></li>
+                {% endfor %}
+            </ul>
+            <p class="catatan-kecil">Dihitung pada data uji. Makin besar angkanya, makin besar kesalahan bila fitur itu diacak.</p>
+        </article>
+    </div>
+
+    <article class="kartu">
+        <h3>Uji ketahanan</h3>
+        <div class="tabel-gulir"><table class="tabel">
+            <thead><tr><th>Waktu tempuh</th><th class="angka">Sampel</th><th class="angka">Meleset</th><th class="angka">R²</th></tr></thead>
+            <tbody>{% for label, item in [("Jam sibuk", wk.ketahanan.jam_sibuk), ("Di luar jam sibuk", wk.ketahanan.di_luar_jam_sibuk), ("Jam yang tidak pernah dilihat saat latih", wk.ketahanan.jam_belum_dilihat)] %}
+                <tr><td>{{ label }}</td><td class="angka">{{ item.jumlah_sampel | angka(0) }}</td><td class="angka">{{ item.mape_waktu_persen | angka(1) }}%</td><td class="angka">{{ item.r2 | angka(3) }}</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+        <div class="tabel-gulir jeda-tabel"><table class="tabel">
+            <thead><tr><th>Kepadatan KRL</th><th class="angka">Sampel</th><th class="angka">Akurasi level</th><th class="angka">Macro F1</th></tr></thead>
+            <tbody>{% for label, item in [("Lintas Tangerang", krl.lintas_utama), ("Lintas Nambo, tidak pernah dilihat saat latih", krl.lintas_belum_dilihat)] %}
+                <tr><td>{{ label }}</td><td class="angka">{{ item.jumlah_sampel | angka(0) }}</td><td class="angka">{{ (item.akurasi_level * 100) | angka(1) }}%</td><td class="angka">{{ item.f1_makro | angka(3) }}</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+    </article>
+    {% endif %}
+</section>
+
+<section class="panel-halaman tumpuk" id="halaman-keputusan-rute" hidden>
+    <article class="kartu">
+        <h3>Teknik yang dipakai</h3>
+        <p>{{ perbandingan_ml.terpilih if perbandingan_ml else "Machine learning" }} memperkirakan waktu tempuh dan kepadatan tiap segmen. A* memakai perkiraan itu untuk mencari rute dengan biaya total terkecil. Simulated Annealing mengatur urutan kunjungan bila tujuannya banyak.</p>
+    </article>
+    {% if laporan %}
+    {% set uji = laporan.evaluasi_uji %}
+    {% set dummy = laporan.dummy_selalu_tetap %}
+    {% set skema = laporan.skema_evaluasi %}
+    <article class="kartu belah">
+        <div>
+        <h3>Apakah saran pindah rute benar-benar membantu?</h3>
+        <p>Setiap perjalanan uji dijadikan keputusan dua kelas: <strong>pindah</strong> dari rute standar (jarak terpendek), atau <strong>tetap</strong>. JakaRoute memutuskan sebelum berangkat (dari prediksi ML), lalu dinilai terhadap kondisi hari simulasi yang acak. Pindah hanya disarankan bila hematnya ≥ {{ laporan.ambang_keputusan_menit | angka(1) }} menit-ekuivalen (dipilih lewat validasi silang).</p>
+        </div>
+        <div>
+        <h3>Cara mengujinya</h3>
+        <p>Diambil acak {{ skema.pasangan_disampel | angka(0) }} dari {{ skema.jumlah_pasangan_total | angka(0) }} pasangan asal–tujuan, lalu dibagi 70% untuk latih dan 30% untuk uji. Tiap pasangan dicoba pada {{ skema.jam | length }} jam berangkat di {{ skema.jumlah_hari_latih }} hari simulasi, totalnya {{ (skema.jumlah_data_latih + skema.jumlah_data_uji) | angka(0) }} perjalanan.</p>
+        </div>
+    </article>
+    <section class="grid-kpi">
+        <article class="kartu kartu-kpi"><span class="label-kpi">Akurasi keputusan</span><span class="nilai-kpi">{{ (uji.akurasi * 100) | angka(1) }}%</span><p>Dummy "selalu tetap": {{ (dummy.akurasi * 100) | angka(1) }}%.</p></article>
+        <article class="kartu kartu-kpi"><span class="label-kpi">Macro F1</span><span class="nilai-kpi">{{ uji.macro_f1 | angka(3) }}</span><p>Latih {{ laporan.evaluasi_latih.macro_f1 | angka(3) }} → uji {{ uji.macro_f1 | angka(3) }}: tidak overfitting.</p></article>
+        <article class="kartu kartu-kpi"><span class="label-kpi">Optimalitas nyata</span><span class="nilai-kpi">{{ uji.rasio_optimalitas_realisasi | angka(1) }}%</span><p>Dibanding rute terbaik yang baru diketahui setelah hari itu selesai.</p></article>
+        <article class="kartu kartu-kpi"><span class="label-kpi">Tidak lebih buruk</span><span class="nilai-kpi">{{ uji.persen_tidak_lebih_buruk | angka(1) }}%</span><p>Perjalanan yang tidak lebih buruk dari rute standar.</p></article>
+    </section>
+    <div class="grid-dua">
+        <article class="kartu">
+            <h3>Matriks konfusi keputusan</h3>
+            <p class="catatan-kecil">Dari {{ uji.jumlah_data | angka(0) }} perjalanan uji. Kotak oranye berarti keputusan model benar, kotak abu-abu berarti keliru. Isinya dua kolom karena keputusannya hanya dua: tetap di rute standar atau pindah ke rute JakaRoute.</p>
+            {% set m = uji.matriks_konfusi %}
+            <div class="tabel-gulir wadah-matriks"><table class="tabel matriks-konfusi">
+                <thead><tr><th>Aktual&nbsp;↓ / Prediksi&nbsp;→</th><th class="angka">Tetap</th><th class="angka">Pindah</th></tr></thead>
+                <tbody>
+                    <tr><th>Tetap</th><td class="angka benar">{{ m[0][0] | angka(0) }}</td><td class="angka salah">{{ m[0][1] | angka(0) }}</td></tr>
+                    <tr><th>Pindah</th><td class="angka salah">{{ m[1][0] | angka(0) }}</td><td class="angka benar">{{ m[1][1] | angka(0) }}</td></tr>
+                </tbody>
+            </table></div>
+        </article>
+        <article class="kartu">
+            <h3>Dibanding algoritma lain</h3>
+            <div class="tabel-gulir"><table class="tabel">
+                <thead><tr><th>Model</th><th class="angka">F1 uji</th><th class="angka">Optimalitas nyata</th></tr></thead>
+                <tbody>{% for model in laporan.perbandingan_model if model.kode == 'jakaroute' %}<tr class="baris-terpilih"><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}{% for model in laporan.perbandingan_model if model.kode != 'jakaroute' %}<tr><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </article>
+    </div>
+    {% endif %}
+</section>
+
+<section class="panel-halaman tumpuk" id="halaman-penelitian" hidden>
+    <article class="kartu">
+        <h3>Perbandingan dengan penelitian terdahulu</h3>
+        <div class="tabel-gulir"><table class="tabel tabel-penelitian">
+            <thead><tr><th>Penelitian</th><th>Wilayah &amp; data</th><th>Metode</th><th>Hasil dilaporkan</th></tr></thead>
+            <tbody>
+                <tr class="baris-terpilih">
+                    <td><strong>JakaRoute (proyek ini)</strong> <span class="tanda-terpilih">kami</span></td>
+                    <td>Jabodetabek: {{ jumlah_simpul }} simpul, {{ jumlah_jalur }} ruas, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kab. Dilatih dengan data terukur.</td>
+                    <td>{{ perbandingan_ml.terpilih if perbandingan_ml else "Machine learning" }} (prediksi segmen) + Weighted A* + ambang keputusan.</td>
+                    <td>{% if laporan_ml %}Akurasi kepadatan KRL {{ (laporan_ml.kepadatan.uji.akurasi_level * 100) | angka(1) }}%, waktu tempuh meleset {{ laporan_ml.waktu.uji.mape_waktu_persen | angka(1) }}%. {% endif %}{% if laporan %}Keputusan pindah: akurasi {{ (laporan.evaluasi_uji.akurasi * 100) | angka(1) }}%, macro F1 {{ laporan.evaluasi_uji.macro_f1 | angka(3) }}.{% endif %}</td>
+                </tr>
+                <tr>
+                    <td><a href="https://informatika.stei.itb.ac.id/~rinaldi.munir/Stmik/2016-2017/Makalah2017/Makalah-IF2211-2017-098.pdf" target="_blank" rel="noopener">Nyonata (2017)</a>, makalah IF2211 ITB</td>
+                    <td>KRL Jabodetabek, jadwal resmi, 4 kasus uji.</td>
+                    <td>Branch &amp; Bound dengan beberapa heuristik.</td>
+                    <td>Rute minim transit 130 mnt vs tercepat 88 mnt (Bogor–Jatinegara). Tanpa akurasi/F1.</td>
+                </tr>
+                <tr>
+                    <td><a href="https://ojs.smkmerahputih.com/index.php/jimu/article/view/423" target="_blank" rel="noopener">Pratama (2024)</a>, JIMU 2(3)</td>
+                    <td>Graf buatan 8 simpul.</td>
+                    <td>Dijkstra vs A*.</td>
+                    <td>Rute sama; A* 0,028 ms vs Dijkstra 0,036 ms.</td>
+                </tr>
+                <tr>
+                    <td><a href="https://doi.org/10.1137/1.9781611972924.13" target="_blank" rel="noopener">Delling dkk. (2012)</a>, RAPTOR</td>
+                    <td>London: 20.843 halte, 5,1 juta keberangkatan.</td>
+                    <td>RAPTOR vs Dijkstra berbasis waktu.</td>
+                    <td>Eksak; kueri 7,3 ms vs 14,2 ms. Tanpa kepadatan.</td>
+                </tr>
+                <tr>
+                    <td><a href="https://doi.org/10.3390/smartcities8060190" target="_blank" rel="noopener">de Caro dkk. (2025)</a>, Smart Cities 8(6)</td>
+                    <td>Lyon, simulasi 162.664 kueri jam sibuk + survei 325 responden.</td>
+                    <td>k-shortest paths + peringkat sadar kepadatan.</td>
+                    <td>Kepadatan turun signifikan; pengguna enggan dialihkan demi hemat beberapa menit.</td>
+                </tr>
+            </tbody>
+        </table></div>
+        <p class="catatan-kecil">Penelitian di atas tidak melaporkan akurasi/F1 karena perencana rute biasanya tidak punya label benar/salah, jadi angka JakaRoute tidak bisa diadu langsung. Prediksi kepadatan dengan ML juga diteliti Jenelius (2020, Transportation Research C) pada data Stockholm yang nyata.</p>
+    </article>
+</section>

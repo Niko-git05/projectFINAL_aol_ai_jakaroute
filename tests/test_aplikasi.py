@@ -1,4 +1,6 @@
+import csv
 import itertools
+import json
 import random
 import re
 import sys
@@ -367,7 +369,56 @@ class UjiPrediksiMl(unittest.TestCase):
         self.assertLessEqual(kepadatan["uji"]["akurasi_level"], 1.0)
         dummy = next(item for item in kepadatan["perbandingan"] if item["kode"] == "rata_rata")
         self.assertGreater(kepadatan["uji"]["akurasi_level"], dummy["uji"]["akurasi_level"])
+        self.assertGreater(kepadatan["uji"]["akurasi_level"], kepadatan["akurasi_kelas_terbanyak"])
+        self.assertGreater(kepadatan["uji"]["akurasi_padat"], kepadatan["akurasi_padat_terbanyak"])
+        galat = {item["kode"]: item["cv"]["rata"] for item in kepadatan["perbandingan"] if item["cv"]}
+        self.assertEqual(min(galat, key=galat.get), kepadatan["kode_terpilih"])
         self.assertGreater(laporan["data"]["jumlah_uji"], 0)
+        waktu = {item["kode"]: item["uji"]["mae_menit"] for item in laporan["waktu"]["perbandingan"]}
+        self.assertLess(laporan["waktu"]["uji"]["mae_menit"], waktu["profil_statis"])
+
+    def test_sumber_data_bisa_dibuka_dan_berkasnya_ada(self):
+        folder = mesin_rute.FOLDER_DATA / "nyata"
+        sumber = json.loads((folder / "SUMBER.json").read_text(encoding="utf-8"))["dataset"]
+        disebut = {berkas for item in sumber for berkas in item["berkas"]}
+        for item in sumber:
+            self.assertTrue(item["alamat"].startswith("https://"))
+            self.assertTrue(item["pengolahan"])
+        self.assertEqual(disebut, {berkas.name for berkas in folder.iterdir()} - {"SUMBER.json"})
+
+
+class UjiKepadatanKereta(unittest.TestCase):
+    TABEL_JURNAL_MRT = {7: (39, 40, 39, 39, 36, 31), 8: (49, 50, 50, 50, 49, 48), 17: (67, 70, 77, 80, 83, 86), 18: (100, 101, 103, 106, 108, 111)}
+
+    def baca(self, nama):
+        with (mesin_rute.FOLDER_DATA / "nyata" / nama).open(encoding="utf-8", newline="") as berkas:
+            return list(csv.DictReader(berkas))
+
+    def kurva(self, nama):
+        return mesin_rute.muat_graf()["profil"]["kurva_kepadatan_moda"][nama]
+
+    def test_keterisian_mrt_sama_dengan_tabel_jurnal(self):
+        for baris in self.baca("mrt_per_jam_2019_2020.csv"):
+            nilai = [float(isi) / (float(baris["perjalanan"]) * 920) for kunci, isi in baris.items() if kunci not in ("jam", "perjalanan")]
+            self.assertAlmostEqual(self.kurva("MRT")[int(baris["jam"])], sum(nilai) / 6, places=3)
+            if int(baris["jam"]) in self.TABEL_JURNAL_MRT:
+                self.assertEqual(tuple(round(angka * 100) for angka in nilai), self.TABEL_JURNAL_MRT[int(baris["jam"])])
+
+    def test_keterisian_lrt_sama_dengan_pernyataan_operator(self):
+        for baris in self.baca("keterisian_lrt.csv"):
+            nilai = float(baris["keterisian_persen"]) / 100
+            if baris["layanan"] == "LRT_JABODEBEK":
+                self.assertAlmostEqual(self.kurva("LRT")[int(baris["jam_mulai"])], nilai, places=3)
+            else:
+                self.assertEqual(set(self.kurva("LRT_JAKARTA")), {nilai})
+
+    def test_lrt_jakarta_terpisah_dari_lrt_jabodebek(self):
+        for jalur in mesin_rute.muat_graf()["jalur"]:
+            if jalur["moda"] == "LRT":
+                jakarta = jalur["line"] == "LRT_JAKARTA"
+                self.assertEqual(jakarta, jalur["asal"].endswith("_lrtj") and jalur["tujuan"].endswith("_lrtj"))
+                kepadatan = mesin_rute.perkiraan_segmen(jalur, 7)["kepadatan"]
+                (self.assertLess if jakarta else self.assertGreater)(kepadatan, 0.5)
 
 
 class UjiTitikTempat(unittest.TestCase):
@@ -688,10 +739,18 @@ class UjiMultiTujuan(unittest.TestCase):
 class UjiEvaluasi(unittest.TestCase):
     def test_skenario_memenuhi_target(self):
         hasil = mesin_rute.jalankan_evaluasi()
+        contoh = mesin_rute.SKENARIO_EVALUASI[0]
+        with mesin_rute.pakai_jadwal():
+            dengan_jadwal = mesin_rute.rencanakan_rute(contoh["asal"], contoh["tujuan"], contoh["jam"])
+        self.assertEqual(hasil["skenario"][0]["ai_waktu"], dengan_jadwal["ai"]["waktu_total_menit"])
         self.assertEqual(len(hasil["skenario"]), len(mesin_rute.SKENARIO_EVALUASI))
         self.assertGreaterEqual(hasil["ringkasan"]["semua"]["minimum_rasio_optimalitas_persen"], 85.0)
         self.assertEqual(hasil["ringkasan"]["semua"]["persen_ai_tidak_lebih_buruk"], 100.0)
-        self.assertGreater(hasil["ringkasan"]["jam_sibuk"]["rata_hemat_waktu_persen"], 0)
+        seimbang = [item for item in hasil["skenario"] if item["prioritas"] == "seimbang" and item["jam_sibuk"]]
+        self.assertGreater(sum(item["hemat_waktu_persen"] for item in seimbang), 0)
+        for item in hasil["skenario"]:
+            if item["prioritas"] == "paling_sepi":
+                self.assertGreaterEqual(item["turun_kepadatan_persen"], 0)
 
 
 class UjiKeputusanDanKondisiAcak(unittest.TestCase):
@@ -756,7 +815,14 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertNotIn("label-periode", beranda)
         self.assertNotIn("Tambah singgah", beranda)
         tentang = self.klien.get("/tentang").get_data(as_text=True)
-        self.assertLess(tentang.index('id="analisis-model"'), tentang.index('id="tentang-jakaroute"'))
+        self.assertIn('id="tentang-jakaroute"', tentang)
+        self.assertEqual(tentang.count("kartu-fitur"), 4)
+        self.assertEqual(tentang.count('class="tepat"'), round(mesin_rute.muat_laporan_model()["evaluasi_uji"]["akurasi"] * 100))
+        self.assertEqual(tentang.count("data-geser"), 1)
+        self.assertIn("Etika dan transparansi AI", tentang)
+        self.assertIn("js/geser.js", tentang)
+        for kata in ("Latar belakang", "Nominatim", "CatBoost", "Macro F1"):
+            self.assertNotIn(kata, tentang)
         self.assertIn('id="pilih-jam"', beranda)
         self.assertIn('id="panel-jam"', beranda)
         self.assertIn('id="pilih-peta"', beranda)
@@ -772,14 +838,31 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertIn("css/perencana.css", beranda)
         self.assertNotIn("grid-fitur", beranda)
         evaluasi = self.klien.get("/evaluasi").get_data(as_text=True)
-        for kode in ("grid-kpi", "grafik-skenario", "peringkat-hemat", "tabel-skenario"):
+        for kode in ("grid-kpi", "grafik-skenario", "peringkat-hemat", "tabel-skenario", "pilih-sumber", "ajakan-riwayat", "hapus-riwayat"):
             self.assertIn(f'id="{kode}"', evaluasi)
+        for halaman in (beranda, evaluasi):
+            self.assertIn("js/riwayat.js", halaman)
+            self.assertNotIn("pintu ke pintu", halaman.lower())
         self.assertEqual(self.klien.get("/static/huruf/plus-jakarta-sans.woff2").status_code, 200)
         self.assertIn("grid-fitur", self.klien.get("/tentang").get_data(as_text=True))
         for alamat in ("/", "/evaluasi", "/tentang"):
             halaman = self.klien.get(alamat).get_data(as_text=True)
             self.assertIn("viewport-fit=cover", halaman)
             self.assertIn('name="theme-color"', halaman)
+
+    def test_rincian_ai(self):
+        for alamat in ("/", "/evaluasi", "/tentang"):
+            halaman = self.klien.get(alamat).get_data(as_text=True)
+            self.assertIn("data-buka-rincian", halaman)
+            self.assertIn('data-alamat="/rincian-ai"', halaman)
+        rincian = self.klien.get("/rincian-ai").get_data(as_text=True)
+        self.assertNotIn("<html", rincian)
+        for kode in ("model-ml", "keputusan-rute", "penelitian"):
+            self.assertEqual(rincian.count(f'data-halaman="{kode}"'), 1, kode)
+            self.assertEqual(rincian.count(f'id="halaman-{kode}"'), 1, kode)
+        self.assertNotIn('data-halaman="data"', rincian)
+        for kata in ("CatBoost", "Matriks konfusi", "Uji ketahanan", "de Caro"):
+            self.assertIn(kata, rincian)
 
     def test_id_di_skrip_ada_di_halaman(self):
         folder = Path(mesin_rute.FOLDER_PROYEK) / "static" / "js"

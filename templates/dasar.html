@@ -23,7 +23,7 @@
     {% block kepala_tambahan %}{% endblock %}
 </head>
 <body class="{% block kelas_badan %}{% endblock %}">
-    {% set MENU = [("tampilkan_perencana", "Rute", "rute"), ("tampilkan_evaluasi", "Evaluasi", "grafik"), ("tampilkan_tentang", "Tentang", "info")] %}
+    {% set MENU = [("tampilkan_perencana", "Rute", "rute"), ("tampilkan_evaluasi", "Evaluasi", "grafik"), ("tampilkan_tentang", "Tentang", "kompas")] %}
     <header class="navigasi">
         <div class="navigasi-isi">
             <a class="merek" href="{{ url_for('tampilkan_perencana') }}" aria-label="JakaRoute, halaman utama">
@@ -34,9 +34,12 @@
                 {% for tujuan, label, gambar in MENU %}<a href="{{ url_for(tujuan) }}" class="{{ 'aktif' if request.endpoint == tujuan }}" {{ 'aria-current=page' if request.endpoint == tujuan }}>{{ ikon(gambar, 21) }}<span>{{ label }}</span></a>
                 {% endfor %}
             </nav>
-            <button type="button" class="tombol-tema" id="tombol-tema" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
-                <span class="ikon-tema-terang">{{ ikon("terang") }}</span><span class="ikon-tema-gelap">{{ ikon("gelap") }}</span>
-            </button>
+            <div class="tombol-kanan">
+                <button type="button" class="tombol-tema" data-buka-rincian aria-haspopup="dialog" aria-label="Rincian AI" title="Rincian AI">{{ ikon("info", 20) }}</button>
+                <button type="button" class="tombol-tema" id="tombol-tema" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+                    <span class="ikon-tema-terang">{{ ikon("terang") }}</span><span class="ikon-tema-gelap">{{ ikon("gelap") }}</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -44,7 +47,16 @@
         {% block konten %}{% endblock %}
     </main>
 
+    <dialog class="dialog-rincian" id="dialog-rincian" aria-labelledby="judul-rincian" data-alamat="{{ url_for('tampilkan_rincian_ai') }}">
+        <header>
+            <h2 id="judul-rincian">Rincian AI</h2>
+            <button type="button" class="tombol-tema" id="tutup-rincian" aria-label="Tutup" title="Tutup">{{ ikon("tutup", 20) }}</button>
+        </header>
+        <div class="isi-rincian tumpuk" id="isi-rincian"><p class="teks-kedua">Memuat rincian…</p></div>
+    </dialog>
+
     <script src="{{ alamat_statis('js/umum.js') }}"></script>
+    <script src="{{ alamat_statis('js/rincian.js') }}"></script>
     {% block skrip_tambahan %}{% endblock %}
 </body>
 </html>

@@ -4,303 +4,32 @@
 {% block judul %}Tentang JakaRoute{% endblock %}
 
 {% block konten %}
-<section id="analisis-model" class="tumpuk">
-    <div class="pembuka">
-        <h1>Analisis model</h1>
-        <p class="teks-kedua">Semua angka di bawah berasal dari pengujian otomatis, bukan diketik manual.</p>
-    </div>
-
-    <div class="tab-besar" role="tablist" id="tab-tentang">
-        <button type="button" role="tab" class="aktif" data-halaman="model-ml" aria-selected="true">Model ML</button>
-        <button type="button" role="tab" data-halaman="keputusan-rute" aria-selected="false">Keputusan rute</button>
-        <button type="button" role="tab" data-halaman="penelitian" aria-selected="false">Penelitian terdahulu</button>
-        <button type="button" role="tab" data-halaman="data" aria-selected="false">Data</button>
-    </div>
-
-    <section class="panel-halaman tumpuk" id="halaman-model-ml">
-        {% if laporan_ml %}
-        {% set kp = laporan_ml.kepadatan %}
-        {% set wk = laporan_ml.waktu %}
-        <section class="grid-kpi">
-            <article class="kartu kartu-kpi">
-                <span class="label-kpi">Akurasi level kepadatan</span>
-                <span class="nilai-kpi">{{ (kp.uji.akurasi_level * 100) | angka(1) }}%</span>
-                <p>Sepi / Sedang / Padat pada {{ laporan_ml.data.hari_uji }} hari uji yang tidak dipakai saat latih. Macro F1 {{ kp.uji.f1_makro | angka(3) }}.</p>
-            </article>
-            <article class="kartu kartu-kpi">
-                <span class="label-kpi">Batas atas teoretis</span>
-                <span class="nilai-kpi">{{ (kp.batas_atas_derau * 100) | angka(1) }}%</span>
-                <p>Akurasi jika rumus pola rata-rata diketahui persis. Sisa kesalahan berasal dari variasi harian acak yang memang tidak bisa ditebak.</p>
-            </article>
-            <article class="kartu kartu-kpi">
-                <span class="label-kpi">Galat waktu tempuh</span>
-                <span class="nilai-kpi">{{ wk.uji.mae_menit | angka(2) }} menit</span>
-                <p>Rata-rata meleset per segmen (MAPE {{ wk.uji.mape_waktu_persen | angka(1) }}%, R² {{ wk.uji.r2 | angka(3) }}).</p>
-            </article>
-            <article class="kartu kartu-kpi">
-                <span class="label-kpi">Akurasi vs kondisi rata-rata</span>
-                <span class="nilai-kpi">{{ (kp.akurasi_vs_kondisi_rata_rata * 100) | angka(1) }}%</span>
-                <p>Seberapa sering model menebak level yang sama dengan pola rata-rata jam itu.</p>
-            </article>
-        </section>
-
-        <article class="kartu belah">
-            <div>
-            <h3>Cara model dilatih</h3>
-            <p>Model belajar dari <strong>{{ laporan_ml.data.jumlah_latih | angka(0) }}</strong> observasi segmen ({{ laporan_ml.data.hari_latih }} hari simulasi × {{ laporan_ml.data.jumlah_segmen_berarah }} segmen berarah × jam acak) dan diuji pada <strong>{{ laporan_ml.data.jumlah_uji | angka(0) }}</strong> observasi dari hari yang berbeda. {{ laporan_ml.data.pembagian }} Model dipilih berdasarkan MAE validasi silang terkecil.</p>
-            </div>
-            <div>
-                <h3>Fitur yang dipelajari</h3>
-                <ul class="daftar-label">{% for fitur in laporan_ml.fitur %}<li>{{ fitur.label }}</li>{% endfor %}</ul>
-            </div>
-        </article>
-
-        {% if perbandingan_ml %}
-        {% set tb = perbandingan_ml.terbaik %}
-        <article class="kartu">
-            <h3>Perbandingan 5 model machine learning</h3>
-            <div class="belah">
-            <ul class="daftar-batang" aria-label="Akurasi kepadatan tiap model">{% for m in perbandingan_ml.baris | selectattr('ml') | sort(attribute='akurasi', reverse=True) %}
-                <li class="{{ 'utama' if m.terpilih }}"><span>{{ m.nama }}{% if m.terpilih %} <span class="tanda-terpilih">Dipilih</span>{% endif %}</span><span class="nilai-batang">{{ m.akurasi | angka(1) }}%</span><span class="batang" aria-hidden="true" style="--lebar:{{ m.akurasi | round(1) }}%"></span></li>{% endfor %}
-            </ul>
-            <div>
-                <p>{{ perbandingan_ml.kesimpulan }}</p>
-                <p class="teks-kedua">Ridge, Random Forest, LightGBM, XGBoost, dan CatBoost dilatih dengan data dan fitur yang sama, lalu diuji pada hari yang tidak pernah dilihat. Angka tebal = terbaik di kolom itu.</p>
-            </div>
-            </div>
-            <div class="tabel-gulir"><table class="tabel tabel-model">
-                <thead><tr><th>Model</th><th class="angka">Akurasi kepadatan</th><th class="angka">Macro F1</th><th class="angka">Meleset waktu</th><th class="angka">R² waktu</th><th class="angka">Waktu latih</th><th class="angka">Waktu prediksi</th></tr></thead>
-                <tbody>{% for m in perbandingan_ml.baris %}<tr class="{{ 'baris-terpilih' if m.terpilih }}">
-                    <td><strong>{{ m.nama }}</strong>{% if m.terpilih %} <span class="tanda-terpilih">Dipilih</span>{% endif %}{% if not m.ml %}<span class="catatan-kecil blok">pembanding tanpa ML</span>{% endif %}</td>
-                    <td class="angka">{% if m.ml and m.akurasi == tb.akurasi %}<strong>{{ m.akurasi | angka(2) }}%</strong>{% else %}{{ m.akurasi | angka(2) }}%{% endif %}</td>
-                    <td class="angka">{% if m.ml and m.f1 == tb.f1 %}<strong>{{ m.f1 | angka(3) }}</strong>{% else %}{{ m.f1 | angka(3) }}{% endif %}</td>
-                    <td class="angka">{% if m.mae_waktu is none %}–{% elif m.ml and m.mae_waktu == tb.mae_waktu %}<strong>{{ m.mae_waktu | angka(2) }} mnt</strong>{% else %}{{ m.mae_waktu | angka(2) }} mnt{% endif %}</td>
-                    <td class="angka">{% if m.r2_waktu is none %}–{% elif m.ml and m.r2_waktu == tb.r2_waktu %}<strong>{{ m.r2_waktu | angka(3) }}</strong>{% else %}{{ m.r2_waktu | angka(3) }}{% endif %}</td>
-                    <td class="angka">{% if m.detik_latih is none %}–{% elif m.detik_latih == tb.detik_latih %}<strong>{{ m.detik_latih | angka(2) }} dtk</strong>{% else %}{{ m.detik_latih | angka(2) }} dtk{% endif %}</td>
-                    <td class="angka">{% if m.mikrodetik_prediksi is none %}–{% elif m.mikrodetik_prediksi == tb.mikrodetik_prediksi %}<strong>{{ m.mikrodetik_prediksi | angka(2) }} µs</strong>{% else %}{{ m.mikrodetik_prediksi | angka(2) }} µs{% endif %}</td>
-                </tr>{% endfor %}</tbody>
-            </table></div>
-            <p class="catatan-kecil">Meleset waktu = rata-rata selisih perkiraan waktu tempuh per segmen (MAE). Waktu latih = total dua model (waktu tempuh + kepadatan). Waktu prediksi per satu segmen. Saat situs berjalan, JakaRoute membaca tabel prediksi yang sudah dihitung, jadi tidak perlu memuat library ML.</p>
-        </article>
-        {% endif %}
-
-        <div class="grid-dua pasangan-tabel">
-            <article class="kartu">
-                <h3>Perbandingan model: kepadatan</h3>
-                <div class="tabel-gulir"><table class="tabel tabel-rata">
-                    <thead><tr><th>Model</th><th class="angka">MAE CV</th><th class="angka">Akurasi level</th><th class="angka">Macro F1</th><th class="angka">R²</th></tr></thead>
-                    <tbody>{% for model in kp.perbandingan | sort(attribute='terpilih', reverse=True) %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
-                        <td><strong>{{ model.nama }}</strong>{% if model.terpilih %} <span class="tanda-terpilih">dipakai</span>{% endif %}<span class="catatan-kecil blok">{{ model.jenis }}</span></td>
-                        <td class="angka">{{ model.cv.rata | angka(2) if model.cv else "–" }}</td>
-                        <td class="angka">{{ (model.uji.akurasi_level * 100) | angka(1) }}%</td>
-                        <td class="angka">{{ model.uji.f1_makro | angka(3) }}</td>
-                        <td class="angka">{{ model.uji.r2 | angka(3) }}</td>
-                    </tr>{% endfor %}</tbody>
-                </table></div>
-                <p class="catatan-kecil">MAE dalam poin persen kepadatan. "Profil jam sibuk tetap" adalah rumus pembangkit data itu sendiri; model ML hampir menyamainya tanpa pernah melihat rumusnya.</p>
-            </article>
-            <article class="kartu">
-                <h3>Perbandingan model: waktu tempuh</h3>
-                <div class="tabel-gulir"><table class="tabel tabel-rata">
-                    <thead><tr><th>Model</th><th class="angka">MAE CV</th><th class="angka">MAE uji</th><th class="angka">MAPE</th><th class="angka">R²</th></tr></thead>
-                    <tbody>{% for model in wk.perbandingan | sort(attribute='terpilih', reverse=True) %}<tr class="{{ 'baris-terpilih' if model.terpilih }}">
-                        <td><strong>{{ model.nama }}</strong>{% if model.terpilih %} <span class="tanda-terpilih">dipakai</span>{% endif %}<span class="catatan-kecil blok">{{ model.jenis }}</span></td>
-                        <td class="angka">{{ model.cv.rata | angka(2) if model.cv else "–" }}</td>
-                        <td class="angka">{{ model.uji.mae_menit | angka(2) }} mnt</td>
-                        <td class="angka">{{ model.uji.mape_waktu_persen | angka(1) }}%</td>
-                        <td class="angka">{{ model.uji.r2 | angka(3) }}</td>
-                    </tr>{% endfor %}</tbody>
-                </table></div>
-                <p class="catatan-kecil">Ridge (linear) tidak bisa menangkap puncak jam sibuk; model pohon (Random Forest, LightGBM, XGBoost, CatBoost) bisa.</p>
-            </article>
-        </div>
-
-        <div class="grid-dua">
-            <article class="kartu">
-                <h3>Matriks konfusi level kepadatan</h3>
-                {% set m = kp.uji.matriks_konfusi %}
-                {% set label = laporan_ml.level_kepadatan %}
-                <div class="tabel-gulir wadah-matriks"><table class="tabel matriks-konfusi">
-                    <thead><tr><th>Aktual&nbsp;↓ / Prediksi&nbsp;→</th>{% for item in label %}<th class="angka">{{ item.label }}</th>{% endfor %}</tr></thead>
-                    <tbody>{% for baris in m %}{% set i = loop.index0 %}<tr><th>{{ label[i].label }}</th>{% for nilai in baris %}<td class="angka {{ 'benar' if loop.index0 == i else 'salah' }}">{{ nilai | angka(0) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-                </table></div>
-                <p class="catatan-kecil">Sepi &lt; 50%, Sedang 50–74%, Padat ≥ 75% kapasitas. Hampir semua kesalahan terjadi antar level yang bersebelahan; Sepi tertukar Padat hanya {{ (m[0][2] + m[2][0]) | angka(0) }} kali.</p>
-            </article>
-            <article class="kartu">
-                <h3>Fitur paling berpengaruh (kepadatan)</h3>
-                <ul class="daftar-batang">
-                    {% set maks = kp.kepentingan_fitur[0].kepentingan %}
-                    {% for fitur in kp.kepentingan_fitur[:8] %}
-                    <li class="{{ 'utama' if loop.first }}"><span>{{ fitur.label }}</span><span class="nilai-batang">{{ (fitur.kepentingan * 100) | angka(1) }}%</span><span class="batang" aria-hidden="true" style="--lebar:{{ (fitur.kepentingan / maks * 100) | round(1) }}%"></span></li>
-                    {% endfor %}
-                </ul>
-                <p class="catatan-kecil">Permutation importance pada data uji: seberapa besar galat naik bila fitur itu diacak.</p>
-            </article>
-        </div>
-
-        <article class="kartu">
-            <h3>Uji ketahanan</h3>
-            <div class="tabel-gulir"><table class="tabel">
-                <thead><tr><th>Pengujian</th><th class="angka">Sampel</th><th class="angka">Akurasi level</th><th class="angka">Macro F1</th><th class="angka">MAE waktu</th></tr></thead>
-                <tbody>
-                    <tr><td>Hari kerja</td><td class="angka">{{ kp.per_kategori_hari.hari_kerja.jumlah_sampel | angka(0) }}</td><td class="angka">{{ (kp.per_kategori_hari.hari_kerja.akurasi_level * 100) | angka(1) }}%</td><td class="angka">{{ kp.per_kategori_hari.hari_kerja.f1_makro | angka(3) }}</td><td class="angka">{{ wk.per_kategori_hari.hari_kerja.mae_menit | angka(2) }} mnt</td></tr>
-                    <tr><td>Akhir pekan</td><td class="angka">{{ kp.per_kategori_hari.akhir_pekan.jumlah_sampel | angka(0) }}</td><td class="angka">{{ (kp.per_kategori_hari.akhir_pekan.akurasi_level * 100) | angka(1) }}%</td><td class="angka">{{ kp.per_kategori_hari.akhir_pekan.f1_makro | angka(3) }}</td><td class="angka">{{ wk.per_kategori_hari.akhir_pekan.mae_menit | angka(2) }} mnt</td></tr>
-                    <tr><td>Jam yang tidak pernah dilihat ({{ kp.uji_jam_belum_dilihat.jam_disembunyikan | join(" & ") }})</td><td class="angka">{{ kp.uji_jam_belum_dilihat.jumlah_sampel_uji | angka(0) }}</td><td class="angka">{{ (kp.uji_jam_belum_dilihat.akurasi_level * 100) | angka(1) }}%</td><td class="angka">{{ kp.uji_jam_belum_dilihat.f1_makro | angka(3) }}</td><td class="angka">{{ wk.uji_jam_belum_dilihat.mae_menit | angka(2) }} mnt</td></tr>
-                </tbody>
-            </table></div>
-            <p class="catatan-kecil">Pada uji jam yang tidak pernah dilihat, data dari jam-jam itu dibuang saat latih. F1 turun karena model harus menebak pola di antara jam yang ia kenal.</p>
-        </article>
-        {% endif %}
-    </section>
-
-    <section class="panel-halaman tumpuk" id="halaman-keputusan-rute" hidden>
-        {% if laporan %}
-        {% set uji = laporan.evaluasi_uji %}
-        {% set dummy = laporan.dummy_selalu_tetap %}
-        {% set skema = laporan.skema_evaluasi %}
-        <article class="kartu belah">
-            <div>
-            <h3>Apakah saran pindah rute benar-benar membantu?</h3>
-            <p>Setiap perjalanan uji dijadikan keputusan dua kelas: <strong>pindah</strong> dari rute standar (jarak terpendek), atau <strong>tetap</strong>. JakaRoute memutuskan sebelum berangkat (dari prediksi ML), lalu dinilai terhadap kondisi hari simulasi yang acak. Pindah hanya disarankan bila hematnya ≥ {{ laporan.ambang_keputusan_menit | angka(1) }} menit-ekuivalen (dipilih lewat validasi silang).</p>
-            </div>
-            <div>
-            <h3>Cara mengujinya</h3>
-            <p>Diambil acak {{ skema.pasangan_disampel | angka(0) }} dari {{ skema.jumlah_pasangan_total | angka(0) }} pasangan asal–tujuan, lalu dibagi 70% untuk latih dan 30% untuk uji. Tiap pasangan dicoba pada {{ skema.jam | length }} jam berangkat di {{ skema.jumlah_hari_latih }} hari simulasi, totalnya {{ (skema.jumlah_data_latih + skema.jumlah_data_uji) | angka(0) }} perjalanan.</p>
-            </div>
-        </article>
-        <section class="grid-kpi">
-            <article class="kartu kartu-kpi"><span class="label-kpi">Akurasi keputusan</span><span class="nilai-kpi">{{ (uji.akurasi * 100) | angka(1) }}%</span><p>Dummy "selalu tetap": {{ (dummy.akurasi * 100) | angka(1) }}%.</p></article>
-            <article class="kartu kartu-kpi"><span class="label-kpi">Macro F1</span><span class="nilai-kpi">{{ uji.macro_f1 | angka(3) }}</span><p>Latih {{ laporan.evaluasi_latih.macro_f1 | angka(3) }} → uji {{ uji.macro_f1 | angka(3) }}: tidak overfitting.</p></article>
-            <article class="kartu kartu-kpi"><span class="label-kpi">Optimalitas nyata</span><span class="nilai-kpi">{{ uji.rasio_optimalitas_realisasi | angka(1) }}%</span><p>Dibanding rute terbaik yang baru diketahui setelah hari itu selesai.</p></article>
-            <article class="kartu kartu-kpi"><span class="label-kpi">Tidak lebih buruk</span><span class="nilai-kpi">{{ uji.persen_tidak_lebih_buruk | angka(1) }}%</span><p>Perjalanan yang tidak lebih buruk dari rute standar.</p></article>
-        </section>
-        <div class="grid-dua">
-            <article class="kartu">
-                <h3>Matriks konfusi keputusan</h3>
-                <p class="catatan-kecil">Dari {{ uji.jumlah_data | angka(0) }} perjalanan uji. Kotak oranye berarti keputusan model benar, kotak abu-abu berarti keliru. Isinya dua kolom karena keputusannya hanya dua: tetap di rute standar atau pindah ke rute JakaRoute.</p>
-                {% set m = uji.matriks_konfusi %}
-                <div class="tabel-gulir wadah-matriks"><table class="tabel matriks-konfusi">
-                    <thead><tr><th>Aktual&nbsp;↓ / Prediksi&nbsp;→</th><th class="angka">Tetap</th><th class="angka">Pindah</th></tr></thead>
-                    <tbody>
-                        <tr><th>Tetap</th><td class="angka benar">{{ m[0][0] | angka(0) }}</td><td class="angka salah">{{ m[0][1] | angka(0) }}</td></tr>
-                        <tr><th>Pindah</th><td class="angka salah">{{ m[1][0] | angka(0) }}</td><td class="angka benar">{{ m[1][1] | angka(0) }}</td></tr>
-                    </tbody>
-                </table></div>
-            </article>
-            <article class="kartu">
-                <h3>Dibanding algoritma lain</h3>
-                <div class="tabel-gulir"><table class="tabel">
-                    <thead><tr><th>Model</th><th class="angka">F1 uji</th><th class="angka">Optimalitas nyata</th></tr></thead>
-                    <tbody>{% for model in laporan.perbandingan_model if model.kode == 'jakaroute' %}<tr class="baris-terpilih"><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}{% for model in laporan.perbandingan_model if model.kode != 'jakaroute' %}<tr><td>{{ model.nama }}</td><td class="angka">{{ model.macro_f1 | angka(3) }}</td><td class="angka">{{ model.rasio_optimalitas_realisasi | angka(1) }}%</td></tr>{% endfor %}</tbody>
-                </table></div>
-            </article>
-        </div>
-        {% endif %}
-    </section>
-
-    <section class="panel-halaman tumpuk" id="halaman-penelitian" hidden>
-        <article class="kartu">
-            <h3>Perbandingan dengan penelitian terdahulu</h3>
-            <div class="tabel-gulir"><table class="tabel tabel-penelitian">
-                <thead><tr><th>Penelitian</th><th>Wilayah &amp; data</th><th>Metode</th><th>Hasil dilaporkan</th></tr></thead>
-                <tbody>
-                    <tr class="baris-terpilih">
-                        <td><strong>JakaRoute (proyek ini)</strong> <span class="tanda-terpilih">kami</span></td>
-                        <td>Jabodetabek: {{ jumlah_simpul }} simpul, {{ jumlah_jalur }} ruas, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kab. Data simulasi.</td>
-                        <td>{{ laporan_ml.kepadatan.model_terpilih if laporan_ml else "Machine learning" }} (prediksi segmen) + Weighted A* + ambang keputusan.</td>
-                        <td>{% if laporan_ml %}Akurasi level kepadatan {{ (laporan_ml.kepadatan.uji.akurasi_level * 100) | angka(1) }}%, MAE waktu {{ laporan_ml.waktu.uji.mae_menit | angka(2) }} mnt/segmen. {% endif %}{% if laporan %}Keputusan pindah: akurasi {{ (laporan.evaluasi_uji.akurasi * 100) | angka(1) }}%, macro F1 {{ laporan.evaluasi_uji.macro_f1 | angka(3) }}.{% endif %}</td>
-                    </tr>
-                    <tr>
-                        <td><a href="https://informatika.stei.itb.ac.id/~rinaldi.munir/Stmik/2016-2017/Makalah2017/Makalah-IF2211-2017-098.pdf" target="_blank" rel="noopener">Nyonata (2017)</a>, makalah IF2211 ITB</td>
-                        <td>KRL Jabodetabek, jadwal resmi, 4 kasus uji.</td>
-                        <td>Branch &amp; Bound dengan beberapa heuristik.</td>
-                        <td>Rute minim transit 130 mnt vs tercepat 88 mnt (Bogor–Jatinegara). Tanpa akurasi/F1.</td>
-                    </tr>
-                    <tr>
-                        <td><a href="https://ojs.smkmerahputih.com/index.php/jimu/article/view/423" target="_blank" rel="noopener">Pratama (2024)</a>, JIMU 2(3)</td>
-                        <td>Graf buatan 8 simpul.</td>
-                        <td>Dijkstra vs A*.</td>
-                        <td>Rute sama; A* 0,028 ms vs Dijkstra 0,036 ms.</td>
-                    </tr>
-                    <tr>
-                        <td><a href="https://doi.org/10.1137/1.9781611972924.13" target="_blank" rel="noopener">Delling dkk. (2012)</a>, RAPTOR</td>
-                        <td>London: 20.843 halte, 5,1 juta keberangkatan.</td>
-                        <td>RAPTOR vs Dijkstra berbasis waktu.</td>
-                        <td>Eksak; kueri 7,3 ms vs 14,2 ms. Tanpa kepadatan.</td>
-                    </tr>
-                    <tr>
-                        <td><a href="https://doi.org/10.3390/smartcities8060190" target="_blank" rel="noopener">de Caro dkk. (2025)</a>, Smart Cities 8(6)</td>
-                        <td>Lyon, simulasi 162.664 kueri jam sibuk + survei 325 responden.</td>
-                        <td>k-shortest paths + peringkat sadar kepadatan.</td>
-                        <td>Kepadatan turun signifikan; pengguna enggan dialihkan demi hemat beberapa menit.</td>
-                    </tr>
-                </tbody>
-            </table></div>
-            <p class="catatan-kecil">Penelitian di atas tidak melaporkan akurasi/F1 karena perencana rute biasanya tidak punya label benar/salah, jadi angka JakaRoute tidak bisa diadu langsung. Prediksi kepadatan dengan ML juga diteliti Jenelius (2020, Transportation Research C) pada data Stockholm yang nyata.</p>
-        </article>
-    </section>
-
-    <section class="panel-halaman tumpuk" id="halaman-data" hidden>
-        <ul class="kisi-data">
-            <li class="kartu"><h3>{{ jumlah_simpul }} titik</h3><p>Koordinat stasiun dari OpenStreetMap, koordinat halte dari GTFS Transjakarta. Isinya stasiun KRL (Bogor, Nambo, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok), MRT, LRT Jabodebek &amp; LRT Jakarta, halte TransJakarta, dan terminal Transjabodetabek.</p></li>
-            <li class="kartu"><h3>{{ jumlah_lokasi }} tempat populer</h3><p>Mal, kampus, rumah sakit, wisata, perkantoran, dan perumahan yang koordinatnya dicek ke OpenStreetMap, ditambah pencarian OpenStreetMap untuk alamat lain. Dari/ke tempat itu JakaRoute menambahkan jalan kaki (≤ 1,2 km) atau ojek online ke stasiun/halte terdekat.</p></li>
-            <li class="kartu"><h3>{{ jumlah_jalur }} ruas</h3><p>Termasuk transfer jalan kaki antar-stasiun/halte yang berdekatan.</p></li>
-            <li class="kartu"><h3>Profil hari kerja &amp; akhir pekan</h3><p>Kepadatan, kemacetan, dan frekuensi per jam per moda.</p></li>
-            <li class="kartu"><h3>Jadwal kendaraan</h3><p>Jadwal KRL dari data KAI Commuter (lewat Comuline), jadwal MRT dan LRT dari situs operatornya. Jam bus dihitung dari selang kedatangan resmi Transjakarta, jadi diberi tanda ±.</p></li>
-            <li class="kartu"><h3>Kalender libur</h3><p>Libur nasional dan cuti bersama dari SKB 3 Menteri. Hari libur diperkirakan dengan pola akhir pekan.</p></li>
-            <li class="kartu"><h3>Cuaca live</h3><p>Suhu, awan, dan angin dari Open-Meteo (model ICON), letak hujan dari radar RainViewer. Cuaca hanya ditampilkan di peta dan tidak mengubah pilihan rute.</p></li>
-            {% if status_live.dikonfigurasi %}<li class="kartu"><h3>Lalu lintas live</h3><p>Lewat {{ status_live.sumber }} untuk bus TransJakarta, Transjabodetabek tol, dan ojek; diperbarui tiap {{ status_live.umur_cache_menit }} menit.</p></li>{% endif %}
-            <li class="kartu"><h3>Data latih ML</h3><p>Simulasi perjalanan yang meniru pola jam sibuk tiap moda, variasi kemacetan harian, gangguan layanan, dan kepadatan per lin. Dipakai karena data tap-in dan GPS kendaraan dari operator tidak dibuka untuk umum.</p></li>
-        </ul>
-
-        <article class="kartu">
-            <h3>Kapan datanya diambil?</h3>
-            <ul class="kisi-poin">
-                <li><strong>Langsung saat situs dibuka</strong>Cuaca dan letak hujan, pencarian alamat, bentuk jalan, dan gambar peta.{% if status_live.dikonfigurasi %} Kemacetan jalan dari {{ status_live.sumber }} untuk pilihan Berangkat sekarang.{% endif %}</li>
-                <li><strong>Dihitung saat kamu mencari</strong>Pemilihan rute. A* menghitung ulang setiap kali asal, tujuan, tanggal, jam, atau prioritas berubah.</li>
-                <li><strong>Disiapkan lebih dulu</strong>Prediksi kepadatan dan waktu tempuh dari model {{ perbandingan_ml.terpilih if perbandingan_ml else "machine learning" }} per setengah jam, jadwal kereta, selang kedatangan bus, dan kalender libur. Ini perkiraan pola biasa, bukan kondisi kendaraan pada menit itu.</li>
-            </ul>
-        </article>
-
-        <article class="kartu">
-            <h3>Sumber dan API</h3>
-            <div class="tabel-gulir"><table class="tabel">
-                <thead><tr><th>Sumber</th><th>Dipakai untuk</th><th>Kunci</th></tr></thead>
-                <tbody>
-                    <tr><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></td><td>Koordinat stasiun dan tempat populer</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a></td><td>Mencari alamat dan nama tempat</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://valhalla.github.io/valhalla" target="_blank" rel="noopener">Valhalla</a> dan <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a></td><td>Jarak dan bentuk jalan untuk ojek dan jalan kaki</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://www.arcgis.com" target="_blank" rel="noopener">Esri ArcGIS</a></td><td>Gambar peta standar, jalan, dan satelit</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></td><td>Suhu, awan, angin, kelembapan, dan prakiraan sampai 14 hari</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a></td><td>Letak hujan dari radar, diperbarui tiap 10 menit</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://api.comuline.com" target="_blank" rel="noopener">Comuline</a></td><td>Jadwal KRL dari KAI Commuter, diunduh sekali lalu disimpan</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://gtfs.transjakarta.co.id" target="_blank" rel="noopener">GTFS Transjakarta</a></td><td>Rute, letak halte, dan selang kedatangan bus</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://jakartamrt.co.id" target="_blank" rel="noopener">MRT Jakarta</a></td><td>Jadwal keberangkatan MRT</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://lrtjabodebek.kai.id/jadwal-keberangkatan" target="_blank" rel="noopener">LRT Jabodebek</a></td><td>Jadwal keberangkatan dan tarif antarstasiun</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://www.lrtjakarta.co.id/schedule" target="_blank" rel="noopener">LRT Jakarta</a></td><td>Jadwal keberangkatan dan tarif</td><td>Tidak perlu</td></tr>
-                    <tr><td><a href="https://www.kemenkopmk.go.id" target="_blank" rel="noopener">SKB 3 Menteri</a></td><td>Hari libur nasional dan cuti bersama</td><td>Dokumen resmi</td></tr>
-                    {% if status_live.dikonfigurasi %}<tr><td><a href="https://developer.tomtom.com" target="_blank" rel="noopener">TomTom</a></td><td>Kemacetan jalan raya saat ini</td><td>Disimpan di server</td></tr>{% endif %}
-                </tbody>
-            </table></div>
-        </article>
-    </section>
+<section id="tentang-jakaroute" class="pembuka kepala-halaman">
+    <h1>Tentang JakaRoute</h1>
+    <p class="teks-kedua">Asisten rute angkutan umum se-Jabodetabek. Tulis mau ke mana, JakaRoute memilihkan jalan yang paling enak dilalui.</p>
 </section>
 
-<section id="tentang-jakaroute" class="bagian-tentang">
-    <h2>Tentang JakaRoute</h2>
-    <p class="teks-kedua">Asisten rute angkutan umum se-Jabodetabek: {{ jumlah_simpul }} stasiun, halte, dan terminal, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kabupaten. Machine learning memperkirakan seberapa macet dan padat tiap segmen, lalu algoritma pencarian memilih rute terbaik dari perkiraan itu.</p>
+{% if akurasi %}
+<section class="kartu kartu-akurasi" aria-labelledby="judul-akurasi">
+    <div>
+        <h2 id="judul-akurasi"><span class="angka-akurasi">{{ akurasi.saran }} dari 100</span> saran rute JakaRoute tepat</h2>
+        <p>JakaRoute tahu kapan kamu perlu pindah ke rute lain dan kapan rute biasa sudah cukup. Ini hasil uji pada {{ akurasi.jumlah_uji | angka(0) }} perjalanan simulasi.</p>
+        {% if akurasi.kepadatan %}<p>Perkiraan sepi, sedang, atau padat di KRL tepat sekitar <strong>{{ akurasi.kepadatan }} dari 100 kali</strong>.</p>{% endif %}
+    </div>
+    <div class="titik-akurasi" aria-hidden="true">{% for nomor in range(100) %}<i{% if nomor < akurasi.saran %} class="tepat"{% endif %}></i>{% endfor %}</div>
 </section>
+{% endif %}
 
 <section class="grid-fitur" aria-label="Keunggulan JakaRoute">
     <article class="kartu kartu-fitur">
         <div class="cuplikan" aria-hidden="true"><svg viewBox="0 0 420 150" preserveAspectRatio="xMidYMid meet"><path class="jalan-latar" d="M-10 118H110V64H232V30H430M40 -10V160M300 -10V160M110 64V-10"/><path class="jalan-rute" d="M40 118H110V64H232V30H372"/><circle class="titik-awal" cx="40" cy="118" r="13"/><circle class="titik-akhir" cx="372" cy="30" r="16"/></svg></div>
-        <h3>Dari pintu ke pintu se-Jabodetabek</h3>
+        <h3>Se-Jabodetabek</h3>
         <p>Cari mall, kampus, kantor, atau alamat. JakaRoute menambahkan ojek atau jalan kaki ke stasiun/halte terdekat, lalu menyambungkan KRL, MRT, LRT, dan bus.</p>
     </article>
     <article class="kartu kartu-fitur">
         <div class="cuplikan" aria-hidden="true"><div class="cuplikan-level"><span class="lengang">Sepi</span><span class="sedang">Sedang</span><span class="padat">Padat</span></div></div>
-        <h3>Prediksi kepadatan dengan machine learning</h3>
-        <p>Model gradient boosting memperkirakan waktu tempuh dan kepadatan tiap ruas.{% if status_live.dikonfigurasi %} Kalau berangkat sekarang, lalu lintas jalan diambil live dari TomTom.{% endif %}</p>
+        <h3>Tahu sepi atau padat sebelum berangkat</h3>
+        <p>AI memperkirakan lama perjalanan dan seberapa ramai jalurnya pada hari dan jam yang kamu pilih.</p>
     </article>
     <article class="kartu kartu-fitur">
         <div class="cuplikan" aria-hidden="true"><div class="cuplikan-rute"><span class="utama"><i class="netral" style="--lama:2"></i><i style="--lama:7"></i><i class="netral" style="--lama:1"></i><i style="--lama:6"></i></span><span><i class="netral" style="--lama:3"></i><i style="--lama:9"></i><i class="netral" style="--lama:3"></i></span><span><i style="--lama:4"></i><i class="netral" style="--lama:2"></i><i style="--lama:4"></i><i class="netral" style="--lama:2"></i><i style="--lama:5"></i></span></div></div>
@@ -308,46 +37,62 @@
         <p>Bandingkan rute tercepat, termurah, dan paling sepi. Mau mampir ke beberapa tempat? Biarkan JakaRoute mengatur urutan paling cepat.</p>
     </article>
     <article class="kartu kartu-fitur">
-        <div class="cuplikan" aria-hidden="true"><div class="cuplikan-sdg">11<span>.2</span></div></div>
-        <h3>Mendukung SDG #11</h3>
-        <p>Membantu warga kota penyangga dan pusat Jakarta memakai transportasi umum yang lebih nyaman dan inklusif (Target 11.2).</p>
+        <div class="cuplikan" aria-hidden="true"><img class="cuplikan-sdg" src="{{ alamat_statis('gambar/sdg-11.png') }}" alt="" width="480" height="480"></div>
+        <h3>Mendukung SDG 11</h3>
+        <p>Kota yang nyaman dimulai dari angkutan umum yang mudah dipakai semua orang. JakaRoute membantu warga berpindah tanpa kendaraan pribadi.</p>
     </article>
 </section>
 
 <section class="kartu alur-ai" aria-label="Cara kerja JakaRoute">
-    <h2>Arsitektur hybrid AI (ML + pencarian rute)</h2>
+    <h2>Arsitektur hybrid AI</h2>
+    <p class="teks-kedua">Dua AI bekerja bergantian. Yang pertama memperkirakan kondisi jalur, yang kedua memilih rutenya.</p>
     <ol>
-        <li><span class="ikon-alur">{{ ikon("kalender", 20) }}</span><strong>Data perjalanan</strong>Jam berangkat, hari kerja atau akhir pekan, jenis moda, jarak, dan riwayat koridor.</li>
-        <li class="utama"><span class="ikon-alur">{{ ikon("otak", 20) }}</span><strong>Model {{ perbandingan_ml.terpilih if perbandingan_ml else "machine learning" }}</strong>Memperkirakan lama perjalanan dan kepadatan tiap segmen, sampai 14 hari ke depan.</li>
-        <li><span class="ikon-alur">{{ ikon("rute", 20) }}</span><strong>Pencarian rute</strong>A* memilih rute dengan biaya total terkecil. Simulated Annealing mengatur urutan bila tujuanmu banyak.</li>
-        <li><span class="ikon-alur">{{ ikon("info", 20) }}</span><strong>Hasil dan alasannya</strong>Rute, jam berangkat, ongkos, dan penjelasan kenapa rute itu dipilih serta apa ruginya.</li>
+        <li><span class="ikon-alur">{{ ikon("kalender", 20) }}</span><strong>Kamu isi perjalanan</strong>Dari mana, mau ke mana, hari apa, dan jam berapa berangkat.</li>
+        <li class="utama"><span class="ikon-alur">{{ ikon("otak", 20) }}</span><strong>AI memperkirakan kondisi</strong>Jalur mana yang akan macet atau penuh pada jam itu, sampai 14 hari ke depan.</li>
+        <li><span class="ikon-alur">{{ ikon("rute", 20) }}</span><strong>AI memilih rute</strong>Rute yang ada dibandingkan, lalu diambil yang paling ringan. Tujuan yang banyak diurutkan otomatis.</li>
+        <li><span class="ikon-alur">{{ ikon("info", 20) }}</span><strong>Kamu lihat hasilnya</strong>Rute di peta, jam berangkat, ongkos, dan alasan kenapa rute itu dipilih.</li>
     </ol>
 </section>
 
-<section class="tumpuk">
-    <article class="kartu kartu-tentang">
-        <h2>Latar belakang &amp; SDG 11</h2>
-        <div class="belah">
-        <p>Setiap hari jutaan pekerja dan pelajar dari Bogor, Depok, Tangerang, dan Bekasi masuk ke Jakarta. Aplikasi rute biasa memilih jalur <em>terpendek</em> (rute standar), padahal saat jam sibuk jalur itu sering lebih lama: peron penuh, kereta harus ditunggu, bus terjebak macet tol.</p>
-        <p>JakaRoute mendukung <strong>SDG 11: Sustainable Cities and Communities</strong>, khususnya <strong>Target 11.2</strong>: transportasi yang aman, terjangkau, mudah diakses, dan berkelanjutan untuk semua orang, termasuk penyandang disabilitas, lansia, dan warga kota penyangga.</p>
+<section class="kartu kartu-geser" data-geser aria-labelledby="judul-etika">
+    <header>
+        <h2 id="judul-etika">Etika dan transparansi AI</h2>
+        <div class="kendali-geser">
+            <button type="button" class="tombol-tema" data-jeda aria-label="Hentikan geser otomatis"><span class="saat-jalan">{{ ikon("jeda") }}</span><span class="saat-berhenti">{{ ikon("putar") }}</span></button>
+            <button type="button" class="tombol-tema" data-arah="-1" aria-label="Sebelumnya" title="Sebelumnya">{{ ikon("kiri") }}</button>
+            <button type="button" class="tombol-tema" data-arah="1" aria-label="Berikutnya" title="Berikutnya">{{ ikon("kanan") }}</button>
         </div>
-    </article>
-
-    <article class="kartu kartu-tentang">
-        <h2>Etika &amp; transparansi</h2>
-        <ul class="kisi-poin">
-            <li><strong>Privacy-first</strong>Tidak ada pelacakan GPS, tidak ada akun, dan tidak menyimpan riwayat perjalanan. Yang dikirim hanya titik yang kamu pilih.</li>
-            <li><strong>Pencarian alamat</strong>Bila tempat tidak ada di daftar {{ jumlah_lokasi }} tempat populer, teks yang kamu ketik dikirim ke OpenStreetMap (Nominatim) untuk dicari koordinatnya.</li>
-            <li><strong>Rute jalan</strong>Supaya ojek dan jalan kaki mengikuti jalan sebenarnya, koordinat titik yang kamu pilih dikirim ke layanan rute OpenStreetMap (Valhalla dari FOSSGIS). Hasil hitungannya disimpan sementara tanpa identitas pengguna. Tidak ada data lain yang ikut dikirim.</li>
-            <li><strong>Cuaca</strong>Browser-mu mengambil cuaca dari Open-Meteo dan RainViewer untuk 13 titik wilayah yang sama bagi semua orang. Lokasimu tidak ikut dikirim.</li>
-            <li><strong>Setara untuk wilayah penyangga</strong>Titik di Kabupaten Bogor, Tangerang, dan Bekasi diperlakukan sama dengan pusat Jakarta; tidak ada wilayah yang diprioritaskan.</li>
-            <li><strong>Estimasi yang terbuka</strong>Setiap waktu tempuh adalah perkiraan. Akurasi model ditampilkan apa adanya dari pengujian pada data simulasi.</li>
-            <li><strong>Inklusif</strong>Mode ramah disabilitas menghindari tangga dan JPO.</li>
-        </ul>
-    </article>
+    </header>
+    <ul class="jalur-geser" tabindex="0" aria-label="Geser untuk membaca">
+        <li>
+            <span class="ikon-alur">{{ ikon("perisai", 22) }}</span>
+            <div><h3>Perjalananmu tetap milikmu</h3><p>Tidak perlu membuat akun. Riwayat pencarian hanya tersimpan di perangkatmu dan bisa kamu hapus kapan saja.</p></div>
+        </li>
+        <li>
+            <span class="ikon-alur">{{ ikon("lokasi", 22) }}</span>
+            <div><h3>Lokasi dibaca seperlunya</h3><p>GPS hanya dibaca sekali, saat kamu menekan tombol Lokasi saya. Alamat yang kamu cari dan titik yang kamu pilih dikirim ke layanan peta tanpa nama atau identitasmu.</p></div>
+        </li>
+        <li>
+            <span class="ikon-alur">{{ ikon("info", 22) }}</span>
+            <div><h3>Alasannya selalu terlihat</h3><p>Setiap saran menjelaskan kenapa rute itu dipilih, termasuk kekurangannya, misalnya ongkos yang lebih mahal.</p></div>
+        </li>
+        <li>
+            <span class="ikon-alur">{{ ikon("jam", 22) }}</span>
+            <div><h3>Waktu dan kepadatan adalah perkiraan</h3><p>AI bisa meleset. Karena itu hasil ujinya kami tampilkan apa adanya, supaya kamu tahu seberapa bisa dipercaya.</p></div>
+        </li>
+        <li>
+            <span class="ikon-alur">{{ ikon("kota", 22) }}</span>
+            <div><h3>Adil untuk semua</h3><p>Bogor, Depok, Tangerang, dan Bekasi dihitung dengan cara yang sama seperti Jakarta. Ada juga pilihan ramah disabilitas yang menghindari tangga.</p></div>
+        </li>
+        <li>
+            <span class="ikon-alur">{{ ikon("rute", 22) }}</span>
+            <div><h3>Kamu yang memutuskan</h3><p>AI hanya memberi saran. Kamu bebas memilih rute tercepat, termurah, atau paling sepi.</p></div>
+        </li>
+    </ul>
+    <div class="titik-geser"><button type="button" aria-label="Buka Perjalananmu tetap milikmu"></button><button type="button" aria-label="Buka Lokasi dibaca seperlunya"></button><button type="button" aria-label="Buka Alasannya selalu terlihat"></button><button type="button" aria-label="Buka Waktu dan kepadatan adalah perkiraan"></button><button type="button" aria-label="Buka Adil untuk semua"></button><button type="button" aria-label="Buka Kamu yang memutuskan"></button></div>
 </section>
 {% endblock %}
 
 {% block skrip_tambahan %}
-<script src="{{ alamat_statis('js/tentang.js') }}"></script>
+<script src="{{ alamat_statis('js/geser.js') }}"></script>
 {% endblock %}

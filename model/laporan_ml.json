@@ -1,11 +1,149 @@
 {
-  "dibuat": "2026-12-20",
-  "durasi_detik": 84.2,
-  "sumber_data": "Simulator perjalanan JakaRoute: profil jam sibuk per moda × variasi harian acak (kemacetan lognormal, gangguan layanan, kepadatan per lin) × variasi per perjalanan. Bukan data tap-in atau GPS nyata.",
+  "dibuat": "2026-12-21",
+  "durasi_detik": 58.8,
+  "sumber_data": "Data terukur: kecepatan jalan HERE Traffic di Jakarta (Zenodo 19211072), TomTom Traffic Index Jakarta 2025, keterisian KRL (PTDI-STTD dan JEIIS), dan pengamatan bus TransJakarta (Zenodo 25189233). Kepadatan MRT dan LRT tidak memakai ML, tetapi dihitung dari penumpang MRT per jam 2019–2020 (Jurnal Penelitian STTD) dan pernyataan operator LRT. Rincian di data/nyata/SUMBER.json.",
+  "sumber": [
+    {
+      "nama": "Traffic Congestion Dataset: Semarang, Bandung, Jakarta (2025–2026)",
+      "alamat": "https://doi.org/10.5281/zenodo.19211072",
+      "pembuat": "Hadi, F., Wahyuddin, Y., Sabri, L. M., & Indrajit, A. (2026)",
+      "lisensi": "Open Database License (ODbL) 1.0",
+      "atribusi": "HERE Traffic API, © OpenStreetMap contributors",
+      "berkas": [
+        "here_ruas.csv.gz",
+        "here_kecepatan.csv.gz"
+      ],
+      "isi": "Kecepatan rata-rata tiap ruas jalan Jakarta di 8 periode waktu, Maret 2025 sampai Maret 2026",
+      "pengolahan": "Diambil bagian Jakarta saja, ruas dengan minimal 300 pengamatan, m/s diubah ke km/jam",
+      "dipakai_untuk": "Melatih dan menguji model waktu tempuh"
+    },
+    {
+      "nama": "TomTom Traffic Index, Jakarta 2025",
+      "alamat": "https://www.tomtom.com/traffic-index/city/jakarta/",
+      "pembuat": "TomTom",
+      "lisensi": "Halaman publik, hak cipta TomTom, dikutip dengan menyebut sumber",
+      "berkas": [
+        "tomtom_jakarta_2025.csv"
+      ],
+      "isi": "Tingkat kemacetan per jam untuk 7 hari dalam seminggu",
+      "pengolahan": "Disalin apa adanya",
+      "dipakai_untuk": "Pola per jam serta beda hari kerja dan akhir pekan"
+    },
+    {
+      "nama": "Evaluasi Perjalanan KRL Commuter Line lintas Duri–Tangerang",
+      "alamat": "https://digilib.ptdisttd.ac.id/865/1/JURNAL%20%28Dika%20Ilham%20Putra%20Wahyudi%29.pdf",
+      "pembuat": "Wahyudi, D. I. P., PTDI-STTD",
+      "lisensi": "Dokumen publik, dikutip dengan menyebut sumber",
+      "berkas": [
+        "keterisian_krl.csv"
+      ],
+      "isi": "Keterisian 10 ruas KRL, 2 arah, 8 jam sibuk (160 angka, kondisi 2019)",
+      "pengolahan": "Disalin apa adanya dari tabel load factor",
+      "dipakai_untuk": "Melatih dan menguji model kepadatan"
+    },
+    {
+      "nama": "Evaluasi Kinerja Operasional dan Kinerja Pelayanan KRL Rute Jakarta Kota–Nambo",
+      "alamat": "https://jeiis.ub.ac.id/index.php/jeiis/article/download/28/41",
+      "pembuat": "JEIIS, Universitas Brawijaya",
+      "lisensi": "Artikel jurnal publik, dikutip dengan menyebut sumber",
+      "berkas": [
+        "keterisian_krl.csv"
+      ],
+      "isi": "Keterisian 12 kelompok stasiun, pagi dan sore hari kerja (24 angka)",
+      "pengolahan": "Dibaca dari Gambar 2 dan 3. Artikel hanya menulis pagi dan sore, sehingga ditempatkan pada jam 07.00 dan 17.00",
+      "dipakai_untuk": "Melatih dan menguji model kepadatan"
+    },
+    {
+      "nama": "TransJakarta Bus Arrival Time Dataset",
+      "alamat": "https://doi.org/10.5281/zenodo.25189233",
+      "pembuat": "Sianipar, G., Gunawan, R., Sutanto, L., & Sujoko, F. (2026)",
+      "lisensi": "CC BY 4.0",
+      "berkas": [
+        "bus_transjakarta_2026.csv"
+      ],
+      "isi": "284 pengamatan lapangan di halte TransJakarta, termasuk tingkat keterisian",
+      "pengolahan": "Berkas asli, baris tanpa jam atau keterisian dilewati saat dibaca",
+      "dipakai_untuk": "Rata-rata kepadatan bus per jam"
+    },
+    {
+      "nama": "Analisis Pola Operasi Weekday MRT Jakarta Berdasarkan Kepadatan Penumpang",
+      "alamat": "https://jurnal.ptdisttd.ac.id/index.php/jpsttd/article/download/553/109/745",
+      "pembuat": "Supriadi, Adji, & Widorisnomo (2020), Jurnal Penelitian Sekolah Tinggi Transportasi Darat 11(2)",
+      "lisensi": "Artikel jurnal publik, dikutip dengan menyebut sumber",
+      "berkas": [
+        "mrt_per_jam_2019_2020.csv"
+      ],
+      "isi": "Penumpang dan jumlah perjalanan MRT per jam pada hari kerja, September 2019 sampai Februari 2020",
+      "pengolahan": "Disalin apa adanya dari Tabel 1 dan Tabel 3. Keterisian = rata-rata penumpang 6 bulan dibagi (perjalanan × 920 orang), rumus yang sama dengan Tabel 2 di artikel",
+      "dipakai_untuk": "Kepadatan MRT dan pola penumpang per jam"
+    },
+    {
+      "nama": "Keterisian LRT Jabodebek pada jam sibuk 2026",
+      "alamat": "https://www.cnbcindonesia.com/news/20260210164425-4-709922/terungkap-ini-jam-sibuk-lrt-jabodebek",
+      "pembuat": "Pernyataan Executive Vice President LRT Jabodebek, dimuat CNBC Indonesia (10 Februari 2026)",
+      "lisensi": "Berita publik, dikutip dengan menyebut sumber",
+      "berkas": [
+        "keterisian_lrt.csv"
+      ],
+      "isi": "Sekitar 122% pukul 07.00–08.00 dan sekitar 90% pukul 19.00–20.00",
+      "pengolahan": "Dua angka dipakai langsung. Jam lain diperkirakan dari bentuk kurva KRL",
+      "dipakai_untuk": "Kepadatan LRT Jabodebek"
+    },
+    {
+      "nama": "Keterisian rata-rata LRT Jakarta 2025",
+      "alamat": "https://www.bola.com/news/read/6222017/keterisian-baru-9-persen-lrt-jakarta-fokus-genjot-minat-penumpang",
+      "pembuat": "Pernyataan Direktur Utama PT LRT Jakarta, dimuat Bola.com (26 November 2025)",
+      "lisensi": "Berita publik, dikutip dengan menyebut sumber",
+      "berkas": [
+        "keterisian_lrt.csv"
+      ],
+      "isi": "Rata-rata sekitar 9%",
+      "pengolahan": "Angka dipakai langsung untuk semua jam",
+      "dipakai_untuk": "Kepadatan LRT Jakarta"
+    },
+    {
+      "nama": "Rata-rata pengguna KRL hari kerja dan akhir pekan, Juni 2024",
+      "alamat": "https://www.merahputih.com/post/read/di-hari-kerja-volume-penumpang-krl-tertinggi-capai-1-010-153-orang",
+      "pembuat": "KAI Commuter melalui MerahPutih",
+      "lisensi": "Berita publik",
+      "berkas": [],
+      "isi": "986.066 orang per hari kerja, 725.888 orang per hari libur dan akhir pekan",
+      "pengolahan": "Angka dipakai langsung",
+      "dipakai_untuk": "Perbandingan keramaian akhir pekan"
+    }
+  ],
   "fitur": [
     {
-      "kode": "jam_keberangkatan",
+      "kode": "jam",
       "label": "Jam keberangkatan"
+    },
+    {
+      "kode": "macet_kota",
+      "label": "Tingkat macet kota pada jam itu"
+    },
+    {
+      "kode": "lat",
+      "label": "Lokasi utara–selatan"
+    },
+    {
+      "kode": "lng",
+      "label": "Lokasi barat–timur"
+    },
+    {
+      "kode": "jarak_pusat_km",
+      "label": "Jarak ke pusat Jakarta"
+    },
+    {
+      "kode": "arah_masuk",
+      "label": "Arah menuju atau menjauhi pusat"
+    },
+    {
+      "kode": "kecepatan_malam_kmj",
+      "label": "Kecepatan jalan saat lengang"
+    },
+    {
+      "kode": "panjang_m",
+      "label": "Panjang ruas jalan"
     },
     {
       "kode": "jam_sin",
@@ -14,54 +152,6 @@
     {
       "kode": "jam_cos",
       "label": "Jam (siklus kosinus)"
-    },
-    {
-      "kode": "kategori_hari",
-      "label": "Hari kerja / akhir pekan"
-    },
-    {
-      "kode": "moda_KRL",
-      "label": "Moda KRL"
-    },
-    {
-      "kode": "moda_MRT",
-      "label": "Moda MRT"
-    },
-    {
-      "kode": "moda_LRT",
-      "label": "Moda LRT"
-    },
-    {
-      "kode": "moda_TJ",
-      "label": "Moda bus TransJakarta"
-    },
-    {
-      "kode": "lewat_tol",
-      "label": "Lewat jalan tol"
-    },
-    {
-      "kode": "jarak_km",
-      "label": "Jarak segmen (km)"
-    },
-    {
-      "kode": "waktu_jadwal_menit",
-      "label": "Waktu jadwal segmen"
-    },
-    {
-      "kode": "kepadatan_koridor",
-      "label": "Kepadatan historis koridor"
-    },
-    {
-      "kode": "faktor_hub",
-      "label": "Tingkat keramaian stasiun/halte"
-    },
-    {
-      "kode": "arah_masuk_kota",
-      "label": "Arah masuk pusat kota"
-    },
-    {
-      "kode": "jarak_pusat_km",
-      "label": "Jarak ke pusat Jakarta"
     }
   ],
   "level_kepadatan": [
@@ -80,22 +170,25 @@
   ],
   "data": {
     "jumlah_segmen_berarah": 428,
-    "jumlah_latih": 89880,
-    "jumlah_uji": 38520,
-    "hari_latih": 70,
-    "hari_uji": 30,
-    "pembagian": "Latih dan uji memakai hari simulasi yang berbeda (tidak ada hari yang sama), validasi silang dikelompokkan per hari."
+    "ruas_jalan": 10048,
+    "jumlah_latih": 51168,
+    "jumlah_uji": 19024,
+    "petak_latih": 349,
+    "petak_uji": 116,
+    "jumlah_kepadatan": 184,
+    "jumlah_krl": 184,
+    "jumlah_bus": 280
   },
   "waktu": {
-    "model_terpilih": "CatBoost (Gradient Boosting)",
-    "kode_terpilih": "catboost",
-    "kriteria_pemilihan": "MAE validasi silang 5-lipatan (dikelompokkan per hari) terkecil",
+    "model_terpilih": "LightGBM (Gradient Boosting)",
+    "kode_terpilih": "lightgbm",
     "uji": {
-      "mae_menit": 1.832,
-      "rmse_menit": 4.392,
-      "r2": 0.8681,
-      "mape_waktu_persen": 12.32,
-      "r2_faktor": 0.4845
+      "mae_menit": 2.698,
+      "rmse_menit": 3.829,
+      "r2": 0.8466,
+      "mape_waktu_persen": 8.69,
+      "mae_faktor": 0.116,
+      "r2_faktor": 0.436
     },
     "perbandingan": [
       {
@@ -103,47 +196,49 @@
         "nama": "Baseline rata-rata (dummy)",
         "jenis": "Baseline",
         "uji": {
-          "mae_menit": 2.537,
-          "rmse_menit": 5.947,
-          "r2": 0.7582,
-          "mape_waktu_persen": 19.64,
-          "r2_faktor": -0.0001
+          "mae_menit": 4.086,
+          "rmse_menit": 5.54,
+          "r2": 0.679,
+          "mape_waktu_persen": 12.55,
+          "mae_faktor": 0.1651,
+          "r2_faktor": -0.0063
         },
-        "cv": null,
-        "terpilih": false
+        "terpilih": false,
+        "cv": null
       },
       {
         "kode": "profil_statis",
-        "nama": "Profil jam sibuk tetap (tanpa ML)",
+        "nama": "Rata-rata per jam (tanpa ML)",
         "jenis": "Baseline aturan",
         "uji": {
-          "mae_menit": 1.788,
-          "rmse_menit": 4.382,
-          "r2": 0.8687,
-          "mape_waktu_persen": 11.47,
-          "r2_faktor": 0.4825
+          "mae_menit": 3.725,
+          "rmse_menit": 5.23,
+          "r2": 0.7139,
+          "mape_waktu_persen": 11.33,
+          "mae_faktor": 0.1496,
+          "r2_faktor": 0.1366
         },
-        "cv": null,
-        "terpilih": false
+        "terpilih": false,
+        "cv": null
       },
       {
         "kode": "ridge",
         "nama": "Ridge Regression",
         "jenis": "Linear",
         "uji": {
-          "mae_menit": 2.123,
-          "rmse_menit": 4.93,
-          "r2": 0.8338,
-          "mape_waktu_persen": 14.57,
-          "r2_faktor": 0.3367
+          "mae_menit": 3.367,
+          "rmse_menit": 4.718,
+          "r2": 0.7672,
+          "mape_waktu_persen": 10.61,
+          "mae_faktor": 0.1392,
+          "r2_faktor": 0.2364
         },
-        "detik_latih": 0.06,
-        "mikrodetik_per_prediksi": 0.17,
         "cv": {
-          "rata": 2.1616,
-          "simpangan": 0.0742,
-          "detik": 0.3
+          "rata": 3.1902,
+          "simpangan": 0.1036
         },
+        "detik_latih": 0.01,
+        "mikrodetik_per_prediksi": 0.05,
         "terpilih": false
       },
       {
@@ -151,19 +246,19 @@
         "nama": "Random Forest",
         "jenis": "Ensemble bagging",
         "uji": {
-          "mae_menit": 1.892,
-          "rmse_menit": 4.509,
-          "r2": 0.861,
-          "mape_waktu_persen": 12.79,
-          "r2_faktor": 0.4539
+          "mae_menit": 2.717,
+          "rmse_menit": 3.836,
+          "r2": 0.8461,
+          "mape_waktu_persen": 8.75,
+          "mae_faktor": 0.1167,
+          "r2_faktor": 0.4331
         },
-        "detik_latih": 2.02,
-        "mikrodetik_per_prediksi": 3.45,
         "cv": {
-          "rata": 1.9538,
-          "simpangan": 0.095,
-          "detik": 8.3
+          "rata": 2.6592,
+          "simpangan": 0.0417
         },
+        "detik_latih": 0.98,
+        "mikrodetik_per_prediksi": 1.92,
         "terpilih": false
       },
       {
@@ -171,39 +266,39 @@
         "nama": "LightGBM (Gradient Boosting)",
         "jenis": "Ensemble boosting",
         "uji": {
-          "mae_menit": 1.839,
-          "rmse_menit": 4.442,
-          "r2": 0.8651,
-          "mape_waktu_persen": 12.3,
-          "r2_faktor": 0.4771
+          "mae_menit": 2.698,
+          "rmse_menit": 3.829,
+          "r2": 0.8466,
+          "mape_waktu_persen": 8.69,
+          "mae_faktor": 0.116,
+          "r2_faktor": 0.436
         },
-        "detik_latih": 0.72,
-        "mikrodetik_per_prediksi": 2.61,
         "cv": {
-          "rata": 1.9136,
-          "simpangan": 0.0995,
-          "detik": 3.6
+          "rata": 2.6488,
+          "simpangan": 0.0621
         },
-        "terpilih": false
+        "detik_latih": 0.28,
+        "mikrodetik_per_prediksi": 1.94,
+        "terpilih": true
       },
       {
         "kode": "xgboost",
         "nama": "XGBoost (Gradient Boosting)",
         "jenis": "Ensemble boosting",
         "uji": {
-          "mae_menit": 1.849,
-          "rmse_menit": 4.462,
-          "r2": 0.8639,
-          "mape_waktu_persen": 12.37,
-          "r2_faktor": 0.4739
+          "mae_menit": 2.74,
+          "rmse_menit": 3.87,
+          "r2": 0.8433,
+          "mape_waktu_persen": 8.82,
+          "mae_faktor": 0.1175,
+          "r2_faktor": 0.4275
         },
-        "detik_latih": 1.31,
-        "mikrodetik_per_prediksi": 1.1,
         "cv": {
-          "rata": 1.9242,
-          "simpangan": 0.0983,
-          "detik": 7.0
+          "rata": 2.6772,
+          "simpangan": 0.0509
         },
+        "detik_latih": 0.41,
+        "mikrodetik_per_prediksi": 0.55,
         "terpilih": false
       },
       {
@@ -211,159 +306,130 @@
         "nama": "CatBoost (Gradient Boosting)",
         "jenis": "Ensemble boosting",
         "uji": {
-          "mae_menit": 1.832,
-          "rmse_menit": 4.392,
-          "r2": 0.8681,
-          "mape_waktu_persen": 12.32,
-          "r2_faktor": 0.4845
+          "mae_menit": 2.74,
+          "rmse_menit": 3.87,
+          "r2": 0.8433,
+          "mape_waktu_persen": 8.81,
+          "mae_faktor": 0.1174,
+          "r2_faktor": 0.4317
         },
-        "detik_latih": 2.49,
-        "mikrodetik_per_prediksi": 0.19,
         "cv": {
-          "rata": 1.9002,
-          "simpangan": 0.1013,
-          "detik": 12.7
+          "rata": 2.6762,
+          "simpangan": 0.0734
         },
-        "terpilih": true
+        "detik_latih": 1.33,
+        "mikrodetik_per_prediksi": 0.13,
+        "terpilih": false
       }
     ],
-    "per_kategori_hari": {
-      "hari_kerja": {
-        "jumlah_sampel": 26964,
-        "mae_menit": 1.942,
-        "rmse_menit": 4.616,
-        "r2": 0.8642,
-        "mape_waktu_persen": 12.52,
-        "r2_faktor": 0.5001
+    "kriteria_pemilihan": "MAE validasi silang 5 lipatan (dikelompokkan per petak wilayah 2 km) terkecil",
+    "ketahanan": {
+      "jam_sibuk": {
+        "jumlah_sampel": 5437,
+        "mae_menit": 2.754,
+        "rmse_menit": 3.914,
+        "r2": 0.8428,
+        "mape_waktu_persen": 8.88,
+        "mae_faktor": 0.1189,
+        "r2_faktor": 0.4744
       },
-      "akhir_pekan": {
-        "jumlah_sampel": 11556,
-        "mae_menit": 1.576,
-        "rmse_menit": 3.817,
-        "r2": 0.8796,
-        "mape_waktu_persen": 11.85,
-        "r2_faktor": 0.4117
+      "di_luar_jam_sibuk": {
+        "jumlah_sampel": 13587,
+        "mae_menit": 2.675,
+        "rmse_menit": 3.794,
+        "r2": 0.8482,
+        "mape_waktu_persen": 8.61,
+        "mae_faktor": 0.1148,
+        "r2_faktor": 0.4172
+      },
+      "jam_belum_dilihat": {
+        "jumlah_sampel": 5435,
+        "mae_menit": 2.911,
+        "rmse_menit": 3.997,
+        "r2": 0.8305,
+        "mape_waktu_persen": 9.29,
+        "mae_faktor": 0.1249,
+        "r2_faktor": 0.3418
       }
-    },
-    "uji_jam_belum_dilihat": {
-      "jam_disembunyikan": [
-        "09:00–11:00",
-        "19:00–21:00"
-      ],
-      "jumlah_sampel_uji": 8263,
-      "mae_menit": 1.718,
-      "rmse_menit": 4.039,
-      "r2": 0.8658,
-      "mape_waktu_persen": 12.57,
-      "r2_faktor": 0.3448
     },
     "kepentingan_fitur": [
       {
-        "fitur": "moda_TJ",
-        "label": "Moda bus TransJakarta",
-        "kepentingan": 0.4493
+        "fitur": "kecepatan_malam_kmj",
+        "label": "Kecepatan jalan saat lengang",
+        "kepentingan": 0.3921
       },
       {
-        "fitur": "lewat_tol",
-        "label": "Lewat jalan tol",
-        "kepentingan": 0.1486
-      },
-      {
-        "fitur": "jam_cos",
-        "label": "Jam (siklus kosinus)",
-        "kepentingan": 0.14
-      },
-      {
-        "fitur": "kategori_hari",
-        "label": "Hari kerja / akhir pekan",
-        "kepentingan": 0.0746
-      },
-      {
-        "fitur": "jam_sin",
-        "label": "Jam (siklus sinus)",
-        "kepentingan": 0.052
-      },
-      {
-        "fitur": "jam_keberangkatan",
-        "label": "Jam keberangkatan",
-        "kepentingan": 0.0399
-      },
-      {
-        "fitur": "waktu_jadwal_menit",
-        "label": "Waktu jadwal segmen",
-        "kepentingan": 0.0318
-      },
-      {
-        "fitur": "kepadatan_koridor",
-        "label": "Kepadatan historis koridor",
-        "kepentingan": 0.0219
-      },
-      {
-        "fitur": "jarak_km",
-        "label": "Jarak segmen (km)",
-        "kepentingan": 0.0157
-      },
-      {
-        "fitur": "faktor_hub",
-        "label": "Tingkat keramaian stasiun/halte",
-        "kepentingan": 0.0101
+        "fitur": "macet_kota",
+        "label": "Tingkat macet kota pada jam itu",
+        "kepentingan": 0.2407
       },
       {
         "fitur": "jarak_pusat_km",
         "label": "Jarak ke pusat Jakarta",
-        "kepentingan": 0.0098
+        "kepentingan": 0.1919
       },
       {
-        "fitur": "moda_MRT",
-        "label": "Moda MRT",
-        "kepentingan": 0.0053
+        "fitur": "lat",
+        "label": "Lokasi utara–selatan",
+        "kepentingan": 0.1092
       },
       {
-        "fitur": "moda_LRT",
-        "label": "Moda LRT",
-        "kepentingan": 0.0008
+        "fitur": "lng",
+        "label": "Lokasi barat–timur",
+        "kepentingan": 0.0401
       },
       {
-        "fitur": "arah_masuk_kota",
-        "label": "Arah masuk pusat kota",
-        "kepentingan": 0.0002
+        "fitur": "panjang_m",
+        "label": "Panjang ruas jalan",
+        "kepentingan": 0.0109
       },
       {
-        "fitur": "moda_KRL",
-        "label": "Moda KRL",
-        "kepentingan": 0.0
+        "fitur": "jam",
+        "label": "Jam keberangkatan",
+        "kepentingan": 0.0099
+      },
+      {
+        "fitur": "arah_masuk",
+        "label": "Arah menuju atau menjauhi pusat",
+        "kepentingan": 0.0052
       }
-    ]
+    ],
+    "jumlah_latih": 51168,
+    "jumlah_uji": 19024,
+    "petak_latih": 349,
+    "petak_uji": 116
   },
   "kepadatan": {
-    "model_terpilih": "CatBoost (Gradient Boosting)",
-    "kode_terpilih": "catboost",
-    "kriteria_pemilihan": "MAE validasi silang 5-lipatan (dikelompokkan per hari) terkecil",
+    "model_terpilih": "Gabungan 3 model",
+    "kode_terpilih": "gabungan",
     "uji": {
-      "mae_poin_persen": 5.29,
-      "rmse_poin_persen": 7.33,
-      "r2": 0.8818,
-      "akurasi_level": 0.8457,
-      "presisi_makro": 0.795,
-      "recall_makro": 0.728,
-      "f1_makro": 0.7499,
+      "mae_poin_persen": 10.2,
+      "rmse_poin_persen": 15.14,
+      "r2": 0.8497,
+      "akurasi_level": 0.8291,
+      "akurasi_padat": 0.8644,
+      "presisi_makro": 0.7317,
+      "recall_makro": 0.7394,
+      "f1_makro": 0.733,
       "matriks_konfusi": [
         [
-          22281,
-          2045,
-          2
+          1680,
+          123,
+          117
         ],
         [
-          1787,
-          8836,
-          477
+          7,
+          201,
+          232
         ],
         [
-          12,
-          1620,
-          1460
+          15,
+          135,
+          1170
         ]
-      ]
+      ],
+      "akurasi_terendah": 0.7663,
+      "akurasi_tertinggi": 0.8641
     },
     "perbandingan": [
       {
@@ -371,104 +437,74 @@
         "nama": "Baseline rata-rata (dummy)",
         "jenis": "Baseline",
         "uji": {
-          "mae_poin_persen": 17.07,
-          "rmse_poin_persen": 21.32,
-          "r2": -0.0008,
-          "akurasi_level": 0.6316,
-          "presisi_makro": 0.2105,
-          "recall_makro": 0.3333,
-          "f1_makro": 0.2581,
+          "mae_poin_persen": 36.98,
+          "rmse_poin_persen": 39.4,
+          "r2": -0.0179,
+          "akurasi_level": 0.4424,
+          "akurasi_padat": 0.6413,
+          "presisi_makro": 0.2158,
+          "recall_makro": 0.334,
+          "f1_makro": 0.2619,
           "matriks_konfusi": [
             [
-              24328,
-              0,
+              1540,
+              380,
               0
             ],
             [
-              11100,
-              0,
+              352,
+              88,
               0
             ],
             [
-              3092,
-              0,
+              1196,
+              124,
               0
             ]
           ]
         },
-        "cv": null,
-        "terpilih": false
-      },
-      {
-        "kode": "profil_statis",
-        "nama": "Profil jam sibuk tetap (tanpa ML)",
-        "jenis": "Baseline aturan",
-        "uji": {
-          "mae_poin_persen": 5.21,
-          "rmse_poin_persen": 7.24,
-          "r2": 0.8847,
-          "akurasi_level": 0.8484,
-          "presisi_makro": 0.792,
-          "recall_makro": 0.7438,
-          "f1_makro": 0.7613,
-          "matriks_konfusi": [
-            [
-              22265,
-              2061,
-              2
-            ],
-            [
-              1718,
-              8797,
-              585
-            ],
-            [
-              9,
-              1464,
-              1619
-            ]
-          ]
-        },
-        "cv": null,
-        "terpilih": false
+        "terpilih": false,
+        "cv": null
       },
       {
         "kode": "ridge",
         "nama": "Ridge Regression",
         "jenis": "Linear",
         "uji": {
-          "mae_poin_persen": 10.17,
-          "rmse_poin_persen": 13.54,
-          "r2": 0.5966,
-          "akurasi_level": 0.6979,
-          "presisi_makro": 0.5687,
-          "recall_makro": 0.4927,
-          "f1_makro": 0.4641,
+          "mae_poin_persen": 37.39,
+          "rmse_poin_persen": 39.93,
+          "r2": -0.0454,
+          "akurasi_level": 0.3527,
+          "akurasi_padat": 0.6402,
+          "presisi_makro": 0.2081,
+          "recall_makro": 0.3357,
+          "f1_makro": 0.2448,
           "matriks_konfusi": [
             [
-              19317,
-              5005,
-              6
+              1109,
+              809,
+              2
             ],
             [
-              3534,
-              7554,
-              12
+              249,
+              189,
+              2
             ],
             [
-              322,
-              2759,
-              11
+              901,
+              419,
+              0
             ]
-          ]
+          ],
+          "akurasi_terendah": 0.3043,
+          "akurasi_tertinggi": 0.413
         },
-        "detik_latih": 0.04,
-        "mikrodetik_per_prediksi": 0.13,
         "cv": {
-          "rata": 9.83,
-          "simpangan": 0.1131,
-          "detik": 0.4
+          "rata": 37.39,
+          "simpangan": 0.48
         },
+        "detik_latih": 0.0,
+        "mikrodetik_per_prediksi": 1.48,
         "terpilih": false
       },
       {
@@ -476,38 +512,40 @@
         "nama": "Random Forest",
         "jenis": "Ensemble bagging",
         "uji": {
-          "mae_poin_persen": 5.45,
-          "rmse_poin_persen": 7.56,
-          "r2": 0.874,
-          "akurasi_level": 0.8404,
-          "presisi_makro": 0.7816,
-          "recall_makro": 0.7245,
-          "f1_makro": 0.7444,
+          "mae_poin_persen": 20.22,
+          "rmse_poin_persen": 22.46,
+          "r2": 0.6692,
+          "akurasi_level": 0.6875,
+          "akurasi_padat": 0.7533,
+          "presisi_makro": 0.6902,
+          "recall_makro": 0.6938,
+          "f1_makro": 0.6165,
           "matriks_konfusi": [
             [
-              22251,
-              2075,
-              2
+              1647,
+              214,
+              59
             ],
             [
-              1892,
-              8636,
-              572
+              28,
+              366,
+              46
             ],
             [
-              17,
-              1588,
-              1487
+              22,
+              781,
+              517
             ]
-          ]
+          ],
+          "akurasi_terendah": 0.5978,
+          "akurasi_tertinggi": 0.7391
         },
-        "detik_latih": 1.98,
-        "mikrodetik_per_prediksi": 2.75,
         "cv": {
-          "rata": 5.254,
-          "simpangan": 0.1739,
-          "detik": 9.0
+          "rata": 20.22,
+          "simpangan": 1.45
         },
+        "detik_latih": 0.08,
+        "mikrodetik_per_prediksi": 83.45,
         "terpilih": false
       },
       {
@@ -515,285 +553,264 @@
         "nama": "LightGBM (Gradient Boosting)",
         "jenis": "Ensemble boosting",
         "uji": {
-          "mae_poin_persen": 5.32,
-          "rmse_poin_persen": 7.37,
-          "r2": 0.8806,
-          "akurasi_level": 0.8443,
-          "presisi_makro": 0.7899,
-          "recall_makro": 0.7277,
-          "f1_makro": 0.7488,
-          "matriks_konfusi": [
-            [
-              22297,
-              2029,
-              2
-            ],
-            [
-              1833,
-              8747,
-              520
-            ],
-            [
-              14,
-              1598,
-              1480
-            ]
-          ]
-        },
-        "detik_latih": 0.79,
-        "mikrodetik_per_prediksi": 3.06,
-        "cv": {
-          "rata": 5.116,
-          "simpangan": 0.1939,
-          "detik": 4.1
-        },
-        "terpilih": false
-      },
-      {
-        "kode": "xgboost",
-        "nama": "XGBoost (Gradient Boosting)",
-        "jenis": "Ensemble boosting",
-        "uji": {
-          "mae_poin_persen": 5.32,
-          "rmse_poin_persen": 7.38,
-          "r2": 0.8802,
-          "akurasi_level": 0.8438,
-          "presisi_makro": 0.7893,
+          "mae_poin_persen": 12.66,
+          "rmse_poin_persen": 16.73,
+          "r2": 0.8166,
+          "akurasi_level": 0.8016,
+          "akurasi_padat": 0.8391,
+          "presisi_makro": 0.7065,
           "recall_makro": 0.726,
-          "f1_makro": 0.7475,
+          "f1_makro": 0.7105,
           "matriks_konfusi": [
             [
-              22327,
-              1999,
-              2
-            ],
-            [
-              1878,
-              8704,
-              518
-            ],
-            [
-              15,
-              1605,
-              1472
-            ]
-          ]
-        },
-        "detik_latih": 1.08,
-        "mikrodetik_per_prediksi": 0.76,
-        "cv": {
-          "rata": 5.116,
-          "simpangan": 0.1909,
-          "detik": 5.2
-        },
-        "terpilih": false
-      },
-      {
-        "kode": "catboost",
-        "nama": "CatBoost (Gradient Boosting)",
-        "jenis": "Ensemble boosting",
-        "uji": {
-          "mae_poin_persen": 5.29,
-          "rmse_poin_persen": 7.33,
-          "r2": 0.8818,
-          "akurasi_level": 0.8457,
-          "presisi_makro": 0.795,
-          "recall_makro": 0.728,
-          "f1_makro": 0.7499,
-          "matriks_konfusi": [
-            [
-              22281,
-              2045,
-              2
-            ],
-            [
-              1787,
-              8836,
-              477
+              1680,
+              126,
+              114
             ],
             [
               12,
-              1620,
-              1460
+              225,
+              203
+            ],
+            [
+              0,
+              275,
+              1045
             ]
-          ]
+          ],
+          "akurasi_terendah": 0.75,
+          "akurasi_tertinggi": 0.8315
         },
-        "detik_latih": 2.61,
-        "mikrodetik_per_prediksi": 0.22,
         "cv": {
-          "rata": 5.09,
-          "simpangan": 0.201,
-          "detik": 12.1
+          "rata": 12.66,
+          "simpangan": 0.77
         },
+        "detik_latih": 0.03,
+        "mikrodetik_per_prediksi": 9.0,
+        "terpilih": false
+      },
+      {
+        "kode": "xgboost",
+        "nama": "XGBoost (Gradient Boosting)",
+        "jenis": "Ensemble boosting",
+        "uji": {
+          "mae_poin_persen": 10.97,
+          "rmse_poin_persen": 16.65,
+          "r2": 0.8183,
+          "akurasi_level": 0.7826,
+          "akurasi_padat": 0.8429,
+          "presisi_makro": 0.6677,
+          "recall_makro": 0.6749,
+          "f1_makro": 0.6685,
+          "matriks_konfusi": [
+            [
+              1649,
+              196,
+              75
+            ],
+            [
+              26,
+              154,
+              260
+            ],
+            [
+              33,
+              210,
+              1077
+            ]
+          ],
+          "akurasi_terendah": 0.6957,
+          "akurasi_tertinggi": 0.8478
+        },
+        "cv": {
+          "rata": 10.97,
+          "simpangan": 1.97
+        },
+        "detik_latih": 0.09,
+        "mikrodetik_per_prediksi": 7.9,
+        "terpilih": false
+      },
+      {
+        "kode": "catboost",
+        "nama": "CatBoost (Gradient Boosting)",
+        "jenis": "Ensemble boosting",
+        "uji": {
+          "mae_poin_persen": 10.87,
+          "rmse_poin_persen": 17.47,
+          "r2": 0.8,
+          "akurasi_level": 0.8141,
+          "akurasi_padat": 0.8489,
+          "presisi_makro": 0.6959,
+          "recall_makro": 0.6771,
+          "f1_makro": 0.6758,
+          "matriks_konfusi": [
+            [
+              1685,
+              83,
+              152
+            ],
+            [
+              45,
+              106,
+              289
+            ],
+            [
+              42,
+              73,
+              1205
+            ]
+          ],
+          "akurasi_terendah": 0.7609,
+          "akurasi_tertinggi": 0.8478
+        },
+        "cv": {
+          "rata": 10.87,
+          "simpangan": 0.91
+        },
+        "detik_latih": 0.13,
+        "mikrodetik_per_prediksi": 5.57,
+        "terpilih": false
+      },
+      {
+        "kode": "gabungan",
+        "nama": "Gabungan 3 model",
+        "jenis": "Rata-rata LightGBM, XGBoost, CatBoost",
+        "uji": {
+          "mae_poin_persen": 10.2,
+          "rmse_poin_persen": 15.14,
+          "r2": 0.8497,
+          "akurasi_level": 0.8291,
+          "akurasi_padat": 0.8644,
+          "presisi_makro": 0.7317,
+          "recall_makro": 0.7394,
+          "f1_makro": 0.733,
+          "matriks_konfusi": [
+            [
+              1680,
+              123,
+              117
+            ],
+            [
+              7,
+              201,
+              232
+            ],
+            [
+              15,
+              135,
+              1170
+            ]
+          ],
+          "akurasi_terendah": 0.7663,
+          "akurasi_tertinggi": 0.8641
+        },
+        "cv": {
+          "rata": 10.2,
+          "simpangan": 1.06
+        },
+        "detik_latih": 0.33,
+        "mikrodetik_per_prediksi": 43.07,
         "terpilih": true
       }
     ],
-    "per_kategori_hari": {
-      "hari_kerja": {
-        "jumlah_sampel": 26964,
-        "mae_poin_persen": 5.16,
-        "rmse_poin_persen": 7.1,
-        "r2": 0.8867,
-        "akurasi_level": 0.8554,
-        "presisi_makro": 0.7994,
-        "recall_makro": 0.7539,
-        "f1_makro": 0.7724,
+    "kriteria_pemilihan": "MAE terkecil dari 20 kali validasi silang 5 lipatan. Ruas yang diuji tidak pernah ikut dilatih.",
+    "jumlah_pengacakan": 20,
+    "ketahanan": {
+      "lintas_utama": {
+        "jumlah_sampel": 160,
+        "mae_poin_persen": 9.15,
+        "rmse_poin_persen": 13.75,
+        "r2": 0.8759,
+        "akurasi_level": 0.8519,
+        "akurasi_padat": 0.8828,
+        "presisi_makro": 0.749,
+        "recall_makro": 0.7528,
+        "f1_makro": 0.7466,
         "matriks_konfusi": [
           [
-            16621,
-            1235,
-            2
+            1600,
+            93,
+            107
           ],
           [
-            1374,
-            5176,
-            385
+            6,
+            158,
+            196
           ],
           [
-            11,
-            891,
-            1269
+            0,
+            72,
+            968
           ]
         ]
       },
-      "akhir_pekan": {
-        "jumlah_sampel": 11556,
-        "mae_poin_persen": 5.59,
-        "rmse_poin_persen": 7.83,
-        "r2": 0.8703,
-        "akurasi_level": 0.823,
-        "presisi_makro": 0.7702,
-        "recall_makro": 0.6536,
-        "f1_makro": 0.6671,
+      "lintas_belum_dilihat": {
+        "jumlah_sampel": 24,
+        "mae_poin_persen": 21.31,
+        "rmse_poin_persen": 27.04,
+        "r2": 0.0748,
+        "akurasi_level": 0.625,
+        "akurasi_padat": 0.75,
+        "presisi_makro": 0.6389,
+        "recall_makro": 0.6349,
+        "f1_makro": 0.5943,
         "matriks_konfusi": [
           [
-            5660,
-            810,
+            5,
+            1,
             0
           ],
           [
-            413,
-            3660,
-            92
+            2,
+            2,
+            0
           ],
           [
+            5,
             1,
-            729,
-            191
+            8
           ]
         ]
       }
     },
-    "uji_jam_belum_dilihat": {
-      "jam_disembunyikan": [
-        "09:00–11:00",
-        "19:00–21:00"
-      ],
-      "jumlah_sampel_uji": 8263,
-      "mae_poin_persen": 5.89,
-      "rmse_poin_persen": 7.79,
-      "r2": 0.7469,
-      "akurasi_level": 0.8499,
-      "presisi_makro": 0.7588,
-      "recall_makro": 0.5929,
-      "f1_makro": 0.6117,
-      "matriks_konfusi": [
-        [
-          5696,
-          502,
-          0
-        ],
-        [
-          498,
-          1289,
-          15
-        ],
-        [
-          2,
-          223,
-          38
-        ]
-      ]
+    "percobaan_bus": {
+      "jumlah_sampel": 280,
+      "akurasi_level_ml": 0.3488,
+      "akurasi_kelas_terbanyak": 0.6036,
+      "keputusan": "ML tidak lebih baik dari tebakan kelas terbanyak, jadi kepadatan bus memakai rata-rata pengamatan per jam."
     },
+    "akurasi_kelas_terbanyak": 0.5122,
+    "akurasi_padat_terbanyak": 0.6413,
     "kepentingan_fitur": [
       {
-        "fitur": "jam_cos",
-        "label": "Jam (siklus kosinus)",
-        "kepentingan": 0.3384
+        "fitur": "arah_masuk",
+        "label": "Arah menuju atau menjauhi pusat",
+        "kepentingan": 0.4326
       },
       {
-        "fitur": "kategori_hari",
-        "label": "Hari kerja / akhir pekan",
-        "kepentingan": 0.1573
+        "fitur": "jam",
+        "label": "Jam keberangkatan",
+        "kepentingan": 0.2766
       },
       {
         "fitur": "jam_sin",
         "label": "Jam (siklus sinus)",
-        "kepentingan": 0.1285
-      },
-      {
-        "fitur": "kepadatan_koridor",
-        "label": "Kepadatan historis koridor",
-        "kepentingan": 0.1088
-      },
-      {
-        "fitur": "jam_keberangkatan",
-        "label": "Jam keberangkatan",
-        "kepentingan": 0.0919
-      },
-      {
-        "fitur": "arah_masuk_kota",
-        "label": "Arah masuk pusat kota",
-        "kepentingan": 0.0643
-      },
-      {
-        "fitur": "moda_LRT",
-        "label": "Moda LRT",
-        "kepentingan": 0.058
-      },
-      {
-        "fitur": "faktor_hub",
-        "label": "Tingkat keramaian stasiun/halte",
-        "kepentingan": 0.0364
-      },
-      {
-        "fitur": "moda_TJ",
-        "label": "Moda bus TransJakarta",
-        "kepentingan": 0.007
-      },
-      {
-        "fitur": "moda_MRT",
-        "label": "Moda MRT",
-        "kepentingan": 0.0059
-      },
-      {
-        "fitur": "moda_KRL",
-        "label": "Moda KRL",
-        "kepentingan": 0.0034
-      },
-      {
-        "fitur": "jarak_km",
-        "label": "Jarak segmen (km)",
-        "kepentingan": 0.0001
-      },
-      {
-        "fitur": "waktu_jadwal_menit",
-        "label": "Waktu jadwal segmen",
-        "kepentingan": 0.0001
-      },
-      {
-        "fitur": "lewat_tol",
-        "label": "Lewat jalan tol",
-        "kepentingan": 0.0
+        "kepentingan": 0.1276
       },
       {
         "fitur": "jarak_pusat_km",
         "label": "Jarak ke pusat Jakarta",
-        "kepentingan": 0.0
+        "kepentingan": 0.1249
+      },
+      {
+        "fitur": "jam_cos",
+        "label": "Jam (siklus kosinus)",
+        "kepentingan": 0.0384
       }
     ],
-    "akurasi_vs_kondisi_rata_rata": 0.9736,
-    "batas_atas_derau": 0.8484
+    "jumlah_latih": 184,
+    "jumlah_krl": 184,
+    "jumlah_bus": 280
   },
   "berkas": [
     "model/model_waktu_segmen.pkl",

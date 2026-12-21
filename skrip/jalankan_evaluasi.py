@@ -104,7 +104,7 @@ def susun_markdown(evaluasi, sensitivitas, menyeluruh, contoh_log):
     tambah = baris.append
     tambah("# Hasil Evaluasi JakaRoute (Bab 4 Laporan)")
     tambah("")
-    tambah(f"Dibangkitkan otomatis oleh `python skrip/jalankan_evaluasi.py` pada {date.today().isoformat()}. Jaringan: {len(graf['simpul'])} simpul, {len(graf['jalur'])} ruas, v_max = {graf['kecepatan_maksimum_kmj']:.1f} km/jam. Semua angka memakai data simulasi Jabodetabek. Biaya tiap segmen berasal dari prediksi machine learning ({'aktif' if mesin_rute.prediksi_ml_tersedia() else 'tidak aktif, memakai profil historis'}).")
+    tambah(f"Dibangkitkan otomatis oleh `python skrip/jalankan_evaluasi.py` pada {date.today().isoformat()}. Jaringan: {len(graf['simpul'])} simpul, {len(graf['jalur'])} ruas, v_max = {graf['kecepatan_maksimum_kmj']:.1f} km/jam. Kemacetan dan kepadatan disusun dari data terukur (`data/nyata/SUMBER.json`). Perjalanannya dihitung oleh program, bukan dicatat dari penumpang. Biaya tiap segmen berasal dari prediksi machine learning ({'aktif' if mesin_rute.prediksi_ml_tersedia() else 'tidak aktif, memakai profil historis'}).")
     tambah("")
     tambah("## 4.1 Desain pengujian")
     tambah("")
@@ -198,19 +198,32 @@ def susun_markdown(evaluasi, sensitivitas, menyeluruh, contoh_log):
         waktu = laporan_ml["waktu"]
         tambah("## 4.8 Model machine learning segmen")
         tambah("")
-        tambah(f"Data: {format_angka(laporan_ml['data']['jumlah_latih'], 0)} observasi latih ({laporan_ml['data']['hari_latih']} hari) dan {format_angka(laporan_ml['data']['jumlah_uji'], 0)} observasi uji ({laporan_ml['data']['hari_uji']} hari berbeda). {laporan_ml['sumber_data']}")
+        data = laporan_ml["data"]
+        tambah(f"{laporan_ml['sumber_data']}")
         tambah("")
-        tambah("| Model | Akurasi level kepadatan | Macro F1 | MAE kepadatan (poin %) | MAE waktu (menit) | MAPE waktu | Waktu latih (detik) | Prediksi (µs/segmen) |")
-        tambah("|---|---:|---:|---:|---:|---:|---:|---:|")
-        for item_kepadatan, item_waktu in zip(kepadatan["perbandingan"], waktu["perbandingan"]):
-            tanda = " (dipakai)" if item_kepadatan["terpilih"] else ""
-            tambah(f"| {item_kepadatan['nama']}{tanda} | {format_angka(item_kepadatan['uji']['akurasi_level'] * 100)}% | {format_angka(item_kepadatan['uji']['f1_makro'], 3)} | {format_angka(item_kepadatan['uji']['mae_poin_persen'], 2)} | {format_angka(item_waktu['uji']['mae_menit'], 2)} | {format_angka(item_waktu['uji']['mape_waktu_persen'])}% | {format_angka(item_kepadatan['detik_latih'] + item_waktu['detik_latih'], 2) if 'detik_latih' in item_kepadatan else '–'} | {format_angka(item_kepadatan['mikrodetik_per_prediksi'], 2) if 'mikrodetik_per_prediksi' in item_kepadatan else '–'} |")
+        tambah(f"Model waktu tempuh dilatih dengan {format_angka(data['jumlah_latih'], 0)} catatan dan diuji pada {format_angka(data['jumlah_uji'], 0)} catatan dari petak wilayah lain. Model kepadatan KRL memakai {data['jumlah_krl']} angka keterisian, tiap ruas diuji tanpa ikut dilatih, dan hasilnya adalah rata-rata {kepadatan['jumlah_pengacakan']} kali pengacakan ruas.")
         tambah("")
-        tambah(f"Batas atas teoretis akurasi level (rumus pola rata-rata diketahui persis): {format_angka(kepadatan['batas_atas_derau'] * 100)}%. Akurasi terhadap kondisi rata-rata: {format_angka(kepadatan['akurasi_vs_kondisi_rata_rata'] * 100)}%.")
+        tambah("| Model | Akurasi level KRL | Macro F1 | MAE keterisian (poin %) | MAE waktu (menit per 10 km) | MAPE waktu | R² waktu |")
+        tambah("|---|---:|---:|---:|---:|---:|---:|")
+        waktu_per_kode = {item["kode"]: item for item in waktu["perbandingan"]}
+        for item in kepadatan["perbandingan"]:
+            pasangan = waktu_per_kode.get(item["kode"], {"terpilih": False})
+            dipakai = [nama for nama, baris_model in (("waktu", pasangan), ("kepadatan", item)) if baris_model["terpilih"]]
+            kolom_waktu = f"{format_angka(pasangan['uji']['mae_menit'], 2)} | {format_angka(pasangan['uji']['mape_waktu_persen'])}% | {format_angka(pasangan['uji']['r2'], 3)}" if "uji" in pasangan else "– | – | –"
+            tanda = f" (dipakai untuk {' dan '.join(dipakai)})" if dipakai else ""
+            tambah(f"| {item['nama']}{tanda} | {format_angka(item['uji']['akurasi_level'] * 100)}% | {format_angka(item['uji']['f1_makro'], 3)} | {format_angka(item['uji']['mae_poin_persen'], 2)} | {kolom_waktu} |")
+        tambah("")
+        tambah(f"Untuk \"Padat atau tidak padat\" saja, {kepadatan['model_terpilih']} benar {format_angka(kepadatan['uji']['akurasi_padat'] * 100)}%, sedangkan selalu menebak kelas terbanyak benar {format_angka(kepadatan['akurasi_padat_terbanyak'] * 100)}%. Angka ini hanya berlaku untuk KRL.")
+        tambah("")
+        bus = kepadatan["percobaan_bus"]
+        tambah(f"Untuk bus, ML hanya mencapai {format_angka(bus['akurasi_level_ml'] * 100)}% pada {bus['jumlah_sampel']} pengamatan, lebih rendah dari selalu menebak level terbanyak ({format_angka(bus['akurasi_kelas_terbanyak'] * 100)}%). Karena itu kepadatan bus memakai rata-rata pengamatan per jam.")
         tambah("")
     tambah("## 4.9 Pembahasan singkat")
     tambah("")
-    tambah(f"- Pada jam sibuk, JakaRoute menghemat rata-rata **{format_angka(sibuk['rata_hemat_waktu_persen'])}%** waktu tempuh (±{mesin_rute.format_durasi(sibuk['rata_hemat_waktu_menit'])} per perjalanan). Di luar jam sibuk penghematannya {format_angka(luar['rata_hemat_waktu_persen'])}%, karena rute terpendek umumnya sudah cukup baik ketika jaringan sepi.")
+    tambah(f"- Rata-rata selisih waktu JakaRoute terhadap rute terpendek adalah {format_angka(semua['rata_hemat_waktu_menit'])} menit per perjalanan (jam sibuk {format_angka(sibuk['rata_hemat_waktu_menit'])} menit, di luar jam sibuk {format_angka(luar['rata_hemat_waktu_menit'])} menit). Angka positif berarti lebih cepat.")
+    for item in evaluasi["skenario"]:
+        if item["hemat_waktu_menit"] < -0.05:
+            tambah(f"- {item['kode']} ({item['asal']} → {item['tujuan']}, prioritas {item['prioritas'].replace('_', ' ')}) lebih lama {format_angka(-item['hemat_waktu_menit'])} menit, tetapi kepadatannya turun {format_angka(item['turun_kepadatan_persen'])}%. Rute dipilih dari gabungan waktu, kepadatan, dan transit, bukan waktu saja.")
     tambah(f"- Weighted A\\* dengan w = 1 selalu menemukan rute dengan biaya sama dengan UCS (optimalitas minimum {format_angka(semua['minimum_rasio_optimalitas_persen'], 2)}%), sambil memperluas lebih sedikit keadaan ({format_angka(semua['rata_ekspansi_ai'])} vs {format_angka(semua['rata_ekspansi_ucs'])}). Angka 100% ini adalah jaminan matematis (heuristik consistent) terhadap model biaya yang sama, bukan akurasi dunia nyata. Uji terhadap hari acak ada di `model/laporan_model.json`.")
     berbeda = [item for item in evaluasi["skenario"] if not item["rute_sama"]]
     tambah(f"- Rute JakaRoute berbeda dari rute terpendek pada {len(berbeda)} dari {len(evaluasi['skenario'])} skenario. Hal yang perlu diperhatikan (tarif, kepadatan, transit) dilaporkan apa adanya di tabel 4.2.")

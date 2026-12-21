@@ -322,41 +322,7 @@ TRANSFER_JALAN_KAKI = [
     ("terminal_bekasi_tj", "bekasi_timur", 1),
 ]
 
-KURVA_KEPADATAN_MODA = {
-    "KRL": [0.05, 0.03, 0.03, 0.06, 0.30, 0.65, 0.88, 0.97, 0.86, 0.58, 0.42, 0.38, 0.40, 0.42, 0.46, 0.58, 0.80, 0.95, 0.97, 0.82, 0.55, 0.36, 0.20, 0.10],
-    "MRT": [0.02, 0.02, 0.02, 0.04, 0.15, 0.45, 0.72, 0.86, 0.75, 0.48, 0.35, 0.36, 0.40, 0.38, 0.38, 0.50, 0.70, 0.86, 0.82, 0.62, 0.42, 0.28, 0.14, 0.05],
-    "LRT": [0.02, 0.02, 0.02, 0.03, 0.12, 0.40, 0.66, 0.78, 0.66, 0.40, 0.28, 0.26, 0.30, 0.28, 0.30, 0.42, 0.62, 0.78, 0.74, 0.55, 0.36, 0.22, 0.10, 0.04],
-    "TJ": [0.05, 0.04, 0.04, 0.08, 0.30, 0.62, 0.85, 0.92, 0.82, 0.58, 0.48, 0.50, 0.55, 0.52, 0.52, 0.62, 0.80, 0.92, 0.90, 0.72, 0.50, 0.34, 0.20, 0.10],
-    "JALAN": [0.05, 0.03, 0.03, 0.06, 0.25, 0.55, 0.80, 0.92, 0.80, 0.52, 0.40, 0.40, 0.45, 0.42, 0.44, 0.55, 0.75, 0.90, 0.92, 0.75, 0.50, 0.32, 0.18, 0.08],
-}
-
-FAKTOR_KEMACETAN_MODA = {
-    "KRL": [1.00, 1.00, 1.00, 1.00, 1.00, 1.03, 1.08, 1.12, 1.08, 1.03, 1.00, 1.00, 1.00, 1.00, 1.00, 1.03, 1.08, 1.12, 1.12, 1.06, 1.02, 1.00, 1.00, 1.00],
-    "MRT": [1.00] * 24,
-    "LRT": [1.00] * 24,
-    "TJ": [1.00, 1.00, 1.00, 1.00, 1.05, 1.20, 1.45, 1.60, 1.45, 1.25, 1.15, 1.18, 1.22, 1.20, 1.20, 1.30, 1.50, 1.65, 1.60, 1.40, 1.20, 1.10, 1.02, 1.00],
-    "TOL": [1.00, 1.00, 1.00, 1.00, 1.10, 1.40, 1.90, 2.15, 1.85, 1.45, 1.30, 1.30, 1.35, 1.30, 1.30, 1.50, 1.95, 2.20, 2.10, 1.70, 1.35, 1.15, 1.05, 1.00],
-    "JALAN": [1.00, 1.00, 1.00, 1.00, 1.00, 1.05, 1.12, 1.18, 1.12, 1.05, 1.00, 1.00, 1.02, 1.00, 1.00, 1.05, 1.12, 1.18, 1.18, 1.10, 1.03, 1.00, 1.00, 1.00],
-}
-
 KATEGORI_HEADWAY_PER_JAM = ["malam"] * 5 + ["normal"] + ["sibuk"] * 4 + ["normal"] * 6 + ["sibuk"] * 4 + ["normal"] * 2 + ["malam"] * 2
-
-KURVA_KEPADATAN_MODA_AKHIR_PEKAN = {
-    "KRL": [0.04, 0.03, 0.03, 0.04, 0.12, 0.25, 0.38, 0.50, 0.60, 0.68, 0.74, 0.76, 0.75, 0.72, 0.70, 0.72, 0.76, 0.78, 0.72, 0.60, 0.45, 0.30, 0.16, 0.08],
-    "MRT": [0.02, 0.02, 0.02, 0.03, 0.08, 0.18, 0.30, 0.42, 0.52, 0.60, 0.66, 0.70, 0.70, 0.66, 0.64, 0.66, 0.70, 0.72, 0.66, 0.55, 0.42, 0.28, 0.12, 0.04],
-    "LRT": [0.02, 0.02, 0.02, 0.02, 0.06, 0.14, 0.24, 0.34, 0.42, 0.50, 0.55, 0.58, 0.58, 0.55, 0.52, 0.55, 0.58, 0.60, 0.55, 0.45, 0.32, 0.20, 0.08, 0.03],
-    "TJ": [0.04, 0.03, 0.03, 0.05, 0.14, 0.28, 0.42, 0.54, 0.62, 0.68, 0.72, 0.74, 0.74, 0.72, 0.70, 0.72, 0.75, 0.76, 0.70, 0.58, 0.44, 0.30, 0.16, 0.08],
-    "JALAN": [0.04, 0.03, 0.03, 0.04, 0.10, 0.22, 0.35, 0.48, 0.58, 0.66, 0.72, 0.74, 0.74, 0.72, 0.70, 0.72, 0.74, 0.74, 0.68, 0.56, 0.42, 0.28, 0.14, 0.06],
-}
-
-FAKTOR_KEMACETAN_MODA_AKHIR_PEKAN = {
-    "KRL": [1.00] * 9 + [1.02, 1.03, 1.03, 1.03, 1.02, 1.02, 1.03, 1.04, 1.04, 1.02] + [1.00] * 5,
-    "MRT": [1.00] * 24,
-    "LRT": [1.00] * 24,
-    "TJ": [1.00, 1.00, 1.00, 1.00, 1.00, 1.03, 1.08, 1.15, 1.22, 1.30, 1.35, 1.38, 1.38, 1.35, 1.32, 1.35, 1.40, 1.42, 1.38, 1.30, 1.18, 1.08, 1.02, 1.00],
-    "TOL": [1.00, 1.00, 1.00, 1.00, 1.00, 1.05, 1.12, 1.25, 1.40, 1.50, 1.50, 1.45, 1.40, 1.38, 1.40, 1.55, 1.75, 1.80, 1.65, 1.45, 1.25, 1.10, 1.03, 1.00],
-    "JALAN": [1.00] * 8 + [1.03, 1.05, 1.06, 1.06, 1.06, 1.05, 1.05, 1.06, 1.07, 1.07, 1.05, 1.03] + [1.00] * 4,
-}
 
 KATEGORI_HEADWAY_PER_JAM_AKHIR_PEKAN = ["malam"] * 6 + ["normal"] * 16 + ["malam"] * 2
 
@@ -512,19 +478,16 @@ def main():
     peta_simpul = {simpul["id"]: simpul for simpul in daftar_simpul}
     daftar_jalur = buat_daftar_jalur(peta_simpul, resmi)
     kecepatan_tertinggi = periksa_dataset(daftar_simpul, daftar_jalur)
-    profil = {
-        "keterangan": "Profil kepadatan historis per jam (0-1) per moda, faktor kemacetan (pengali waktu tempuh, >= 1), dan kategori headway per jam. Nilai disusun dari pola jam sibuk komuter Jabodetabek (06.00-09.00 dan 16.00-19.30) untuk hari kerja, serta pola rekreasi siang-sore untuk akhir pekan, sebagai data simulasi.",
+    lokasi_profil = FOLDER_DATA / "profil_kepadatan.json"
+    profil = json.loads(lokasi_profil.read_text(encoding="utf-8")) if lokasi_profil.exists() else {"faktor_kemacetan_moda": {}, "faktor_kemacetan_moda_akhir_pekan": {}}
+    profil |= {
         "pusat_kota": PUSAT_KOTA,
-        "kurva_kepadatan_moda": KURVA_KEPADATAN_MODA,
-        "faktor_kemacetan_moda": FAKTOR_KEMACETAN_MODA,
         "kategori_headway_per_jam": KATEGORI_HEADWAY_PER_JAM,
-        "kurva_kepadatan_moda_akhir_pekan": KURVA_KEPADATAN_MODA_AKHIR_PEKAN,
-        "faktor_kemacetan_moda_akhir_pekan": FAKTOR_KEMACETAN_MODA_AKHIR_PEKAN,
         "kategori_headway_per_jam_akhir_pekan": KATEGORI_HEADWAY_PER_JAM_AKHIR_PEKAN,
     }
     (FOLDER_DATA / "simpul.json").write_text(json.dumps({"simpul": daftar_simpul}, ensure_ascii=False, indent=2), encoding="utf-8")
     (FOLDER_DATA / "jalur.json").write_text(json.dumps({"line": lengkapi_line(resmi), "tarif": susun_tarif(resmi), "jalur": daftar_jalur}, ensure_ascii=False, indent=2), encoding="utf-8")
-    (FOLDER_DATA / "profil_kepadatan.json").write_text(json.dumps(profil, ensure_ascii=False, indent=2), encoding="utf-8")
+    lokasi_profil.write_text(json.dumps(profil, ensure_ascii=False, indent=2), encoding="utf-8")
     jumlah_moda = {}
     for simpul in daftar_simpul:
         jumlah_moda[simpul["moda"]] = jumlah_moda.get(simpul["moda"], 0) + 1
