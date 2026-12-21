@@ -223,7 +223,7 @@
                         <td>Rute sama; A* 0,028 ms vs Dijkstra 0,036 ms.</td>
                     </tr>
                     <tr>
-                        <td><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2012/01/raptor_alenex.pdf" target="_blank" rel="noopener">Delling dkk. (2012)</a>, RAPTOR</td>
+                        <td><a href="https://doi.org/10.1137/1.9781611972924.13" target="_blank" rel="noopener">Delling dkk. (2012)</a>, RAPTOR</td>
                         <td>London: 20.843 halte, 5,1 juta keberangkatan.</td>
                         <td>RAPTOR vs Dijkstra berbasis waktu.</td>
                         <td>Eksak; kueri 7,3 ms vs 14,2 ms. Tanpa kepadatan.</td>
@@ -242,14 +242,47 @@
 
     <section class="panel-halaman tumpuk" id="halaman-data" hidden>
         <ul class="kisi-data">
-            <li class="kartu"><h3>{{ jumlah_simpul }} titik</h3><p>Dengan koordinat OpenStreetMap: stasiun KRL (Bogor, Nambo, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok), MRT, LRT Jabodebek &amp; LRT Jakarta, halte TransJakarta, dan terminal Transjabodetabek.</p></li>
+            <li class="kartu"><h3>{{ jumlah_simpul }} titik</h3><p>Koordinat stasiun dari OpenStreetMap, koordinat halte dari GTFS Transjakarta. Isinya stasiun KRL (Bogor, Nambo, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok), MRT, LRT Jabodebek &amp; LRT Jakarta, halte TransJakarta, dan terminal Transjabodetabek.</p></li>
             <li class="kartu"><h3>{{ jumlah_lokasi }} tempat populer</h3><p>Mal, kampus, rumah sakit, wisata, perkantoran, dan perumahan yang koordinatnya dicek ke OpenStreetMap, ditambah pencarian OpenStreetMap untuk alamat lain. Dari/ke tempat itu JakaRoute menambahkan jalan kaki (≤ 1,2 km) atau ojek online ke stasiun/halte terdekat.</p></li>
             <li class="kartu"><h3>{{ jumlah_jalur }} ruas</h3><p>Termasuk transfer jalan kaki antar-stasiun/halte yang berdekatan.</p></li>
             <li class="kartu"><h3>Profil hari kerja &amp; akhir pekan</h3><p>Kepadatan, kemacetan, dan frekuensi per jam per moda.</p></li>
+            <li class="kartu"><h3>Jadwal kendaraan</h3><p>Jadwal KRL dari data KAI Commuter (lewat Comuline), jadwal MRT dan LRT dari situs operatornya. Jam bus dihitung dari selang kedatangan resmi Transjakarta, jadi diberi tanda ±.</p></li>
             <li class="kartu"><h3>Kalender libur</h3><p>Libur nasional dan cuti bersama dari SKB 3 Menteri. Hari libur diperkirakan dengan pola akhir pekan.</p></li>
+            <li class="kartu"><h3>Cuaca live</h3><p>Suhu, awan, dan angin dari Open-Meteo (model ICON), letak hujan dari radar RainViewer. Cuaca hanya ditampilkan di peta dan tidak mengubah pilihan rute.</p></li>
             {% if status_live.dikonfigurasi %}<li class="kartu"><h3>Lalu lintas live</h3><p>Lewat {{ status_live.sumber }} untuk bus TransJakarta, Transjabodetabek tol, dan ojek; diperbarui tiap {{ status_live.umur_cache_menit }} menit.</p></li>{% endif %}
-            <li class="kartu"><h3>Data latih ML</h3><p>Simulasi perjalanan yang meniru pola jam sibuk tiap moda, variasi kemacetan harian, gangguan layanan, dan kepadatan per lin.</p></li>
+            <li class="kartu"><h3>Data latih ML</h3><p>Simulasi perjalanan yang meniru pola jam sibuk tiap moda, variasi kemacetan harian, gangguan layanan, dan kepadatan per lin. Dipakai karena data tap-in dan GPS kendaraan dari operator tidak dibuka untuk umum.</p></li>
         </ul>
+
+        <article class="kartu">
+            <h3>Kapan datanya diambil?</h3>
+            <ul class="kisi-poin">
+                <li><strong>Langsung saat situs dibuka</strong>Cuaca dan letak hujan, pencarian alamat, bentuk jalan, dan gambar peta.{% if status_live.dikonfigurasi %} Kemacetan jalan dari {{ status_live.sumber }} untuk pilihan Berangkat sekarang.{% endif %}</li>
+                <li><strong>Dihitung saat kamu mencari</strong>Pemilihan rute. A* menghitung ulang setiap kali asal, tujuan, tanggal, jam, atau prioritas berubah.</li>
+                <li><strong>Disiapkan lebih dulu</strong>Prediksi kepadatan dan waktu tempuh dari model {{ perbandingan_ml.terpilih if perbandingan_ml else "machine learning" }} per setengah jam, jadwal kereta, selang kedatangan bus, dan kalender libur. Ini perkiraan pola biasa, bukan kondisi kendaraan pada menit itu.</li>
+            </ul>
+        </article>
+
+        <article class="kartu">
+            <h3>Sumber dan API</h3>
+            <div class="tabel-gulir"><table class="tabel">
+                <thead><tr><th>Sumber</th><th>Dipakai untuk</th><th>Kunci</th></tr></thead>
+                <tbody>
+                    <tr><td><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></td><td>Koordinat stasiun dan tempat populer</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a></td><td>Mencari alamat dan nama tempat</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://valhalla.github.io/valhalla" target="_blank" rel="noopener">Valhalla</a> dan <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a></td><td>Jarak dan bentuk jalan untuk ojek dan jalan kaki</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://www.arcgis.com" target="_blank" rel="noopener">Esri ArcGIS</a></td><td>Gambar peta standar, jalan, dan satelit</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></td><td>Suhu, awan, angin, kelembapan, dan prakiraan sampai 14 hari</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a></td><td>Letak hujan dari radar, diperbarui tiap 10 menit</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://api.comuline.com" target="_blank" rel="noopener">Comuline</a></td><td>Jadwal KRL dari KAI Commuter, diunduh sekali lalu disimpan</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://gtfs.transjakarta.co.id" target="_blank" rel="noopener">GTFS Transjakarta</a></td><td>Rute, letak halte, dan selang kedatangan bus</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://jakartamrt.co.id" target="_blank" rel="noopener">MRT Jakarta</a></td><td>Jadwal keberangkatan MRT</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://lrtjabodebek.kai.id/jadwal-keberangkatan" target="_blank" rel="noopener">LRT Jabodebek</a></td><td>Jadwal keberangkatan dan tarif antarstasiun</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://www.lrtjakarta.co.id/schedule" target="_blank" rel="noopener">LRT Jakarta</a></td><td>Jadwal keberangkatan dan tarif</td><td>Tidak perlu</td></tr>
+                    <tr><td><a href="https://www.kemenkopmk.go.id" target="_blank" rel="noopener">SKB 3 Menteri</a></td><td>Hari libur nasional dan cuti bersama</td><td>Dokumen resmi</td></tr>
+                    {% if status_live.dikonfigurasi %}<tr><td><a href="https://developer.tomtom.com" target="_blank" rel="noopener">TomTom</a></td><td>Kemacetan jalan raya saat ini</td><td>Disimpan di server</td></tr>{% endif %}
+                </tbody>
+            </table></div>
+        </article>
     </section>
 </section>
 
@@ -306,6 +339,7 @@
             <li><strong>Privacy-first</strong>Tidak ada pelacakan GPS, tidak ada akun, dan tidak menyimpan riwayat perjalanan. Yang dikirim hanya titik yang kamu pilih.</li>
             <li><strong>Pencarian alamat</strong>Bila tempat tidak ada di daftar {{ jumlah_lokasi }} tempat populer, teks yang kamu ketik dikirim ke OpenStreetMap (Nominatim) untuk dicari koordinatnya.</li>
             <li><strong>Rute jalan</strong>Supaya ojek dan jalan kaki mengikuti jalan sebenarnya, koordinat titik yang kamu pilih dikirim ke layanan rute OpenStreetMap (Valhalla dari FOSSGIS). Hasil hitungannya disimpan sementara tanpa identitas pengguna. Tidak ada data lain yang ikut dikirim.</li>
+            <li><strong>Cuaca</strong>Browser-mu mengambil cuaca dari Open-Meteo dan RainViewer untuk 13 titik wilayah yang sama bagi semua orang. Lokasimu tidak ikut dikirim.</li>
             <li><strong>Setara untuk wilayah penyangga</strong>Titik di Kabupaten Bogor, Tangerang, dan Bekasi diperlakukan sama dengan pusat Jakarta; tidak ada wilayah yang diprioritaskan.</li>
             <li><strong>Estimasi yang terbuka</strong>Setiap waktu tempuh adalah perkiraan. Akurasi model ditampilkan apa adanya dari pengujian pada data simulasi.</li>
             <li><strong>Inklusif</strong>Mode ramah disabilitas menghindari tangga dan JPO.</li>

@@ -6,13 +6,8 @@ import mesin_rute
 
 MENIT_SEHARI = 1440
 MENIT_MASUK_PERON = 2.0
-JAM_OPERASI = {
-    "MRT_NS": (300, 1440),
-    "LRT_CIBUBUR": (320, 1380),
-    "LRT_BEKASI": (320, 1380),
-    "LRT_JAKARTA": (330, 1325),
-    "TJB": (300, 1320),
-}
+JAM_OPERASI_ANTARKOTA = (300, 1320)
+JAM_OPERASI_SEHARIAN = (300, 300 + MENIT_SEHARI)
 TOLERANSI_MENIT = 1e-6
 
 
@@ -22,6 +17,12 @@ def muat_jadwal_krl():
     if not lokasi.exists():
         return {"keberangkatan": {}, "tidak_berhenti": [], "stasiun_dihitung": []}
     return json.loads(lokasi.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def muat_jadwal_resmi():
+    lokasi = mesin_rute.FOLDER_DATA / "jadwal_resmi.json"
+    return json.loads(lokasi.read_text(encoding="utf-8"))["keberangkatan"] if lokasi.exists() else {}
 
 
 @lru_cache(maxsize=1)
@@ -86,26 +87,25 @@ def boleh_balik_arah(line, asal, tujuan, batas):
 
 
 def jam_operasi(line):
-    if line in JAM_OPERASI:
-        return JAM_OPERASI[line]
-    return JAM_OPERASI["TJB"] if line.startswith("TJB") else (300, 300 + MENIT_SEHARI)
+    return JAM_OPERASI_ANTARKOTA if line.startswith("TJB") else JAM_OPERASI_SEHARIAN
 
 
 @lru_cache(maxsize=None)
 def keberangkatan_ujung(line, akhir_pekan):
-    graf = mesin_rute.muat_graf_dasar()
-    kategori = graf["profil"][mesin_rute.kunci_profil("kategori_headway_per_jam", akhir_pekan)]
     mulai, selesai = jam_operasi(line)
     menit = float(mulai)
     hasil = []
     while menit < selesai:
         hasil.append(menit)
-        menit += graf["line"][line]["headway_menit"][kategori[int(menit // 60) % 24]]
+        menit += mesin_rute.ambil_headway(line, menit / 60, akhir_pekan)
     return hasil
 
 
 @lru_cache(maxsize=None)
 def jadwal_ruas(line, asal, tujuan, akhir_pekan=False):
+    operator = muat_jadwal_resmi().get(f"{line}|{asal}|{tujuan}", {}).get("akhir_pekan" if akhir_pekan else "hari_kerja")
+    if operator:
+        return {"sumber": "resmi", "keberangkatan": operator}
     krl = muat_jadwal_krl()
     keberangkatan = krl["keberangkatan"].get(f"{line}|{asal}|{tujuan}")
     if keberangkatan:

@@ -6,9 +6,14 @@
       "warna": "#d6202a",
       "faktor_kepadatan": 1.08,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 5.8,
+        "normal": 7.2,
+        "malam": 11.8
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 6.6,
+        "normal": 6.6,
+        "malam": 10.1
       }
     },
     "KRL_NAMBO": {
@@ -17,9 +22,14 @@
       "warna": "#ef5b62",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 20,
-        "normal": 30,
-        "malam": 40
+        "sibuk": 67.3,
+        "normal": 69.8,
+        "malam": 55.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 68.7,
+        "normal": 68.7,
+        "malam": 60.2
       }
     },
     "KRL_CIKARANG": {
@@ -28,9 +38,14 @@
       "warna": "#1f7ad6",
       "faktor_kepadatan": 1.05,
       "headway_menit": {
-        "sibuk": 10,
-        "normal": 15,
-        "malam": 20
+        "sibuk": 7.9,
+        "normal": 9.5,
+        "malam": 15.4
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 8.4,
+        "normal": 8.4,
+        "malam": 12.9
       }
     },
     "KRL_SENEN": {
@@ -39,9 +54,14 @@
       "warna": "#4f9be0",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 15,
-        "normal": 20,
-        "malam": 30
+        "sibuk": 26.6,
+        "normal": 24.7,
+        "malam": 29.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 25.6,
+        "normal": 25.6,
+        "malam": 28.6
       }
     },
     "KRL_RANGKAS": {
@@ -50,9 +70,14 @@
       "warna": "#1d9a52",
       "faktor_kepadatan": 1.02,
       "headway_menit": {
-        "sibuk": 8,
-        "normal": 15,
-        "malam": 20
+        "sibuk": 11.8,
+        "normal": 13.5,
+        "malam": 20.3
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 12.3,
+        "normal": 12.3,
+        "malam": 19.9
       }
     },
     "KRL_TANGERANG": {
@@ -61,9 +86,14 @@
       "warna": "#7b4a2a",
       "faktor_kepadatan": 0.98,
       "headway_menit": {
-        "sibuk": 10,
-        "normal": 15,
-        "malam": 20
+        "sibuk": 15.0,
+        "normal": 22.7,
+        "malam": 24.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 18.5,
+        "normal": 18.5,
+        "malam": 18.9
       }
     },
     "KRL_PRIOK": {
@@ -72,9 +102,14 @@
       "warna": "#e277b3",
       "faktor_kepadatan": 0.7,
       "headway_menit": {
-        "sibuk": 20,
-        "normal": 25,
-        "malam": 30
+        "sibuk": 30.0,
+        "normal": 30.0,
+        "malam": 40.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 30.0,
+        "normal": 30.0,
+        "malam": 30.0
       }
     },
     "MRT_NS": {
@@ -83,9 +118,14 @@
       "warna": "#0b2a6f",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 5,
-        "normal": 10,
-        "malam": 10
+        "sibuk": 6.1,
+        "normal": 9.9,
+        "malam": 11.2
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 10.0,
+        "normal": 10.0,
+        "malam": 11.7
       }
     },
     "LRT_CIBUBUR": {
@@ -94,9 +134,14 @@
       "warna": "#0f9e94",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 8,
-        "normal": 15,
-        "malam": 20
+        "sibuk": 8.1,
+        "normal": 10.3,
+        "malam": 12.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 14.6,
+        "normal": 14.6,
+        "malam": 19.0
       }
     },
     "LRT_BEKASI": {
@@ -105,21 +150,31 @@
       "warna": "#13b8a6",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 8,
-        "normal": 15,
-        "malam": 20
+        "sibuk": 9.0,
+        "normal": 10.9,
+        "malam": 12.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 14.6,
+        "normal": 14.6,
+        "malam": 19.0
       }
     },
     "LRT_JAKARTA": {
-      "nama": "LRT Jakarta Pegangsaan Dua–Manggarai",
+      "nama": "LRT Jakarta Kelapa Gading–Manggarai",
       "moda": "LRT",
       "kecepatan": "LRTJ",
       "warna": "#c0392b",
       "faktor_kepadatan": 0.6,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 12.0,
+        "normal": 12.0,
+        "malam": 12.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 12.0,
+        "normal": 12.0,
+        "malam": 12.0
       }
     },
     "TJ_K1": {
@@ -128,9 +183,14 @@
       "warna": "#f08a24",
       "faktor_kepadatan": 1.05,
       "headway_menit": {
-        "sibuk": 3,
-        "normal": 5,
-        "malam": 10
+        "sibuk": 6.0,
+        "normal": 6.0,
+        "malam": 6.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 6.0,
+        "normal": 6.0,
+        "malam": 6.0
       }
     },
     "TJ_K2": {
@@ -139,9 +199,14 @@
       "warna": "#f5a04a",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 6.7,
+        "normal": 6.7,
+        "malam": 6.7
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 6.7,
+        "normal": 6.7,
+        "malam": 6.7
       }
     },
     "TJ_K3": {
@@ -150,9 +215,14 @@
       "warna": "#e8a33d",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 5,
-        "normal": 8,
-        "malam": 15
+        "sibuk": 8.3,
+        "normal": 8.3,
+        "malam": 8.3
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 8.3,
+        "normal": 8.3,
+        "malam": 8.3
       }
     },
     "TJ_K4": {
@@ -161,9 +231,14 @@
       "warna": "#d9822b",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 7.9,
+        "normal": 7.9,
+        "malam": 7.9
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 7.9,
+        "normal": 7.9,
+        "malam": 7.9
       }
     },
     "TJ_K5": {
@@ -172,9 +247,14 @@
       "warna": "#e07b10",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 5.5,
+        "normal": 5.5,
+        "malam": 5.5
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 5.5,
+        "normal": 5.5,
+        "malam": 5.5
       }
     },
     "TJ_K6": {
@@ -183,9 +263,14 @@
       "warna": "#f2b468",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 5,
-        "normal": 8,
-        "malam": 15
+        "sibuk": 4.5,
+        "normal": 4.5,
+        "malam": 4.5
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 4.5,
+        "normal": 4.5,
+        "malam": 4.5
       }
     },
     "TJ_K7": {
@@ -194,9 +279,14 @@
       "warna": "#c96a0a",
       "faktor_kepadatan": 0.95,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 6.7,
+        "normal": 6.7,
+        "malam": 6.7
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 6.7,
+        "normal": 6.7,
+        "malam": 6.7
       }
     },
     "TJ_K8": {
@@ -205,9 +295,14 @@
       "warna": "#b85c0c",
       "faktor_kepadatan": 0.9,
       "headway_menit": {
-        "sibuk": 6,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 4.9,
+        "normal": 4.9,
+        "malam": 4.9
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 4.9,
+        "normal": 4.9,
+        "malam": 4.9
       }
     },
     "TJ_K9": {
@@ -216,9 +311,14 @@
       "warna": "#ffb361",
       "faktor_kepadatan": 1.0,
       "headway_menit": {
-        "sibuk": 5,
-        "normal": 8,
-        "malam": 15
+        "sibuk": 4.9,
+        "normal": 4.9,
+        "malam": 4.9
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 4.9,
+        "normal": 4.9,
+        "malam": 4.9
       }
     },
     "TJ_K10": {
@@ -227,9 +327,14 @@
       "warna": "#cf7a2e",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 8,
-        "normal": 12,
-        "malam": 20
+        "sibuk": 3.1,
+        "normal": 3.1,
+        "malam": 3.1
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 3.1,
+        "normal": 3.1,
+        "malam": 3.1
       }
     },
     "TJ_K11": {
@@ -238,9 +343,14 @@
       "warna": "#e39a5a",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 8,
-        "normal": 12,
-        "malam": 20
+        "sibuk": 6.2,
+        "normal": 6.2,
+        "malam": 6.2
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 6.2,
+        "normal": 6.2,
+        "malam": 6.2
       }
     },
     "TJ_K13": {
@@ -250,128 +360,218 @@
       "warna": "#a65c1a",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 5,
-        "normal": 10,
-        "malam": 15
+        "sibuk": 13.3,
+        "normal": 13.3,
+        "malam": 13.3
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 13.3,
+        "normal": 13.3,
+        "malam": 13.3
       }
     },
-    "TJB_BEKASI": {
-      "nama": "Transjabodetabek Bekasi–Blok M (via Tol)",
+    "TJB_B11": {
+      "nama": "Transjabodetabek B11 Summarecon Bekasi–Cawang",
       "moda": "TJ",
       "profil_kemacetan": "TOL",
       "warna": "#a855f7",
       "faktor_kepadatan": 0.9,
       "headway_menit": {
-        "sibuk": 15,
-        "normal": 20,
-        "malam": 30
+        "sibuk": 21.3,
+        "normal": 21.3,
+        "malam": 21.3
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 21.3,
+        "normal": 21.3,
+        "malam": 21.3
       }
     },
-    "TJB_BOGOR": {
-      "nama": "Transjabodetabek Bogor–Blok M (via Tol Jagorawi)",
-      "moda": "TJ",
-      "profil_kemacetan": "TOL",
-      "warna": "#7c3aed",
-      "faktor_kepadatan": 0.9,
-      "headway_menit": {
-        "sibuk": 15,
-        "normal": 20,
-        "malam": 30
-      }
-    },
-    "TJB_CIBUBUR": {
-      "nama": "Transjabodetabek Cibubur–Kuningan (via Tol Jagorawi)",
-      "moda": "TJ",
-      "profil_kemacetan": "TOL",
-      "warna": "#9333ea",
-      "faktor_kepadatan": 0.85,
-      "headway_menit": {
-        "sibuk": 15,
-        "normal": 25,
-        "malam": 40
-      }
-    },
-    "TJB_BSD": {
-      "nama": "Transjabodetabek BSD–Senayan (via Tol)",
-      "moda": "TJ",
-      "profil_kemacetan": "TOL",
-      "warna": "#8b5cf6",
-      "faktor_kepadatan": 0.85,
-      "headway_menit": {
-        "sibuk": 15,
-        "normal": 25,
-        "malam": 40
-      }
-    },
-    "TJB_CIKARANG": {
-      "nama": "Transjabodetabek Cikarang–Blok M (via Tol)",
+    "TJB_B25": {
+      "nama": "Transjabodetabek B25 Bekasi–Dukuh Atas",
       "moda": "TJ",
       "profil_kemacetan": "TOL",
       "warna": "#6d28d9",
-      "faktor_kepadatan": 0.85,
-      "headway_menit": {
-        "sibuk": 20,
-        "normal": 30,
-        "malam": 45
-      }
-    },
-    "TJB_TANGERANG": {
-      "nama": "Transjabodetabek Poris Plawad–Grogol (via Tol)",
-      "moda": "TJ",
-      "profil_kemacetan": "TOL",
-      "warna": "#c084fc",
-      "faktor_kepadatan": 0.85,
-      "headway_menit": {
-        "sibuk": 15,
-        "normal": 25,
-        "malam": 40
-      }
-    },
-    "TJB_DEPOK": {
-      "nama": "Transjabodetabek Depok–Cawang (via Jl. Raya Bogor)",
-      "moda": "TJ",
-      "warna": "#b794f4",
       "faktor_kepadatan": 0.9,
       "headway_menit": {
-        "sibuk": 10,
-        "normal": 15,
-        "malam": 30
+        "sibuk": 31.2,
+        "normal": 31.2,
+        "malam": 31.2
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 31.2,
+        "normal": 31.2,
+        "malam": 31.2
       }
     },
-    "TJB_ALAM_SUTERA": {
-      "nama": "Transjabodetabek Alam Sutera–Blok M (S61 via Tol)",
-      "moda": "TJ",
-      "profil_kemacetan": "TOL",
-      "warna": "#9d4edd",
-      "faktor_kepadatan": 0.85,
-      "headway_menit": {
-        "sibuk": 12,
-        "normal": 20,
-        "malam": 30
-      }
-    },
-    "TJB_PIK": {
-      "nama": "Transjabodetabek PIK 2–Blok M (T31 via Tol)",
+    "TJB_B51": {
+      "nama": "Transjabodetabek B51 Cikarang–Cawang",
       "moda": "TJ",
       "profil_kemacetan": "TOL",
       "warna": "#7b2cbf",
       "faktor_kepadatan": 0.85,
       "headway_menit": {
-        "sibuk": 15,
-        "normal": 20,
-        "malam": 35
+        "sibuk": 17.6,
+        "normal": 17.6,
+        "malam": 17.6
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 17.6,
+        "normal": 17.6,
+        "malam": 17.6
       }
     },
-    "TJB_SAWANGAN": {
-      "nama": "Transjabodetabek Sawangan–Lebak Bulus (D41 via Tol Desari)",
+    "TJB_P11": {
+      "nama": "Transjabodetabek P11 Bogor–Blok M",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#7c3aed",
+      "faktor_kepadatan": 0.9,
+      "headway_menit": {
+        "sibuk": 20.0,
+        "normal": 20.0,
+        "malam": 20.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 20.0,
+        "normal": 20.0,
+        "malam": 20.0
+      }
+    },
+    "TJB_7C": {
+      "nama": "TransJakarta 7C Cibubur–Cawang Cililitan",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#9333ea",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 10.0,
+        "normal": 10.0,
+        "malam": 10.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 10.0,
+        "normal": 10.0,
+        "malam": 10.0
+      }
+    },
+    "TJB_S11": {
+      "nama": "Transjabodetabek S11 BSD–Grogol",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#8b5cf6",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 16.7,
+        "normal": 16.7,
+        "malam": 16.7
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 16.7,
+        "normal": 16.7,
+        "malam": 16.7
+      }
+    },
+    "TJB_S61": {
+      "nama": "Transjabodetabek S61 Alam Sutera–Blok M",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#9d4edd",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 20.0,
+        "normal": 20.0,
+        "malam": 20.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 20.0,
+        "normal": 20.0,
+        "malam": 20.0
+      }
+    },
+    "TJB_T11": {
+      "nama": "Transjabodetabek T11 Poris Plawad–Petamburan",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#c084fc",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 15.0,
+        "normal": 15.0,
+        "malam": 15.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 15.0,
+        "normal": 15.0,
+        "malam": 15.0
+      }
+    },
+    "TJB_T12": {
+      "nama": "Transjabodetabek T12 Poris Plawad–Juanda",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#b794f4",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 5.8,
+        "normal": 5.8,
+        "malam": 5.8
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 5.8,
+        "normal": 5.8,
+        "malam": 5.8
+      }
+    },
+    "TJB_T31": {
+      "nama": "Transjabodetabek T31 PIK 2–Blok M",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#a21caf",
+      "faktor_kepadatan": 0.85,
+      "headway_menit": {
+        "sibuk": 20.0,
+        "normal": 20.0,
+        "malam": 20.0
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 20.0,
+        "normal": 20.0,
+        "malam": 20.0
+      }
+    },
+    "TJB_D11": {
+      "nama": "Transjabodetabek D11 Depok–Cawang via Cibubur",
+      "moda": "TJ",
+      "profil_kemacetan": "TOL",
+      "warna": "#86198f",
+      "faktor_kepadatan": 0.9,
+      "headway_menit": {
+        "sibuk": 43.4,
+        "normal": 43.4,
+        "malam": 43.4
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 43.4,
+        "normal": 43.4,
+        "malam": 43.4
+      }
+    },
+    "TJB_D41": {
+      "nama": "Transjabodetabek D41 Sawangan–Lebak Bulus",
       "moda": "TJ",
       "profil_kemacetan": "TOL",
       "warna": "#5a189a",
       "faktor_kepadatan": 0.8,
       "headway_menit": {
-        "sibuk": 15,
-        "normal": 25,
-        "malam": 35
+        "sibuk": 11.3,
+        "normal": 11.3,
+        "malam": 11.3
+      },
+      "headway_menit_akhir_pekan": {
+        "sibuk": 11.3,
+        "normal": 11.3,
+        "malam": 11.3
       }
     },
     "JALAN": {
@@ -386,6 +586,801 @@
       }
     }
   },
+  "tarif": {
+    "MRT": {
+      "lebak_bulus|fatmawati": 4000,
+      "lebak_bulus|cipete_raya": 5000,
+      "lebak_bulus|haji_nawi": 6000,
+      "lebak_bulus|blok_a": 7000,
+      "lebak_bulus|blok_m_mrt": 8000,
+      "lebak_bulus|asean_mrt": 9000,
+      "lebak_bulus|senayan_mrt": 10000,
+      "lebak_bulus|istora_mrt": 11000,
+      "lebak_bulus|bendungan_hilir_mrt": 12000,
+      "lebak_bulus|setiabudi_mrt": 13000,
+      "lebak_bulus|dukuh_atas_mrt": 14000,
+      "lebak_bulus|bundaran_hi_mrt": 14000,
+      "fatmawati|lebak_bulus": 4000,
+      "fatmawati|cipete_raya": 4000,
+      "fatmawati|haji_nawi": 5000,
+      "fatmawati|blok_a": 6000,
+      "fatmawati|blok_m_mrt": 7000,
+      "fatmawati|asean_mrt": 7000,
+      "fatmawati|senayan_mrt": 9000,
+      "fatmawati|istora_mrt": 9000,
+      "fatmawati|bendungan_hilir_mrt": 10000,
+      "fatmawati|setiabudi_mrt": 11000,
+      "fatmawati|dukuh_atas_mrt": 12000,
+      "fatmawati|bundaran_hi_mrt": 13000,
+      "cipete_raya|lebak_bulus": 5000,
+      "cipete_raya|fatmawati": 4000,
+      "cipete_raya|haji_nawi": 3000,
+      "cipete_raya|blok_a": 4000,
+      "cipete_raya|blok_m_mrt": 5000,
+      "cipete_raya|asean_mrt": 6000,
+      "cipete_raya|senayan_mrt": 7000,
+      "cipete_raya|istora_mrt": 8000,
+      "cipete_raya|bendungan_hilir_mrt": 9000,
+      "cipete_raya|setiabudi_mrt": 9000,
+      "cipete_raya|dukuh_atas_mrt": 10000,
+      "cipete_raya|bundaran_hi_mrt": 11000,
+      "haji_nawi|lebak_bulus": 6000,
+      "haji_nawi|fatmawati": 5000,
+      "haji_nawi|cipete_raya": 3000,
+      "haji_nawi|blok_a": 3000,
+      "haji_nawi|blok_m_mrt": 4000,
+      "haji_nawi|asean_mrt": 5000,
+      "haji_nawi|senayan_mrt": 6000,
+      "haji_nawi|istora_mrt": 7000,
+      "haji_nawi|bendungan_hilir_mrt": 8000,
+      "haji_nawi|setiabudi_mrt": 8000,
+      "haji_nawi|dukuh_atas_mrt": 9000,
+      "haji_nawi|bundaran_hi_mrt": 10000,
+      "blok_a|lebak_bulus": 7000,
+      "blok_a|fatmawati": 6000,
+      "blok_a|cipete_raya": 4000,
+      "blok_a|haji_nawi": 3000,
+      "blok_a|blok_m_mrt": 3000,
+      "blok_a|asean_mrt": 4000,
+      "blok_a|senayan_mrt": 5000,
+      "blok_a|istora_mrt": 6000,
+      "blok_a|bendungan_hilir_mrt": 7000,
+      "blok_a|setiabudi_mrt": 7000,
+      "blok_a|dukuh_atas_mrt": 8000,
+      "blok_a|bundaran_hi_mrt": 9000,
+      "blok_m_mrt|lebak_bulus": 8000,
+      "blok_m_mrt|fatmawati": 7000,
+      "blok_m_mrt|cipete_raya": 5000,
+      "blok_m_mrt|haji_nawi": 4000,
+      "blok_m_mrt|blok_a": 3000,
+      "blok_m_mrt|asean_mrt": 3000,
+      "blok_m_mrt|senayan_mrt": 4000,
+      "blok_m_mrt|istora_mrt": 5000,
+      "blok_m_mrt|bendungan_hilir_mrt": 6000,
+      "blok_m_mrt|setiabudi_mrt": 6000,
+      "blok_m_mrt|dukuh_atas_mrt": 7000,
+      "blok_m_mrt|bundaran_hi_mrt": 8000,
+      "asean_mrt|lebak_bulus": 9000,
+      "asean_mrt|fatmawati": 7000,
+      "asean_mrt|cipete_raya": 6000,
+      "asean_mrt|haji_nawi": 5000,
+      "asean_mrt|blok_a": 4000,
+      "asean_mrt|blok_m_mrt": 3000,
+      "asean_mrt|senayan_mrt": 3000,
+      "asean_mrt|istora_mrt": 4000,
+      "asean_mrt|bendungan_hilir_mrt": 5000,
+      "asean_mrt|setiabudi_mrt": 5000,
+      "asean_mrt|dukuh_atas_mrt": 7000,
+      "asean_mrt|bundaran_hi_mrt": 7000,
+      "senayan_mrt|lebak_bulus": 10000,
+      "senayan_mrt|fatmawati": 9000,
+      "senayan_mrt|cipete_raya": 7000,
+      "senayan_mrt|haji_nawi": 6000,
+      "senayan_mrt|blok_a": 5000,
+      "senayan_mrt|blok_m_mrt": 4000,
+      "senayan_mrt|asean_mrt": 3000,
+      "senayan_mrt|istora_mrt": 3000,
+      "senayan_mrt|bendungan_hilir_mrt": 4000,
+      "senayan_mrt|setiabudi_mrt": 4000,
+      "senayan_mrt|dukuh_atas_mrt": 5000,
+      "senayan_mrt|bundaran_hi_mrt": 6000,
+      "istora_mrt|lebak_bulus": 11000,
+      "istora_mrt|fatmawati": 9000,
+      "istora_mrt|cipete_raya": 8000,
+      "istora_mrt|haji_nawi": 7000,
+      "istora_mrt|blok_a": 6000,
+      "istora_mrt|blok_m_mrt": 5000,
+      "istora_mrt|asean_mrt": 4000,
+      "istora_mrt|senayan_mrt": 3000,
+      "istora_mrt|bendungan_hilir_mrt": 3000,
+      "istora_mrt|setiabudi_mrt": 3000,
+      "istora_mrt|dukuh_atas_mrt": 4000,
+      "istora_mrt|bundaran_hi_mrt": 5000,
+      "bendungan_hilir_mrt|lebak_bulus": 12000,
+      "bendungan_hilir_mrt|fatmawati": 10000,
+      "bendungan_hilir_mrt|cipete_raya": 9000,
+      "bendungan_hilir_mrt|haji_nawi": 8000,
+      "bendungan_hilir_mrt|blok_a": 7000,
+      "bendungan_hilir_mrt|blok_m_mrt": 6000,
+      "bendungan_hilir_mrt|asean_mrt": 5000,
+      "bendungan_hilir_mrt|senayan_mrt": 4000,
+      "bendungan_hilir_mrt|istora_mrt": 3000,
+      "bendungan_hilir_mrt|setiabudi_mrt": 3000,
+      "bendungan_hilir_mrt|dukuh_atas_mrt": 3000,
+      "bendungan_hilir_mrt|bundaran_hi_mrt": 4000,
+      "setiabudi_mrt|lebak_bulus": 13000,
+      "setiabudi_mrt|fatmawati": 11000,
+      "setiabudi_mrt|cipete_raya": 9000,
+      "setiabudi_mrt|haji_nawi": 8000,
+      "setiabudi_mrt|blok_a": 7000,
+      "setiabudi_mrt|blok_m_mrt": 6000,
+      "setiabudi_mrt|asean_mrt": 6000,
+      "setiabudi_mrt|senayan_mrt": 4000,
+      "setiabudi_mrt|istora_mrt": 3000,
+      "setiabudi_mrt|bendungan_hilir_mrt": 3000,
+      "setiabudi_mrt|dukuh_atas_mrt": 3000,
+      "setiabudi_mrt|bundaran_hi_mrt": 4000,
+      "dukuh_atas_mrt|lebak_bulus": 14000,
+      "dukuh_atas_mrt|fatmawati": 12000,
+      "dukuh_atas_mrt|cipete_raya": 10000,
+      "dukuh_atas_mrt|haji_nawi": 9000,
+      "dukuh_atas_mrt|blok_a": 8000,
+      "dukuh_atas_mrt|blok_m_mrt": 7000,
+      "dukuh_atas_mrt|asean_mrt": 7000,
+      "dukuh_atas_mrt|senayan_mrt": 5000,
+      "dukuh_atas_mrt|istora_mrt": 4000,
+      "dukuh_atas_mrt|bendungan_hilir_mrt": 3000,
+      "dukuh_atas_mrt|setiabudi_mrt": 3000,
+      "dukuh_atas_mrt|bundaran_hi_mrt": 3000,
+      "bundaran_hi_mrt|lebak_bulus": 14000,
+      "bundaran_hi_mrt|fatmawati": 13000,
+      "bundaran_hi_mrt|cipete_raya": 11000,
+      "bundaran_hi_mrt|haji_nawi": 10000,
+      "bundaran_hi_mrt|blok_a": 9000,
+      "bundaran_hi_mrt|blok_m_mrt": 8000,
+      "bundaran_hi_mrt|asean_mrt": 7000,
+      "bundaran_hi_mrt|senayan_mrt": 6000,
+      "bundaran_hi_mrt|istora_mrt": 5000,
+      "bundaran_hi_mrt|bendungan_hilir_mrt": 4000,
+      "bundaran_hi_mrt|setiabudi_mrt": 4000,
+      "bundaran_hi_mrt|dukuh_atas_mrt": 3000
+    },
+    "LRT": {
+      "sibuk": {
+        "dukuh_atas_lrt|setiabudi_lrt": 5000,
+        "dukuh_atas_lrt|rasuna_said_lrt": 5700,
+        "dukuh_atas_lrt|kuningan_lrt": 7100,
+        "dukuh_atas_lrt|pancoran_lrt": 8500,
+        "dukuh_atas_lrt|cikoko_lrt": 9900,
+        "dukuh_atas_lrt|ciliwung_lrt": 10600,
+        "dukuh_atas_lrt|cawang_lrt": 11300,
+        "dukuh_atas_lrt|halim_lrt": 13400,
+        "dukuh_atas_lrt|jatibening_baru_lrt": 16200,
+        "dukuh_atas_lrt|cikunir_1_lrt": 18300,
+        "dukuh_atas_lrt|cikunir_2_lrt": 19000,
+        "dukuh_atas_lrt|bekasi_barat_lrt": 20000,
+        "dukuh_atas_lrt|jatimulya_lrt": 20000,
+        "dukuh_atas_lrt|harjamukti_lrt": 20000,
+        "dukuh_atas_lrt|kampung_rambutan_lrt": 16200,
+        "dukuh_atas_lrt|ciracas_lrt": 17600,
+        "dukuh_atas_lrt|taman_mini_lrt": 14800,
+        "setiabudi_lrt|dukuh_atas_lrt": 5000,
+        "setiabudi_lrt|rasuna_said_lrt": 5000,
+        "setiabudi_lrt|kuningan_lrt": 6400,
+        "setiabudi_lrt|pancoran_lrt": 7800,
+        "setiabudi_lrt|cikoko_lrt": 9200,
+        "setiabudi_lrt|ciliwung_lrt": 9900,
+        "setiabudi_lrt|cawang_lrt": 10600,
+        "setiabudi_lrt|halim_lrt": 12700,
+        "setiabudi_lrt|jatibening_baru_lrt": 15500,
+        "setiabudi_lrt|cikunir_1_lrt": 17600,
+        "setiabudi_lrt|cikunir_2_lrt": 18300,
+        "setiabudi_lrt|bekasi_barat_lrt": 20000,
+        "setiabudi_lrt|jatimulya_lrt": 20000,
+        "setiabudi_lrt|harjamukti_lrt": 20000,
+        "setiabudi_lrt|kampung_rambutan_lrt": 15500,
+        "setiabudi_lrt|ciracas_lrt": 16900,
+        "setiabudi_lrt|taman_mini_lrt": 14100,
+        "rasuna_said_lrt|dukuh_atas_lrt": 5700,
+        "rasuna_said_lrt|setiabudi_lrt": 5000,
+        "rasuna_said_lrt|kuningan_lrt": 5000,
+        "rasuna_said_lrt|pancoran_lrt": 6400,
+        "rasuna_said_lrt|cikoko_lrt": 7800,
+        "rasuna_said_lrt|ciliwung_lrt": 8500,
+        "rasuna_said_lrt|cawang_lrt": 9200,
+        "rasuna_said_lrt|halim_lrt": 12000,
+        "rasuna_said_lrt|jatibening_baru_lrt": 14100,
+        "rasuna_said_lrt|cikunir_1_lrt": 16200,
+        "rasuna_said_lrt|cikunir_2_lrt": 16900,
+        "rasuna_said_lrt|bekasi_barat_lrt": 19700,
+        "rasuna_said_lrt|jatimulya_lrt": 20000,
+        "rasuna_said_lrt|harjamukti_lrt": 19700,
+        "rasuna_said_lrt|kampung_rambutan_lrt": 14800,
+        "rasuna_said_lrt|ciracas_lrt": 16200,
+        "rasuna_said_lrt|taman_mini_lrt": 13400,
+        "kuningan_lrt|dukuh_atas_lrt": 7100,
+        "kuningan_lrt|setiabudi_lrt": 6400,
+        "kuningan_lrt|rasuna_said_lrt": 5000,
+        "kuningan_lrt|pancoran_lrt": 5700,
+        "kuningan_lrt|cikoko_lrt": 7100,
+        "kuningan_lrt|ciliwung_lrt": 7800,
+        "kuningan_lrt|cawang_lrt": 8500,
+        "kuningan_lrt|halim_lrt": 11300,
+        "kuningan_lrt|jatibening_baru_lrt": 13400,
+        "kuningan_lrt|cikunir_1_lrt": 15500,
+        "kuningan_lrt|cikunir_2_lrt": 16200,
+        "kuningan_lrt|bekasi_barat_lrt": 19000,
+        "kuningan_lrt|jatimulya_lrt": 20000,
+        "kuningan_lrt|harjamukti_lrt": 19000,
+        "kuningan_lrt|kampung_rambutan_lrt": 14100,
+        "kuningan_lrt|ciracas_lrt": 15500,
+        "kuningan_lrt|taman_mini_lrt": 12700,
+        "pancoran_lrt|dukuh_atas_lrt": 8500,
+        "pancoran_lrt|setiabudi_lrt": 7800,
+        "pancoran_lrt|rasuna_said_lrt": 6400,
+        "pancoran_lrt|kuningan_lrt": 5700,
+        "pancoran_lrt|cikoko_lrt": 5700,
+        "pancoran_lrt|ciliwung_lrt": 6400,
+        "pancoran_lrt|cawang_lrt": 7100,
+        "pancoran_lrt|halim_lrt": 9200,
+        "pancoran_lrt|jatibening_baru_lrt": 12000,
+        "pancoran_lrt|cikunir_1_lrt": 14100,
+        "pancoran_lrt|cikunir_2_lrt": 14800,
+        "pancoran_lrt|bekasi_barat_lrt": 17600,
+        "pancoran_lrt|jatimulya_lrt": 19700,
+        "pancoran_lrt|harjamukti_lrt": 17600,
+        "pancoran_lrt|kampung_rambutan_lrt": 12700,
+        "pancoran_lrt|ciracas_lrt": 13400,
+        "pancoran_lrt|taman_mini_lrt": 11300,
+        "cikoko_lrt|dukuh_atas_lrt": 9900,
+        "cikoko_lrt|setiabudi_lrt": 9200,
+        "cikoko_lrt|rasuna_said_lrt": 7800,
+        "cikoko_lrt|kuningan_lrt": 7100,
+        "cikoko_lrt|pancoran_lrt": 5700,
+        "cikoko_lrt|ciliwung_lrt": 5000,
+        "cikoko_lrt|cawang_lrt": 5700,
+        "cikoko_lrt|halim_lrt": 7800,
+        "cikoko_lrt|jatibening_baru_lrt": 10600,
+        "cikoko_lrt|cikunir_1_lrt": 12700,
+        "cikoko_lrt|cikunir_2_lrt": 13400,
+        "cikoko_lrt|bekasi_barat_lrt": 16200,
+        "cikoko_lrt|jatimulya_lrt": 18300,
+        "cikoko_lrt|harjamukti_lrt": 16200,
+        "cikoko_lrt|kampung_rambutan_lrt": 11300,
+        "cikoko_lrt|ciracas_lrt": 12000,
+        "cikoko_lrt|taman_mini_lrt": 9900,
+        "ciliwung_lrt|dukuh_atas_lrt": 10600,
+        "ciliwung_lrt|setiabudi_lrt": 9900,
+        "ciliwung_lrt|rasuna_said_lrt": 8500,
+        "ciliwung_lrt|kuningan_lrt": 7800,
+        "ciliwung_lrt|pancoran_lrt": 6400,
+        "ciliwung_lrt|cikoko_lrt": 5000,
+        "ciliwung_lrt|cawang_lrt": 5000,
+        "ciliwung_lrt|halim_lrt": 7100,
+        "ciliwung_lrt|jatibening_baru_lrt": 9900,
+        "ciliwung_lrt|cikunir_1_lrt": 12000,
+        "ciliwung_lrt|cikunir_2_lrt": 12700,
+        "ciliwung_lrt|bekasi_barat_lrt": 15500,
+        "ciliwung_lrt|jatimulya_lrt": 17600,
+        "ciliwung_lrt|harjamukti_lrt": 15500,
+        "ciliwung_lrt|kampung_rambutan_lrt": 10600,
+        "ciliwung_lrt|ciracas_lrt": 11300,
+        "ciliwung_lrt|taman_mini_lrt": 9200,
+        "cawang_lrt|dukuh_atas_lrt": 11300,
+        "cawang_lrt|setiabudi_lrt": 10600,
+        "cawang_lrt|rasuna_said_lrt": 9200,
+        "cawang_lrt|kuningan_lrt": 8500,
+        "cawang_lrt|pancoran_lrt": 7100,
+        "cawang_lrt|cikoko_lrt": 5700,
+        "cawang_lrt|ciliwung_lrt": 5000,
+        "cawang_lrt|halim_lrt": 7100,
+        "cawang_lrt|jatibening_baru_lrt": 9200,
+        "cawang_lrt|cikunir_1_lrt": 11300,
+        "cawang_lrt|cikunir_2_lrt": 12000,
+        "cawang_lrt|bekasi_barat_lrt": 14800,
+        "cawang_lrt|jatimulya_lrt": 16900,
+        "cawang_lrt|harjamukti_lrt": 14800,
+        "cawang_lrt|kampung_rambutan_lrt": 9900,
+        "cawang_lrt|ciracas_lrt": 11300,
+        "cawang_lrt|taman_mini_lrt": 8500,
+        "halim_lrt|dukuh_atas_lrt": 13400,
+        "halim_lrt|setiabudi_lrt": 12700,
+        "halim_lrt|rasuna_said_lrt": 12000,
+        "halim_lrt|kuningan_lrt": 11300,
+        "halim_lrt|pancoran_lrt": 9200,
+        "halim_lrt|cikoko_lrt": 7800,
+        "halim_lrt|ciliwung_lrt": 7100,
+        "halim_lrt|cawang_lrt": 7100,
+        "halim_lrt|jatibening_baru_lrt": 7100,
+        "halim_lrt|cikunir_1_lrt": 9200,
+        "halim_lrt|cikunir_2_lrt": 9900,
+        "halim_lrt|bekasi_barat_lrt": 12000,
+        "halim_lrt|jatimulya_lrt": 14800,
+        "halim_lrt|harjamukti_lrt": 17600,
+        "halim_lrt|kampung_rambutan_lrt": 12000,
+        "halim_lrt|ciracas_lrt": 13400,
+        "halim_lrt|taman_mini_lrt": 10600,
+        "jatibening_baru_lrt|dukuh_atas_lrt": 16200,
+        "jatibening_baru_lrt|setiabudi_lrt": 15500,
+        "jatibening_baru_lrt|rasuna_said_lrt": 14100,
+        "jatibening_baru_lrt|kuningan_lrt": 13400,
+        "jatibening_baru_lrt|pancoran_lrt": 12000,
+        "jatibening_baru_lrt|cikoko_lrt": 10600,
+        "jatibening_baru_lrt|ciliwung_lrt": 9900,
+        "jatibening_baru_lrt|cawang_lrt": 9200,
+        "jatibening_baru_lrt|halim_lrt": 7100,
+        "jatibening_baru_lrt|cikunir_1_lrt": 6400,
+        "jatibening_baru_lrt|cikunir_2_lrt": 7100,
+        "jatibening_baru_lrt|bekasi_barat_lrt": 9200,
+        "jatibening_baru_lrt|jatimulya_lrt": 12000,
+        "jatibening_baru_lrt|harjamukti_lrt": 20000,
+        "jatibening_baru_lrt|kampung_rambutan_lrt": 14800,
+        "jatibening_baru_lrt|ciracas_lrt": 16200,
+        "jatibening_baru_lrt|taman_mini_lrt": 13400,
+        "cikunir_1_lrt|dukuh_atas_lrt": 18300,
+        "cikunir_1_lrt|setiabudi_lrt": 17600,
+        "cikunir_1_lrt|rasuna_said_lrt": 16200,
+        "cikunir_1_lrt|kuningan_lrt": 15500,
+        "cikunir_1_lrt|pancoran_lrt": 14100,
+        "cikunir_1_lrt|cikoko_lrt": 12700,
+        "cikunir_1_lrt|ciliwung_lrt": 12000,
+        "cikunir_1_lrt|cawang_lrt": 11300,
+        "cikunir_1_lrt|halim_lrt": 9200,
+        "cikunir_1_lrt|jatibening_baru_lrt": 6400,
+        "cikunir_1_lrt|cikunir_2_lrt": 5000,
+        "cikunir_1_lrt|bekasi_barat_lrt": 7800,
+        "cikunir_1_lrt|jatimulya_lrt": 9900,
+        "cikunir_1_lrt|harjamukti_lrt": 20000,
+        "cikunir_1_lrt|kampung_rambutan_lrt": 16900,
+        "cikunir_1_lrt|ciracas_lrt": 18300,
+        "cikunir_1_lrt|taman_mini_lrt": 15500,
+        "cikunir_2_lrt|dukuh_atas_lrt": 19000,
+        "cikunir_2_lrt|setiabudi_lrt": 18300,
+        "cikunir_2_lrt|rasuna_said_lrt": 16900,
+        "cikunir_2_lrt|kuningan_lrt": 16200,
+        "cikunir_2_lrt|pancoran_lrt": 14800,
+        "cikunir_2_lrt|cikoko_lrt": 13400,
+        "cikunir_2_lrt|ciliwung_lrt": 12700,
+        "cikunir_2_lrt|cawang_lrt": 12000,
+        "cikunir_2_lrt|halim_lrt": 9900,
+        "cikunir_2_lrt|jatibening_baru_lrt": 7100,
+        "cikunir_2_lrt|cikunir_1_lrt": 5000,
+        "cikunir_2_lrt|bekasi_barat_lrt": 7100,
+        "cikunir_2_lrt|jatimulya_lrt": 9200,
+        "cikunir_2_lrt|harjamukti_lrt": 20000,
+        "cikunir_2_lrt|kampung_rambutan_lrt": 17600,
+        "cikunir_2_lrt|ciracas_lrt": 19000,
+        "cikunir_2_lrt|taman_mini_lrt": 16200,
+        "bekasi_barat_lrt|dukuh_atas_lrt": 20000,
+        "bekasi_barat_lrt|setiabudi_lrt": 20000,
+        "bekasi_barat_lrt|rasuna_said_lrt": 19700,
+        "bekasi_barat_lrt|kuningan_lrt": 19000,
+        "bekasi_barat_lrt|pancoran_lrt": 17600,
+        "bekasi_barat_lrt|cikoko_lrt": 16200,
+        "bekasi_barat_lrt|ciliwung_lrt": 15500,
+        "bekasi_barat_lrt|cawang_lrt": 14800,
+        "bekasi_barat_lrt|halim_lrt": 12000,
+        "bekasi_barat_lrt|jatibening_baru_lrt": 9200,
+        "bekasi_barat_lrt|cikunir_1_lrt": 7800,
+        "bekasi_barat_lrt|cikunir_2_lrt": 7100,
+        "bekasi_barat_lrt|jatimulya_lrt": 6400,
+        "bekasi_barat_lrt|harjamukti_lrt": 20000,
+        "bekasi_barat_lrt|kampung_rambutan_lrt": 20000,
+        "bekasi_barat_lrt|ciracas_lrt": 20000,
+        "bekasi_barat_lrt|taman_mini_lrt": 19000,
+        "jatimulya_lrt|dukuh_atas_lrt": 20000,
+        "jatimulya_lrt|setiabudi_lrt": 20000,
+        "jatimulya_lrt|rasuna_said_lrt": 20000,
+        "jatimulya_lrt|kuningan_lrt": 20000,
+        "jatimulya_lrt|pancoran_lrt": 19700,
+        "jatimulya_lrt|cikoko_lrt": 18300,
+        "jatimulya_lrt|ciliwung_lrt": 17600,
+        "jatimulya_lrt|cawang_lrt": 16900,
+        "jatimulya_lrt|halim_lrt": 14800,
+        "jatimulya_lrt|jatibening_baru_lrt": 12000,
+        "jatimulya_lrt|cikunir_1_lrt": 9900,
+        "jatimulya_lrt|cikunir_2_lrt": 9200,
+        "jatimulya_lrt|bekasi_barat_lrt": 6400,
+        "jatimulya_lrt|harjamukti_lrt": 20000,
+        "jatimulya_lrt|kampung_rambutan_lrt": 20000,
+        "jatimulya_lrt|ciracas_lrt": 20000,
+        "jatimulya_lrt|taman_mini_lrt": 20000,
+        "harjamukti_lrt|dukuh_atas_lrt": 20000,
+        "harjamukti_lrt|setiabudi_lrt": 20000,
+        "harjamukti_lrt|rasuna_said_lrt": 19700,
+        "harjamukti_lrt|kuningan_lrt": 19000,
+        "harjamukti_lrt|pancoran_lrt": 17600,
+        "harjamukti_lrt|cikoko_lrt": 16200,
+        "harjamukti_lrt|ciliwung_lrt": 15500,
+        "harjamukti_lrt|cawang_lrt": 14800,
+        "harjamukti_lrt|halim_lrt": 17600,
+        "harjamukti_lrt|jatibening_baru_lrt": 20000,
+        "harjamukti_lrt|cikunir_1_lrt": 20000,
+        "harjamukti_lrt|cikunir_2_lrt": 20000,
+        "harjamukti_lrt|bekasi_barat_lrt": 20000,
+        "harjamukti_lrt|jatimulya_lrt": 20000,
+        "harjamukti_lrt|kampung_rambutan_lrt": 9200,
+        "harjamukti_lrt|ciracas_lrt": 8500,
+        "harjamukti_lrt|taman_mini_lrt": 10600,
+        "kampung_rambutan_lrt|dukuh_atas_lrt": 16200,
+        "kampung_rambutan_lrt|setiabudi_lrt": 15500,
+        "kampung_rambutan_lrt|rasuna_said_lrt": 14800,
+        "kampung_rambutan_lrt|kuningan_lrt": 14100,
+        "kampung_rambutan_lrt|pancoran_lrt": 12700,
+        "kampung_rambutan_lrt|cikoko_lrt": 11300,
+        "kampung_rambutan_lrt|ciliwung_lrt": 10600,
+        "kampung_rambutan_lrt|cawang_lrt": 9900,
+        "kampung_rambutan_lrt|halim_lrt": 12000,
+        "kampung_rambutan_lrt|jatibening_baru_lrt": 14800,
+        "kampung_rambutan_lrt|cikunir_1_lrt": 16900,
+        "kampung_rambutan_lrt|cikunir_2_lrt": 17600,
+        "kampung_rambutan_lrt|bekasi_barat_lrt": 20000,
+        "kampung_rambutan_lrt|jatimulya_lrt": 20000,
+        "kampung_rambutan_lrt|harjamukti_lrt": 9200,
+        "kampung_rambutan_lrt|ciracas_lrt": 5700,
+        "kampung_rambutan_lrt|taman_mini_lrt": 5700,
+        "ciracas_lrt|dukuh_atas_lrt": 17600,
+        "ciracas_lrt|setiabudi_lrt": 16900,
+        "ciracas_lrt|rasuna_said_lrt": 16200,
+        "ciracas_lrt|kuningan_lrt": 15500,
+        "ciracas_lrt|pancoran_lrt": 13400,
+        "ciracas_lrt|cikoko_lrt": 12000,
+        "ciracas_lrt|ciliwung_lrt": 11300,
+        "ciracas_lrt|cawang_lrt": 11300,
+        "ciracas_lrt|halim_lrt": 13400,
+        "ciracas_lrt|jatibening_baru_lrt": 16200,
+        "ciracas_lrt|cikunir_1_lrt": 18300,
+        "ciracas_lrt|cikunir_2_lrt": 19000,
+        "ciracas_lrt|bekasi_barat_lrt": 20000,
+        "ciracas_lrt|jatimulya_lrt": 20000,
+        "ciracas_lrt|harjamukti_lrt": 8500,
+        "ciracas_lrt|kampung_rambutan_lrt": 5700,
+        "ciracas_lrt|taman_mini_lrt": 7100,
+        "taman_mini_lrt|dukuh_atas_lrt": 14800,
+        "taman_mini_lrt|setiabudi_lrt": 14100,
+        "taman_mini_lrt|rasuna_said_lrt": 13400,
+        "taman_mini_lrt|kuningan_lrt": 12700,
+        "taman_mini_lrt|pancoran_lrt": 11300,
+        "taman_mini_lrt|cikoko_lrt": 9900,
+        "taman_mini_lrt|ciliwung_lrt": 9200,
+        "taman_mini_lrt|cawang_lrt": 8500,
+        "taman_mini_lrt|halim_lrt": 10600,
+        "taman_mini_lrt|jatibening_baru_lrt": 13400,
+        "taman_mini_lrt|cikunir_1_lrt": 15500,
+        "taman_mini_lrt|cikunir_2_lrt": 16200,
+        "taman_mini_lrt|bekasi_barat_lrt": 19000,
+        "taman_mini_lrt|jatimulya_lrt": 20000,
+        "taman_mini_lrt|harjamukti_lrt": 10600,
+        "taman_mini_lrt|kampung_rambutan_lrt": 5700,
+        "taman_mini_lrt|ciracas_lrt": 7100
+      },
+      "biasa": {
+        "dukuh_atas_lrt|setiabudi_lrt": 5000,
+        "dukuh_atas_lrt|rasuna_said_lrt": 5700,
+        "dukuh_atas_lrt|kuningan_lrt": 7100,
+        "dukuh_atas_lrt|pancoran_lrt": 8500,
+        "dukuh_atas_lrt|cikoko_lrt": 9900,
+        "dukuh_atas_lrt|ciliwung_lrt": 10000,
+        "dukuh_atas_lrt|cawang_lrt": 10000,
+        "dukuh_atas_lrt|halim_lrt": 10000,
+        "dukuh_atas_lrt|jatibening_baru_lrt": 10000,
+        "dukuh_atas_lrt|cikunir_1_lrt": 10000,
+        "dukuh_atas_lrt|cikunir_2_lrt": 10000,
+        "dukuh_atas_lrt|bekasi_barat_lrt": 10000,
+        "dukuh_atas_lrt|jatimulya_lrt": 10000,
+        "dukuh_atas_lrt|harjamukti_lrt": 10000,
+        "dukuh_atas_lrt|kampung_rambutan_lrt": 10000,
+        "dukuh_atas_lrt|ciracas_lrt": 10000,
+        "dukuh_atas_lrt|taman_mini_lrt": 10000,
+        "setiabudi_lrt|dukuh_atas_lrt": 5000,
+        "setiabudi_lrt|rasuna_said_lrt": 5000,
+        "setiabudi_lrt|kuningan_lrt": 6400,
+        "setiabudi_lrt|pancoran_lrt": 7800,
+        "setiabudi_lrt|cikoko_lrt": 9200,
+        "setiabudi_lrt|ciliwung_lrt": 9900,
+        "setiabudi_lrt|cawang_lrt": 10000,
+        "setiabudi_lrt|halim_lrt": 10000,
+        "setiabudi_lrt|jatibening_baru_lrt": 10000,
+        "setiabudi_lrt|cikunir_1_lrt": 10000,
+        "setiabudi_lrt|cikunir_2_lrt": 10000,
+        "setiabudi_lrt|bekasi_barat_lrt": 10000,
+        "setiabudi_lrt|jatimulya_lrt": 10000,
+        "setiabudi_lrt|harjamukti_lrt": 10000,
+        "setiabudi_lrt|kampung_rambutan_lrt": 10000,
+        "setiabudi_lrt|ciracas_lrt": 10000,
+        "setiabudi_lrt|taman_mini_lrt": 10000,
+        "rasuna_said_lrt|dukuh_atas_lrt": 5700,
+        "rasuna_said_lrt|setiabudi_lrt": 5000,
+        "rasuna_said_lrt|kuningan_lrt": 5000,
+        "rasuna_said_lrt|pancoran_lrt": 6400,
+        "rasuna_said_lrt|cikoko_lrt": 7800,
+        "rasuna_said_lrt|ciliwung_lrt": 8500,
+        "rasuna_said_lrt|cawang_lrt": 9200,
+        "rasuna_said_lrt|halim_lrt": 10000,
+        "rasuna_said_lrt|jatibening_baru_lrt": 10000,
+        "rasuna_said_lrt|cikunir_1_lrt": 10000,
+        "rasuna_said_lrt|cikunir_2_lrt": 10000,
+        "rasuna_said_lrt|bekasi_barat_lrt": 10000,
+        "rasuna_said_lrt|jatimulya_lrt": 10000,
+        "rasuna_said_lrt|harjamukti_lrt": 10000,
+        "rasuna_said_lrt|kampung_rambutan_lrt": 10000,
+        "rasuna_said_lrt|ciracas_lrt": 10000,
+        "rasuna_said_lrt|taman_mini_lrt": 10000,
+        "kuningan_lrt|dukuh_atas_lrt": 7100,
+        "kuningan_lrt|setiabudi_lrt": 6400,
+        "kuningan_lrt|rasuna_said_lrt": 5000,
+        "kuningan_lrt|pancoran_lrt": 5700,
+        "kuningan_lrt|cikoko_lrt": 7100,
+        "kuningan_lrt|ciliwung_lrt": 7800,
+        "kuningan_lrt|cawang_lrt": 8500,
+        "kuningan_lrt|halim_lrt": 10000,
+        "kuningan_lrt|jatibening_baru_lrt": 10000,
+        "kuningan_lrt|cikunir_1_lrt": 10000,
+        "kuningan_lrt|cikunir_2_lrt": 10000,
+        "kuningan_lrt|bekasi_barat_lrt": 10000,
+        "kuningan_lrt|jatimulya_lrt": 10000,
+        "kuningan_lrt|harjamukti_lrt": 10000,
+        "kuningan_lrt|kampung_rambutan_lrt": 10000,
+        "kuningan_lrt|ciracas_lrt": 10000,
+        "kuningan_lrt|taman_mini_lrt": 10000,
+        "pancoran_lrt|dukuh_atas_lrt": 8500,
+        "pancoran_lrt|setiabudi_lrt": 7800,
+        "pancoran_lrt|rasuna_said_lrt": 6400,
+        "pancoran_lrt|kuningan_lrt": 5700,
+        "pancoran_lrt|cikoko_lrt": 5700,
+        "pancoran_lrt|ciliwung_lrt": 6400,
+        "pancoran_lrt|cawang_lrt": 7100,
+        "pancoran_lrt|halim_lrt": 9200,
+        "pancoran_lrt|jatibening_baru_lrt": 10000,
+        "pancoran_lrt|cikunir_1_lrt": 10000,
+        "pancoran_lrt|cikunir_2_lrt": 10000,
+        "pancoran_lrt|bekasi_barat_lrt": 10000,
+        "pancoran_lrt|jatimulya_lrt": 10000,
+        "pancoran_lrt|harjamukti_lrt": 10000,
+        "pancoran_lrt|kampung_rambutan_lrt": 10000,
+        "pancoran_lrt|ciracas_lrt": 10000,
+        "pancoran_lrt|taman_mini_lrt": 10000,
+        "cikoko_lrt|dukuh_atas_lrt": 9900,
+        "cikoko_lrt|setiabudi_lrt": 9200,
+        "cikoko_lrt|rasuna_said_lrt": 7800,
+        "cikoko_lrt|kuningan_lrt": 7100,
+        "cikoko_lrt|pancoran_lrt": 5700,
+        "cikoko_lrt|ciliwung_lrt": 5000,
+        "cikoko_lrt|cawang_lrt": 5700,
+        "cikoko_lrt|halim_lrt": 7800,
+        "cikoko_lrt|jatibening_baru_lrt": 10000,
+        "cikoko_lrt|cikunir_1_lrt": 10000,
+        "cikoko_lrt|cikunir_2_lrt": 10000,
+        "cikoko_lrt|bekasi_barat_lrt": 10000,
+        "cikoko_lrt|jatimulya_lrt": 10000,
+        "cikoko_lrt|harjamukti_lrt": 10000,
+        "cikoko_lrt|kampung_rambutan_lrt": 10000,
+        "cikoko_lrt|ciracas_lrt": 10000,
+        "cikoko_lrt|taman_mini_lrt": 9900,
+        "ciliwung_lrt|dukuh_atas_lrt": 10000,
+        "ciliwung_lrt|setiabudi_lrt": 9900,
+        "ciliwung_lrt|rasuna_said_lrt": 8500,
+        "ciliwung_lrt|kuningan_lrt": 7800,
+        "ciliwung_lrt|pancoran_lrt": 6400,
+        "ciliwung_lrt|cikoko_lrt": 5000,
+        "ciliwung_lrt|cawang_lrt": 5000,
+        "ciliwung_lrt|halim_lrt": 7100,
+        "ciliwung_lrt|jatibening_baru_lrt": 9900,
+        "ciliwung_lrt|cikunir_1_lrt": 10000,
+        "ciliwung_lrt|cikunir_2_lrt": 10000,
+        "ciliwung_lrt|bekasi_barat_lrt": 10000,
+        "ciliwung_lrt|jatimulya_lrt": 10000,
+        "ciliwung_lrt|harjamukti_lrt": 10000,
+        "ciliwung_lrt|kampung_rambutan_lrt": 10000,
+        "ciliwung_lrt|ciracas_lrt": 10000,
+        "ciliwung_lrt|taman_mini_lrt": 9200,
+        "cawang_lrt|dukuh_atas_lrt": 10000,
+        "cawang_lrt|setiabudi_lrt": 10000,
+        "cawang_lrt|rasuna_said_lrt": 9200,
+        "cawang_lrt|kuningan_lrt": 8500,
+        "cawang_lrt|pancoran_lrt": 7100,
+        "cawang_lrt|cikoko_lrt": 5700,
+        "cawang_lrt|ciliwung_lrt": 5000,
+        "cawang_lrt|halim_lrt": 7100,
+        "cawang_lrt|jatibening_baru_lrt": 9200,
+        "cawang_lrt|cikunir_1_lrt": 10000,
+        "cawang_lrt|cikunir_2_lrt": 10000,
+        "cawang_lrt|bekasi_barat_lrt": 10000,
+        "cawang_lrt|jatimulya_lrt": 10000,
+        "cawang_lrt|harjamukti_lrt": 10000,
+        "cawang_lrt|kampung_rambutan_lrt": 9900,
+        "cawang_lrt|ciracas_lrt": 10000,
+        "cawang_lrt|taman_mini_lrt": 8500,
+        "halim_lrt|dukuh_atas_lrt": 10000,
+        "halim_lrt|setiabudi_lrt": 10000,
+        "halim_lrt|rasuna_said_lrt": 10000,
+        "halim_lrt|kuningan_lrt": 10000,
+        "halim_lrt|pancoran_lrt": 9200,
+        "halim_lrt|cikoko_lrt": 7800,
+        "halim_lrt|ciliwung_lrt": 7100,
+        "halim_lrt|cawang_lrt": 7100,
+        "halim_lrt|jatibening_baru_lrt": 7100,
+        "halim_lrt|cikunir_1_lrt": 9200,
+        "halim_lrt|cikunir_2_lrt": 9900,
+        "halim_lrt|bekasi_barat_lrt": 10000,
+        "halim_lrt|jatimulya_lrt": 10000,
+        "halim_lrt|harjamukti_lrt": 10000,
+        "halim_lrt|kampung_rambutan_lrt": 10000,
+        "halim_lrt|ciracas_lrt": 10000,
+        "halim_lrt|taman_mini_lrt": 10000,
+        "jatibening_baru_lrt|dukuh_atas_lrt": 10000,
+        "jatibening_baru_lrt|setiabudi_lrt": 10000,
+        "jatibening_baru_lrt|rasuna_said_lrt": 10000,
+        "jatibening_baru_lrt|kuningan_lrt": 10000,
+        "jatibening_baru_lrt|pancoran_lrt": 10000,
+        "jatibening_baru_lrt|cikoko_lrt": 10000,
+        "jatibening_baru_lrt|ciliwung_lrt": 9900,
+        "jatibening_baru_lrt|cawang_lrt": 9200,
+        "jatibening_baru_lrt|halim_lrt": 7100,
+        "jatibening_baru_lrt|cikunir_1_lrt": 6400,
+        "jatibening_baru_lrt|cikunir_2_lrt": 7100,
+        "jatibening_baru_lrt|bekasi_barat_lrt": 9200,
+        "jatibening_baru_lrt|jatimulya_lrt": 10000,
+        "jatibening_baru_lrt|harjamukti_lrt": 10000,
+        "jatibening_baru_lrt|kampung_rambutan_lrt": 10000,
+        "jatibening_baru_lrt|ciracas_lrt": 10000,
+        "jatibening_baru_lrt|taman_mini_lrt": 10000,
+        "cikunir_1_lrt|dukuh_atas_lrt": 10000,
+        "cikunir_1_lrt|setiabudi_lrt": 10000,
+        "cikunir_1_lrt|rasuna_said_lrt": 10000,
+        "cikunir_1_lrt|kuningan_lrt": 10000,
+        "cikunir_1_lrt|pancoran_lrt": 10000,
+        "cikunir_1_lrt|cikoko_lrt": 10000,
+        "cikunir_1_lrt|ciliwung_lrt": 10000,
+        "cikunir_1_lrt|cawang_lrt": 10000,
+        "cikunir_1_lrt|halim_lrt": 9200,
+        "cikunir_1_lrt|jatibening_baru_lrt": 6400,
+        "cikunir_1_lrt|cikunir_2_lrt": 5000,
+        "cikunir_1_lrt|bekasi_barat_lrt": 7800,
+        "cikunir_1_lrt|jatimulya_lrt": 9900,
+        "cikunir_1_lrt|harjamukti_lrt": 10000,
+        "cikunir_1_lrt|kampung_rambutan_lrt": 10000,
+        "cikunir_1_lrt|ciracas_lrt": 10000,
+        "cikunir_1_lrt|taman_mini_lrt": 10000,
+        "cikunir_2_lrt|dukuh_atas_lrt": 10000,
+        "cikunir_2_lrt|setiabudi_lrt": 10000,
+        "cikunir_2_lrt|rasuna_said_lrt": 10000,
+        "cikunir_2_lrt|kuningan_lrt": 10000,
+        "cikunir_2_lrt|pancoran_lrt": 10000,
+        "cikunir_2_lrt|cikoko_lrt": 10000,
+        "cikunir_2_lrt|ciliwung_lrt": 10000,
+        "cikunir_2_lrt|cawang_lrt": 10000,
+        "cikunir_2_lrt|halim_lrt": 9900,
+        "cikunir_2_lrt|jatibening_baru_lrt": 7100,
+        "cikunir_2_lrt|cikunir_1_lrt": 5000,
+        "cikunir_2_lrt|bekasi_barat_lrt": 7100,
+        "cikunir_2_lrt|jatimulya_lrt": 9200,
+        "cikunir_2_lrt|harjamukti_lrt": 10000,
+        "cikunir_2_lrt|kampung_rambutan_lrt": 10000,
+        "cikunir_2_lrt|ciracas_lrt": 10000,
+        "cikunir_2_lrt|taman_mini_lrt": 10000,
+        "bekasi_barat_lrt|dukuh_atas_lrt": 10000,
+        "bekasi_barat_lrt|setiabudi_lrt": 10000,
+        "bekasi_barat_lrt|rasuna_said_lrt": 10000,
+        "bekasi_barat_lrt|kuningan_lrt": 10000,
+        "bekasi_barat_lrt|pancoran_lrt": 10000,
+        "bekasi_barat_lrt|cikoko_lrt": 10000,
+        "bekasi_barat_lrt|ciliwung_lrt": 10000,
+        "bekasi_barat_lrt|cawang_lrt": 10000,
+        "bekasi_barat_lrt|halim_lrt": 10000,
+        "bekasi_barat_lrt|jatibening_baru_lrt": 9200,
+        "bekasi_barat_lrt|cikunir_1_lrt": 7800,
+        "bekasi_barat_lrt|cikunir_2_lrt": 7100,
+        "bekasi_barat_lrt|jatimulya_lrt": 6400,
+        "bekasi_barat_lrt|harjamukti_lrt": 10000,
+        "bekasi_barat_lrt|kampung_rambutan_lrt": 10000,
+        "bekasi_barat_lrt|ciracas_lrt": 10000,
+        "bekasi_barat_lrt|taman_mini_lrt": 10000,
+        "jatimulya_lrt|dukuh_atas_lrt": 10000,
+        "jatimulya_lrt|setiabudi_lrt": 10000,
+        "jatimulya_lrt|rasuna_said_lrt": 10000,
+        "jatimulya_lrt|kuningan_lrt": 10000,
+        "jatimulya_lrt|pancoran_lrt": 10000,
+        "jatimulya_lrt|cikoko_lrt": 10000,
+        "jatimulya_lrt|ciliwung_lrt": 10000,
+        "jatimulya_lrt|cawang_lrt": 10000,
+        "jatimulya_lrt|halim_lrt": 10000,
+        "jatimulya_lrt|jatibening_baru_lrt": 10000,
+        "jatimulya_lrt|cikunir_1_lrt": 9900,
+        "jatimulya_lrt|cikunir_2_lrt": 9200,
+        "jatimulya_lrt|bekasi_barat_lrt": 6400,
+        "jatimulya_lrt|harjamukti_lrt": 10000,
+        "jatimulya_lrt|kampung_rambutan_lrt": 10000,
+        "jatimulya_lrt|ciracas_lrt": 10000,
+        "jatimulya_lrt|taman_mini_lrt": 10000,
+        "harjamukti_lrt|dukuh_atas_lrt": 10000,
+        "harjamukti_lrt|setiabudi_lrt": 10000,
+        "harjamukti_lrt|rasuna_said_lrt": 10000,
+        "harjamukti_lrt|kuningan_lrt": 10000,
+        "harjamukti_lrt|pancoran_lrt": 10000,
+        "harjamukti_lrt|cikoko_lrt": 10000,
+        "harjamukti_lrt|ciliwung_lrt": 10000,
+        "harjamukti_lrt|cawang_lrt": 10000,
+        "harjamukti_lrt|halim_lrt": 10000,
+        "harjamukti_lrt|jatibening_baru_lrt": 10000,
+        "harjamukti_lrt|cikunir_1_lrt": 10000,
+        "harjamukti_lrt|cikunir_2_lrt": 10000,
+        "harjamukti_lrt|bekasi_barat_lrt": 10000,
+        "harjamukti_lrt|jatimulya_lrt": 10000,
+        "harjamukti_lrt|kampung_rambutan_lrt": 9200,
+        "harjamukti_lrt|ciracas_lrt": 8500,
+        "harjamukti_lrt|taman_mini_lrt": 10000,
+        "kampung_rambutan_lrt|dukuh_atas_lrt": 10000,
+        "kampung_rambutan_lrt|setiabudi_lrt": 10000,
+        "kampung_rambutan_lrt|rasuna_said_lrt": 10000,
+        "kampung_rambutan_lrt|kuningan_lrt": 10000,
+        "kampung_rambutan_lrt|pancoran_lrt": 10000,
+        "kampung_rambutan_lrt|cikoko_lrt": 10000,
+        "kampung_rambutan_lrt|ciliwung_lrt": 10000,
+        "kampung_rambutan_lrt|cawang_lrt": 9900,
+        "kampung_rambutan_lrt|halim_lrt": 10000,
+        "kampung_rambutan_lrt|jatibening_baru_lrt": 10000,
+        "kampung_rambutan_lrt|cikunir_1_lrt": 10000,
+        "kampung_rambutan_lrt|cikunir_2_lrt": 10000,
+        "kampung_rambutan_lrt|bekasi_barat_lrt": 10000,
+        "kampung_rambutan_lrt|jatimulya_lrt": 10000,
+        "kampung_rambutan_lrt|harjamukti_lrt": 9200,
+        "kampung_rambutan_lrt|ciracas_lrt": 5700,
+        "kampung_rambutan_lrt|taman_mini_lrt": 5700,
+        "ciracas_lrt|dukuh_atas_lrt": 10000,
+        "ciracas_lrt|setiabudi_lrt": 10000,
+        "ciracas_lrt|rasuna_said_lrt": 10000,
+        "ciracas_lrt|kuningan_lrt": 10000,
+        "ciracas_lrt|pancoran_lrt": 10000,
+        "ciracas_lrt|cikoko_lrt": 10000,
+        "ciracas_lrt|ciliwung_lrt": 10000,
+        "ciracas_lrt|cawang_lrt": 10000,
+        "ciracas_lrt|halim_lrt": 10000,
+        "ciracas_lrt|jatibening_baru_lrt": 10000,
+        "ciracas_lrt|cikunir_1_lrt": 10000,
+        "ciracas_lrt|cikunir_2_lrt": 10000,
+        "ciracas_lrt|bekasi_barat_lrt": 10000,
+        "ciracas_lrt|jatimulya_lrt": 10000,
+        "ciracas_lrt|harjamukti_lrt": 8500,
+        "ciracas_lrt|kampung_rambutan_lrt": 5700,
+        "ciracas_lrt|taman_mini_lrt": 7100,
+        "taman_mini_lrt|dukuh_atas_lrt": 10000,
+        "taman_mini_lrt|setiabudi_lrt": 10000,
+        "taman_mini_lrt|rasuna_said_lrt": 10000,
+        "taman_mini_lrt|kuningan_lrt": 10000,
+        "taman_mini_lrt|pancoran_lrt": 10000,
+        "taman_mini_lrt|cikoko_lrt": 9900,
+        "taman_mini_lrt|ciliwung_lrt": 9200,
+        "taman_mini_lrt|cawang_lrt": 8500,
+        "taman_mini_lrt|halim_lrt": 10000,
+        "taman_mini_lrt|jatibening_baru_lrt": 10000,
+        "taman_mini_lrt|cikunir_1_lrt": 10000,
+        "taman_mini_lrt|cikunir_2_lrt": 10000,
+        "taman_mini_lrt|bekasi_barat_lrt": 10000,
+        "taman_mini_lrt|jatimulya_lrt": 10000,
+        "taman_mini_lrt|harjamukti_lrt": 10000,
+        "taman_mini_lrt|kampung_rambutan_lrt": 5700,
+        "taman_mini_lrt|ciracas_lrt": 7100
+      }
+    },
+    "LRT_JAKARTA": 5000,
+    "TJ": 3500,
+    "TJ_PAGI": 2000,
+    "JAM_TJ_PAGI": [
+      5,
+      7
+    ],
+    "JAM_SIBUK_LRT": [
+      [
+        6,
+        9
+      ],
+      [
+        16,
+        20
+      ]
+    ]
+  },
   "jalur": [
     {
       "asal": "jakarta_kota",
@@ -393,7 +1388,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.15,
-      "waktu_dasar_menit": 2.1,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -402,7 +1397,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.16,
-      "waktu_dasar_menit": 2.1,
+      "waktu_dasar_menit": 2.8,
       "tingkat_tangga": 0
     },
     {
@@ -411,7 +1406,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.36,
-      "waktu_dasar_menit": 2.4,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -420,7 +1415,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 0.83,
-      "waktu_dasar_menit": 1.7,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -429,7 +1424,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 2.42,
-      "waktu_dasar_menit": 3.8,
+      "waktu_dasar_menit": 4.8,
       "tingkat_tangga": 0
     },
     {
@@ -438,7 +1433,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.91,
-      "waktu_dasar_menit": 3.1,
+      "waktu_dasar_menit": 1.5,
       "tingkat_tangga": 0
     },
     {
@@ -447,7 +1442,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.81,
-      "waktu_dasar_menit": 3.0,
+      "waktu_dasar_menit": 3.1,
       "tingkat_tangga": 0
     },
     {
@@ -456,7 +1451,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 2.28,
-      "waktu_dasar_menit": 3.6,
+      "waktu_dasar_menit": 3.0,
       "tingkat_tangga": 0
     },
     {
@@ -465,7 +1460,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.96,
-      "waktu_dasar_menit": 3.2,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -474,7 +1469,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.7,
-      "waktu_dasar_menit": 2.9,
+      "waktu_dasar_menit": 1.5,
       "tingkat_tangga": 0
     },
     {
@@ -483,7 +1478,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.04,
-      "waktu_dasar_menit": 2.0,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -492,7 +1487,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 2.7,
-      "waktu_dasar_menit": 4.2,
+      "waktu_dasar_menit": 3.1,
       "tingkat_tangga": 0
     },
     {
@@ -501,7 +1496,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 3.17,
-      "waktu_dasar_menit": 4.8,
+      "waktu_dasar_menit": 4.0,
       "tingkat_tangga": 0
     },
     {
@@ -510,7 +1505,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 2.83,
-      "waktu_dasar_menit": 4.4,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -519,7 +1514,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.13,
-      "waktu_dasar_menit": 2.1,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -528,7 +1523,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 2.65,
-      "waktu_dasar_menit": 4.1,
+      "waktu_dasar_menit": 3.0,
       "tingkat_tangga": 0
     },
     {
@@ -537,7 +1532,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.08,
-      "waktu_dasar_menit": 2.0,
+      "waktu_dasar_menit": 2.4,
       "tingkat_tangga": 0
     },
     {
@@ -546,7 +1541,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 3.04,
-      "waktu_dasar_menit": 4.7,
+      "waktu_dasar_menit": 2.8,
       "tingkat_tangga": 0
     },
     {
@@ -555,7 +1550,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 1.8,
-      "waktu_dasar_menit": 3.0,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -564,7 +1559,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 5.78,
-      "waktu_dasar_menit": 8.3,
+      "waktu_dasar_menit": 3.9,
       "tingkat_tangga": 0
     },
     {
@@ -573,7 +1568,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 5.61,
-      "waktu_dasar_menit": 8.1,
+      "waktu_dasar_menit": 4.1,
       "tingkat_tangga": 0
     },
     {
@@ -582,7 +1577,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 4.73,
-      "waktu_dasar_menit": 6.9,
+      "waktu_dasar_menit": 4.3,
       "tingkat_tangga": 0
     },
     {
@@ -591,7 +1586,7 @@
       "line": "KRL_BOGOR",
       "moda": "KRL",
       "jarak_km": 8.02,
-      "waktu_dasar_menit": 11.3,
+      "waktu_dasar_menit": 7.5,
       "tingkat_tangga": 0
     },
     {
@@ -600,7 +1595,7 @@
       "line": "KRL_NAMBO",
       "moda": "KRL",
       "jarak_km": 3.1,
-      "waktu_dasar_menit": 4.7,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -609,7 +1604,7 @@
       "line": "KRL_NAMBO",
       "moda": "KRL",
       "jarak_km": 3.52,
-      "waktu_dasar_menit": 5.3,
+      "waktu_dasar_menit": 5.8,
       "tingkat_tangga": 0
     },
     {
@@ -618,7 +1613,7 @@
       "line": "KRL_NAMBO",
       "moda": "KRL",
       "jarak_km": 6.66,
-      "waktu_dasar_menit": 9.5,
+      "waktu_dasar_menit": 10.6,
       "tingkat_tangga": 0
     },
     {
@@ -627,7 +1622,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 4.2,
-      "waktu_dasar_menit": 6.2,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -636,7 +1631,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 3.44,
-      "waktu_dasar_menit": 5.2,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -645,7 +1640,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 3.5,
-      "waktu_dasar_menit": 5.3,
+      "waktu_dasar_menit": 5.2,
       "tingkat_tangga": 0
     },
     {
@@ -654,7 +1649,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 4.9,
-      "waktu_dasar_menit": 7.1,
+      "waktu_dasar_menit": 5.1,
       "tingkat_tangga": 0
     },
     {
@@ -663,7 +1658,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 2.74,
-      "waktu_dasar_menit": 4.3,
+      "waktu_dasar_menit": 3.6,
       "tingkat_tangga": 0
     },
     {
@@ -672,7 +1667,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 2.76,
-      "waktu_dasar_menit": 4.3,
+      "waktu_dasar_menit": 3.6,
       "tingkat_tangga": 0
     },
     {
@@ -681,7 +1676,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 3.46,
-      "waktu_dasar_menit": 5.2,
+      "waktu_dasar_menit": 4.1,
       "tingkat_tangga": 0
     },
     {
@@ -690,7 +1685,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 1.54,
-      "waktu_dasar_menit": 2.7,
+      "waktu_dasar_menit": 5.3,
       "tingkat_tangga": 0
     },
     {
@@ -699,7 +1694,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 2.13,
-      "waktu_dasar_menit": 3.4,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -708,7 +1703,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 2.96,
-      "waktu_dasar_menit": 4.5,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -717,7 +1712,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 3.61,
-      "waktu_dasar_menit": 5.4,
+      "waktu_dasar_menit": 4.1,
       "tingkat_tangga": 0
     },
     {
@@ -726,7 +1721,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 1.35,
-      "waktu_dasar_menit": 2.4,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 0
     },
     {
@@ -735,7 +1730,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 1.26,
-      "waktu_dasar_menit": 2.3,
+      "waktu_dasar_menit": 3.4,
       "tingkat_tangga": 0
     },
     {
@@ -753,7 +1748,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 2.73,
-      "waktu_dasar_menit": 4.2,
+      "waktu_dasar_menit": 6.1,
       "tingkat_tangga": 0
     },
     {
@@ -762,7 +1757,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 3.83,
-      "waktu_dasar_menit": 5.7,
+      "waktu_dasar_menit": 8.0,
       "tingkat_tangga": 0
     },
     {
@@ -771,7 +1766,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 1.32,
-      "waktu_dasar_menit": 2.4,
+      "waktu_dasar_menit": 4.2,
       "tingkat_tangga": 0
     },
     {
@@ -780,7 +1775,7 @@
       "line": "KRL_CIKARANG",
       "moda": "KRL",
       "jarak_km": 3.75,
-      "waktu_dasar_menit": 5.6,
+      "waktu_dasar_menit": 9.0,
       "tingkat_tangga": 0
     },
     {
@@ -789,7 +1784,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 1.23,
-      "waktu_dasar_menit": 2.2,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -798,7 +1793,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 2.07,
-      "waktu_dasar_menit": 3.4,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -807,7 +1802,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 1.18,
-      "waktu_dasar_menit": 2.2,
+      "waktu_dasar_menit": 1.0,
       "tingkat_tangga": 0
     },
     {
@@ -816,7 +1811,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 1.64,
-      "waktu_dasar_menit": 2.8,
+      "waktu_dasar_menit": 6.9,
       "tingkat_tangga": 0
     },
     {
@@ -825,7 +1820,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 1.64,
-      "waktu_dasar_menit": 2.8,
+      "waktu_dasar_menit": 4.1,
       "tingkat_tangga": 0
     },
     {
@@ -834,7 +1829,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 2.15,
-      "waktu_dasar_menit": 3.5,
+      "waktu_dasar_menit": 4.0,
       "tingkat_tangga": 0
     },
     {
@@ -843,7 +1838,7 @@
       "line": "KRL_SENEN",
       "moda": "KRL",
       "jarak_km": 1.86,
-      "waktu_dasar_menit": 3.1,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -852,7 +1847,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 3.37,
-      "waktu_dasar_menit": 5.1,
+      "waktu_dasar_menit": 6,
       "tingkat_tangga": 0
     },
     {
@@ -861,7 +1856,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 4.08,
-      "waktu_dasar_menit": 6.0,
+      "waktu_dasar_menit": 6,
       "tingkat_tangga": 0
     },
     {
@@ -870,7 +1865,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 6.79,
-      "waktu_dasar_menit": 9.7,
+      "waktu_dasar_menit": 8,
       "tingkat_tangga": 0
     },
     {
@@ -879,7 +1874,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 2.43,
-      "waktu_dasar_menit": 3.8,
+      "waktu_dasar_menit": 3.2,
       "tingkat_tangga": 0
     },
     {
@@ -888,7 +1883,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 2.29,
-      "waktu_dasar_menit": 3.7,
+      "waktu_dasar_menit": 2.8,
       "tingkat_tangga": 0
     },
     {
@@ -897,7 +1892,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 5.05,
-      "waktu_dasar_menit": 7.3,
+      "waktu_dasar_menit": 5.9,
       "tingkat_tangga": 0
     },
     {
@@ -906,7 +1901,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 1.47,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 3.1,
       "tingkat_tangga": 0
     },
     {
@@ -915,7 +1910,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 3.02,
-      "waktu_dasar_menit": 4.6,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -924,7 +1919,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 2.88,
-      "waktu_dasar_menit": 4.4,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 0
     },
     {
@@ -933,7 +1928,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 1.67,
-      "waktu_dasar_menit": 2.8,
+      "waktu_dasar_menit": 2.1,
       "tingkat_tangga": 0
     },
     {
@@ -942,7 +1937,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 4.7,
-      "waktu_dasar_menit": 6.9,
+      "waktu_dasar_menit": 4.4,
       "tingkat_tangga": 0
     },
     {
@@ -951,7 +1946,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 7.56,
-      "waktu_dasar_menit": 10.7,
+      "waktu_dasar_menit": 8.3,
       "tingkat_tangga": 0
     },
     {
@@ -960,7 +1955,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 2.94,
-      "waktu_dasar_menit": 4.5,
+      "waktu_dasar_menit": 3.6,
       "tingkat_tangga": 0
     },
     {
@@ -969,7 +1964,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 4.05,
-      "waktu_dasar_menit": 6.0,
+      "waktu_dasar_menit": 5,
       "tingkat_tangga": 0
     },
     {
@@ -978,7 +1973,7 @@
       "line": "KRL_RANGKAS",
       "moda": "KRL",
       "jarak_km": 3.43,
-      "waktu_dasar_menit": 5.2,
+      "waktu_dasar_menit": 4.0,
       "tingkat_tangga": 0
     },
     {
@@ -987,7 +1982,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 1.74,
-      "waktu_dasar_menit": 2.9,
+      "waktu_dasar_menit": 3,
       "tingkat_tangga": 0
     },
     {
@@ -996,7 +1991,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 2.14,
-      "waktu_dasar_menit": 3.5,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1005,7 +2000,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 1.93,
-      "waktu_dasar_menit": 3.2,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1014,7 +2009,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 2.54,
-      "waktu_dasar_menit": 4.0,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1023,7 +2018,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 1.69,
-      "waktu_dasar_menit": 2.9,
+      "waktu_dasar_menit": 3.0,
       "tingkat_tangga": 0
     },
     {
@@ -1032,7 +2027,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 2.4,
-      "waktu_dasar_menit": 3.8,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 0
     },
     {
@@ -1041,7 +2036,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 2.89,
-      "waktu_dasar_menit": 4.5,
+      "waktu_dasar_menit": 3,
       "tingkat_tangga": 0
     },
     {
@@ -1050,7 +2045,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 1.94,
-      "waktu_dasar_menit": 3.2,
+      "waktu_dasar_menit": 2.5,
       "tingkat_tangga": 0
     },
     {
@@ -1059,7 +2054,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 2.42,
-      "waktu_dasar_menit": 3.8,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 0
     },
     {
@@ -1068,7 +2063,7 @@
       "line": "KRL_TANGERANG",
       "moda": "KRL",
       "jarak_km": 1.76,
-      "waktu_dasar_menit": 2.9,
+      "waktu_dasar_menit": 3,
       "tingkat_tangga": 0
     },
     {
@@ -1077,7 +2072,7 @@
       "line": "KRL_PRIOK",
       "moda": "KRL",
       "jarak_km": 1.83,
-      "waktu_dasar_menit": 3.0,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -1095,7 +2090,7 @@
       "line": "KRL_PRIOK",
       "moda": "KRL",
       "jarak_km": 2.12,
-      "waktu_dasar_menit": 3.4,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 0
     },
     {
@@ -1104,7 +2099,7 @@
       "line": "KRL_PRIOK",
       "moda": "KRL",
       "jarak_km": 2.92,
-      "waktu_dasar_menit": 4.5,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -1113,7 +2108,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 2.13,
-      "waktu_dasar_menit": 3.7,
+      "waktu_dasar_menit": 2.8,
       "tingkat_tangga": 0
     },
     {
@@ -1122,7 +2117,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.79,
-      "waktu_dasar_menit": 3.2,
+      "waktu_dasar_menit": 3.3,
       "tingkat_tangga": 0
     },
     {
@@ -1131,7 +2126,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.41,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 2.2,
       "tingkat_tangga": 0
     },
     {
@@ -1140,7 +2135,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.32,
-      "waktu_dasar_menit": 2.5,
+      "waktu_dasar_menit": 2.3,
       "tingkat_tangga": 0
     },
     {
@@ -1149,7 +2144,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.37,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 2.5,
       "tingkat_tangga": 0
     },
     {
@@ -1158,7 +2153,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 0.69,
-      "waktu_dasar_menit": 1.5,
+      "waktu_dasar_menit": 2.2,
       "tingkat_tangga": 0
     },
     {
@@ -1167,7 +2162,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.53,
-      "waktu_dasar_menit": 2.8,
+      "waktu_dasar_menit": 2.5,
       "tingkat_tangga": 0
     },
     {
@@ -1176,7 +2171,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 0.9,
-      "waktu_dasar_menit": 1.8,
+      "waktu_dasar_menit": 1.9,
       "tingkat_tangga": 0
     },
     {
@@ -1185,7 +2180,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.43,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 2.4,
       "tingkat_tangga": 0
     },
     {
@@ -1194,7 +2189,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 0.85,
-      "waktu_dasar_menit": 1.8,
+      "waktu_dasar_menit": 2.0,
       "tingkat_tangga": 0
     },
     {
@@ -1203,7 +2198,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.01,
-      "waktu_dasar_menit": 2.0,
+      "waktu_dasar_menit": 2.1,
       "tingkat_tangga": 0
     },
     {
@@ -1212,7 +2207,7 @@
       "line": "MRT_NS",
       "moda": "MRT",
       "jarak_km": 1.12,
-      "waktu_dasar_menit": 2.2,
+      "waktu_dasar_menit": 2.8,
       "tingkat_tangga": 0
     },
     {
@@ -1221,7 +2216,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 0.8,
-      "waktu_dasar_menit": 1.6,
+      "waktu_dasar_menit": 3.0,
       "tingkat_tangga": 0
     },
     {
@@ -1230,7 +2225,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 1.53,
-      "waktu_dasar_menit": 2.5,
+      "waktu_dasar_menit": 3.4,
       "tingkat_tangga": 0
     },
     {
@@ -1239,7 +2234,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 0.89,
-      "waktu_dasar_menit": 1.7,
+      "waktu_dasar_menit": 2.7,
       "tingkat_tangga": 0
     },
     {
@@ -1248,7 +2243,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 1.76,
-      "waktu_dasar_menit": 2.8,
+      "waktu_dasar_menit": 3.6,
       "tingkat_tangga": 0
     },
     {
@@ -1257,7 +2252,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 2.27,
-      "waktu_dasar_menit": 3.5,
+      "waktu_dasar_menit": 4.0,
       "tingkat_tangga": 0
     },
     {
@@ -1266,7 +2261,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 0.84,
-      "waktu_dasar_menit": 1.6,
+      "waktu_dasar_menit": 2.0,
       "tingkat_tangga": 0
     },
     {
@@ -1275,7 +2270,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 0.94,
-      "waktu_dasar_menit": 1.8,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -1284,7 +2279,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 5.86,
-      "waktu_dasar_menit": 8.3,
+      "waktu_dasar_menit": 7.6,
       "tingkat_tangga": 0
     },
     {
@@ -1293,7 +2288,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 2.09,
-      "waktu_dasar_menit": 3.3,
+      "waktu_dasar_menit": 4.4,
       "tingkat_tangga": 0
     },
     {
@@ -1302,7 +2297,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 1.77,
-      "waktu_dasar_menit": 2.9,
+      "waktu_dasar_menit": 3.1,
       "tingkat_tangga": 0
     },
     {
@@ -1311,7 +2306,7 @@
       "line": "LRT_CIBUBUR",
       "moda": "LRT",
       "jarak_km": 6.23,
-      "waktu_dasar_menit": 8.8,
+      "waktu_dasar_menit": 7,
       "tingkat_tangga": 0
     },
     {
@@ -1320,7 +2315,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 0.8,
-      "waktu_dasar_menit": 1.6,
+      "waktu_dasar_menit": 3,
       "tingkat_tangga": 0
     },
     {
@@ -1329,7 +2324,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 1.53,
-      "waktu_dasar_menit": 2.5,
+      "waktu_dasar_menit": 3.1,
       "tingkat_tangga": 0
     },
     {
@@ -1338,7 +2333,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 0.89,
-      "waktu_dasar_menit": 1.7,
+      "waktu_dasar_menit": 2.5,
       "tingkat_tangga": 0
     },
     {
@@ -1347,7 +2342,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 1.76,
-      "waktu_dasar_menit": 2.8,
+      "waktu_dasar_menit": 5.4,
       "tingkat_tangga": 0
     },
     {
@@ -1365,7 +2360,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 0.84,
-      "waktu_dasar_menit": 1.6,
+      "waktu_dasar_menit": 2.6,
       "tingkat_tangga": 0
     },
     {
@@ -1374,7 +2369,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 0.94,
-      "waktu_dasar_menit": 1.8,
+      "waktu_dasar_menit": 3.2,
       "tingkat_tangga": 0
     },
     {
@@ -1383,7 +2378,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 1.96,
-      "waktu_dasar_menit": 3.1,
+      "waktu_dasar_menit": 5.1,
       "tingkat_tangga": 0
     },
     {
@@ -1392,7 +2387,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 5.15,
-      "waktu_dasar_menit": 7.4,
+      "waktu_dasar_menit": 6.4,
       "tingkat_tangga": 0
     },
     {
@@ -1401,7 +2396,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 2.92,
-      "waktu_dasar_menit": 4.4,
+      "waktu_dasar_menit": 4,
       "tingkat_tangga": 0
     },
     {
@@ -1410,7 +2405,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 1.4,
-      "waktu_dasar_menit": 2.4,
+      "waktu_dasar_menit": 3.1,
       "tingkat_tangga": 0
     },
     {
@@ -1419,7 +2414,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 3.32,
-      "waktu_dasar_menit": 4.9,
+      "waktu_dasar_menit": 4.5,
       "tingkat_tangga": 0
     },
     {
@@ -1428,7 +2423,7 @@
       "line": "LRT_BEKASI",
       "moda": "LRT",
       "jarak_km": 4.04,
-      "waktu_dasar_menit": 5.9,
+      "waktu_dasar_menit": 4.2,
       "tingkat_tangga": 0
     },
     {
@@ -1437,7 +2432,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.03,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 5,
       "tingkat_tangga": 0
     },
     {
@@ -1446,7 +2441,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.42,
-      "waktu_dasar_menit": 3.3,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1455,7 +2450,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.27,
-      "waktu_dasar_menit": 3.0,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1464,7 +2459,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 0.81,
-      "waktu_dasar_menit": 2.1,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1473,7 +2468,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.05,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 2.5,
       "tingkat_tangga": 0
     },
     {
@@ -1482,7 +2477,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.07,
-      "waktu_dasar_menit": 2.6,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 0
     },
     {
@@ -1491,7 +2486,7 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.44,
-      "waktu_dasar_menit": 3.4,
+      "waktu_dasar_menit": 2,
       "tingkat_tangga": 0
     },
     {
@@ -1500,25 +2495,43 @@
       "line": "LRT_JAKARTA",
       "moda": "LRT",
       "jarak_km": 1.37,
-      "waktu_dasar_menit": 3.2,
+      "waktu_dasar_menit": 2.5,
       "tingkat_tangga": 0
     },
     {
       "asal": "matraman_lrtj",
+      "tujuan": "proklamasi_lrtj",
+      "line": "LRT_JAKARTA",
+      "moda": "LRT",
+      "jarak_km": 1.47,
+      "waktu_dasar_menit": 2.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "proklamasi_lrtj",
       "tujuan": "manggarai_lrtj",
       "line": "LRT_JAKARTA",
       "moda": "LRT",
-      "jarak_km": 2.41,
-      "waktu_dasar_menit": 5.3,
+      "jarak_km": 0.98,
+      "waktu_dasar_menit": 3,
       "tingkat_tangga": 0
     },
     {
       "asal": "blok_m_tj",
+      "tujuan": "csw_tj",
+      "line": "TJ_K1",
+      "moda": "TJ",
+      "jarak_km": 0.85,
+      "waktu_dasar_menit": 3.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "csw_tj",
       "tujuan": "bundaran_senayan_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 2.15,
-      "waktu_dasar_menit": 7.0,
+      "jarak_km": 1.61,
+      "waktu_dasar_menit": 5.3,
       "tingkat_tangga": 0
     },
     {
@@ -1526,8 +2539,8 @@
       "tujuan": "semanggi_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 2.72,
-      "waktu_dasar_menit": 8.7,
+      "jarak_km": 2.26,
+      "waktu_dasar_menit": 7.3,
       "tingkat_tangga": 0
     },
     {
@@ -1535,8 +2548,8 @@
       "tujuan": "dukuh_atas_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 2.22,
-      "waktu_dasar_menit": 7.2,
+      "jarak_km": 1.89,
+      "waktu_dasar_menit": 6.2,
       "tingkat_tangga": 0
     },
     {
@@ -1544,8 +2557,8 @@
       "tujuan": "bundaran_hi_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 1.16,
-      "waktu_dasar_menit": 4.0,
+      "jarak_km": 1.55,
+      "waktu_dasar_menit": 5.2,
       "tingkat_tangga": 0
     },
     {
@@ -1553,8 +2566,8 @@
       "tujuan": "monas_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 2.48,
-      "waktu_dasar_menit": 7.9,
+      "jarak_km": 2.04,
+      "waktu_dasar_menit": 6.6,
       "tingkat_tangga": 0
     },
     {
@@ -1562,8 +2575,8 @@
       "tujuan": "harmoni_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 1.46,
-      "waktu_dasar_menit": 4.9,
+      "jarak_km": 1.66,
+      "waktu_dasar_menit": 5.5,
       "tingkat_tangga": 0
     },
     {
@@ -1571,8 +2584,8 @@
       "tujuan": "glodok_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 2.97,
-      "waktu_dasar_menit": 9.4,
+      "jarak_km": 2.13,
+      "waktu_dasar_menit": 6.9,
       "tingkat_tangga": 0
     },
     {
@@ -1580,8 +2593,8 @@
       "tujuan": "kota_tj",
       "line": "TJ_K1",
       "moda": "TJ",
-      "jarak_km": 0.87,
-      "waktu_dasar_menit": 3.1,
+      "jarak_km": 1.68,
+      "waktu_dasar_menit": 5.5,
       "tingkat_tangga": 0
     },
     {
@@ -1589,8 +2602,8 @@
       "tujuan": "senen_tj",
       "line": "TJ_K2",
       "moda": "TJ",
-      "jarak_km": 9.41,
-      "waktu_dasar_menit": 28.7,
+      "jarak_km": 8.51,
+      "waktu_dasar_menit": 26.0,
       "tingkat_tangga": 0
     },
     {
@@ -1598,8 +2611,8 @@
       "tujuan": "monas_tj",
       "line": "TJ_K2",
       "moda": "TJ",
-      "jarak_km": 2.59,
-      "waktu_dasar_menit": 8.3,
+      "jarak_km": 5.18,
+      "waktu_dasar_menit": 16.0,
       "tingkat_tangga": 0
     },
     {
@@ -1607,8 +2620,8 @@
       "tujuan": "rawa_buaya_tj",
       "line": "TJ_K3",
       "moda": "TJ",
-      "jarak_km": 2.8,
-      "waktu_dasar_menit": 8.9,
+      "jarak_km": 2.57,
+      "waktu_dasar_menit": 8.2,
       "tingkat_tangga": 0
     },
     {
@@ -1616,44 +2629,62 @@
       "tujuan": "grogol_tj",
       "line": "TJ_K3",
       "moda": "TJ",
-      "jarak_km": 9.03,
-      "waktu_dasar_menit": 27.6,
+      "jarak_km": 7.57,
+      "waktu_dasar_menit": 23.2,
       "tingkat_tangga": 0
     },
     {
       "asal": "grogol_tj",
-      "tujuan": "harmoni_tj",
+      "tujuan": "petojo_tj",
       "line": "TJ_K3",
       "moda": "TJ",
-      "jarak_km": 4.19,
-      "waktu_dasar_menit": 13.1,
+      "jarak_km": 3.69,
+      "waktu_dasar_menit": 11.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "petojo_tj",
+      "tujuan": "monas_tj",
+      "line": "TJ_K3",
+      "moda": "TJ",
+      "jarak_km": 2.35,
+      "waktu_dasar_menit": 7.6,
       "tingkat_tangga": 0
     },
     {
       "asal": "pulo_gadung_tj",
-      "tujuan": "utan_kayu_tj",
+      "tujuan": "simpang_pramuka_tj",
       "line": "TJ_K4",
       "moda": "TJ",
-      "jarak_km": 5.27,
-      "waktu_dasar_menit": 16.3,
+      "jarak_km": 4.77,
+      "waktu_dasar_menit": 14.8,
       "tingkat_tangga": 0
     },
     {
-      "asal": "utan_kayu_tj",
+      "asal": "simpang_pramuka_tj",
       "tujuan": "matraman_tj",
       "line": "TJ_K4",
       "moda": "TJ",
-      "jarak_km": 2.73,
-      "waktu_dasar_menit": 8.7,
+      "jarak_km": 2.64,
+      "waktu_dasar_menit": 8.4,
       "tingkat_tangga": 0
     },
     {
       "asal": "matraman_tj",
+      "tujuan": "manggarai_tj",
+      "line": "TJ_K4",
+      "moda": "TJ",
+      "jarak_km": 3.4,
+      "waktu_dasar_menit": 10.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "manggarai_tj",
       "tujuan": "dukuh_atas_tj",
       "line": "TJ_K4",
       "moda": "TJ",
-      "jarak_km": 4.39,
-      "waktu_dasar_menit": 13.7,
+      "jarak_km": 4.49,
+      "waktu_dasar_menit": 14.0,
       "tingkat_tangga": 0
     },
     {
@@ -1661,8 +2692,8 @@
       "tujuan": "matraman_tj",
       "line": "TJ_K5",
       "moda": "TJ",
-      "jarak_km": 3.82,
-      "waktu_dasar_menit": 12.0,
+      "jarak_km": 3.21,
+      "waktu_dasar_menit": 10.1,
       "tingkat_tangga": 0
     },
     {
@@ -1670,8 +2701,8 @@
       "tujuan": "salemba_tj",
       "line": "TJ_K5",
       "moda": "TJ",
-      "jarak_km": 1.14,
-      "waktu_dasar_menit": 3.9,
+      "jarak_km": 1.06,
+      "waktu_dasar_menit": 3.7,
       "tingkat_tangga": 0
     },
     {
@@ -1679,8 +2710,8 @@
       "tujuan": "senen_tj",
       "line": "TJ_K5",
       "moda": "TJ",
-      "jarak_km": 2.64,
-      "waktu_dasar_menit": 8.4,
+      "jarak_km": 1.93,
+      "waktu_dasar_menit": 6.3,
       "tingkat_tangga": 0
     },
     {
@@ -1688,8 +2719,8 @@
       "tujuan": "gunung_sahari_tj",
       "line": "TJ_K5",
       "moda": "TJ",
-      "jarak_km": 5.62,
-      "waktu_dasar_menit": 17.4,
+      "jarak_km": 4.78,
+      "waktu_dasar_menit": 14.8,
       "tingkat_tangga": 0
     },
     {
@@ -1697,8 +2728,8 @@
       "tujuan": "ancol_tj",
       "line": "TJ_K5",
       "moda": "TJ",
-      "jarak_km": 2.19,
-      "waktu_dasar_menit": 7.1,
+      "jarak_km": 1.07,
+      "waktu_dasar_menit": 3.7,
       "tingkat_tangga": 0
     },
     {
@@ -1706,8 +2737,8 @@
       "tujuan": "duren_tiga_tj",
       "line": "TJ_K6",
       "moda": "TJ",
-      "jarak_km": 7.51,
-      "waktu_dasar_menit": 23.0,
+      "jarak_km": 6.67,
+      "waktu_dasar_menit": 20.5,
       "tingkat_tangga": 0
     },
     {
@@ -1715,8 +2746,8 @@
       "tujuan": "mampang_tj",
       "line": "TJ_K6",
       "moda": "TJ",
-      "jarak_km": 1.35,
-      "waktu_dasar_menit": 4.6,
+      "jarak_km": 1.11,
+      "waktu_dasar_menit": 3.8,
       "tingkat_tangga": 0
     },
     {
@@ -1724,8 +2755,8 @@
       "tujuan": "kuningan_tj",
       "line": "TJ_K6",
       "moda": "TJ",
-      "jarak_km": 4.08,
-      "waktu_dasar_menit": 12.7,
+      "jarak_km": 3.64,
+      "waktu_dasar_menit": 11.4,
       "tingkat_tangga": 0
     },
     {
@@ -1733,8 +2764,8 @@
       "tujuan": "dukuh_atas_tj",
       "line": "TJ_K6",
       "moda": "TJ",
-      "jarak_km": 1.93,
-      "waktu_dasar_menit": 6.3,
+      "jarak_km": 4.32,
+      "waktu_dasar_menit": 13.5,
       "tingkat_tangga": 0
     },
     {
@@ -1742,17 +2773,26 @@
       "tujuan": "pgc_tj",
       "line": "TJ_K7",
       "moda": "TJ",
-      "jarak_km": 7.09,
-      "waktu_dasar_menit": 21.8,
+      "jarak_km": 7.62,
+      "waktu_dasar_menit": 23.4,
       "tingkat_tangga": 0
     },
     {
       "asal": "pgc_tj",
+      "tujuan": "cawang_cililitan_tj",
+      "line": "TJ_K7",
+      "moda": "TJ",
+      "jarak_km": 0.73,
+      "waktu_dasar_menit": 2.7,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_cililitan_tj",
       "tujuan": "cawang_uki_tj",
       "line": "TJ_K7",
       "moda": "TJ",
-      "jarak_km": 1.98,
-      "waktu_dasar_menit": 6.4,
+      "jarak_km": 0.94,
+      "waktu_dasar_menit": 3.3,
       "tingkat_tangga": 0
     },
     {
@@ -1760,8 +2800,8 @@
       "tujuan": "kampung_melayu_tj",
       "line": "TJ_K7",
       "moda": "TJ",
-      "jarak_km": 3.68,
-      "waktu_dasar_menit": 11.5,
+      "jarak_km": 3.5,
+      "waktu_dasar_menit": 11.0,
       "tingkat_tangga": 0
     },
     {
@@ -1769,8 +2809,8 @@
       "tujuan": "pondok_indah_tj",
       "line": "TJ_K8",
       "moda": "TJ",
-      "jarak_km": 3.99,
-      "waktu_dasar_menit": 12.5,
+      "jarak_km": 4.81,
+      "waktu_dasar_menit": 14.9,
       "tingkat_tangga": 0
     },
     {
@@ -1778,8 +2818,8 @@
       "tujuan": "kebayoran_lama_tj",
       "line": "TJ_K8",
       "moda": "TJ",
-      "jarak_km": 1.51,
-      "waktu_dasar_menit": 5.0,
+      "jarak_km": 3.47,
+      "waktu_dasar_menit": 10.9,
       "tingkat_tangga": 0
     },
     {
@@ -1787,8 +2827,8 @@
       "tujuan": "kebon_jeruk_tj",
       "line": "TJ_K8",
       "moda": "TJ",
-      "jarak_km": 8.58,
-      "waktu_dasar_menit": 26.2,
+      "jarak_km": 6.42,
+      "waktu_dasar_menit": 19.8,
       "tingkat_tangga": 0
     },
     {
@@ -1796,17 +2836,35 @@
       "tujuan": "grogol_tj",
       "line": "TJ_K8",
       "moda": "TJ",
-      "jarak_km": 4.76,
-      "waktu_dasar_menit": 14.8,
+      "jarak_km": 7.43,
+      "waktu_dasar_menit": 22.8,
       "tingkat_tangga": 0
     },
     {
       "asal": "grogol_tj",
-      "tujuan": "harmoni_tj",
+      "tujuan": "petojo_tj",
       "line": "TJ_K8",
       "moda": "TJ",
-      "jarak_km": 4.19,
-      "waktu_dasar_menit": 13.1,
+      "jarak_km": 4.3,
+      "waktu_dasar_menit": 13.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "petojo_tj",
+      "tujuan": "juanda_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 1.69,
+      "waktu_dasar_menit": 5.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "juanda_tj",
+      "tujuan": "pasar_baru_tj",
+      "line": "TJ_K8",
+      "moda": "TJ",
+      "jarak_km": 0.51,
+      "waktu_dasar_menit": 2.0,
       "tingkat_tangga": 0
     },
     {
@@ -1814,17 +2872,26 @@
       "tujuan": "cawang_uki_tj",
       "line": "TJ_K9",
       "moda": "TJ",
-      "jarak_km": 5.97,
-      "waktu_dasar_menit": 18.4,
+      "jarak_km": 6.08,
+      "waktu_dasar_menit": 18.7,
       "tingkat_tangga": 0
     },
     {
       "asal": "cawang_uki_tj",
+      "tujuan": "cikoko_tj",
+      "line": "TJ_K9",
+      "moda": "TJ",
+      "jarak_km": 2.3,
+      "waktu_dasar_menit": 7.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cikoko_tj",
       "tujuan": "pancoran_tj",
       "line": "TJ_K9",
       "moda": "TJ",
-      "jarak_km": 4.16,
-      "waktu_dasar_menit": 13.0,
+      "jarak_km": 1.65,
+      "waktu_dasar_menit": 5.4,
       "tingkat_tangga": 0
     },
     {
@@ -1832,8 +2899,8 @@
       "tujuan": "semanggi_tj",
       "line": "TJ_K9",
       "moda": "TJ",
-      "jarak_km": 5.34,
-      "waktu_dasar_menit": 16.5,
+      "jarak_km": 4.73,
+      "waktu_dasar_menit": 14.7,
       "tingkat_tangga": 0
     },
     {
@@ -1841,8 +2908,8 @@
       "tujuan": "slipi_tj",
       "line": "TJ_K9",
       "moda": "TJ",
-      "jarak_km": 3.16,
-      "waktu_dasar_menit": 10.0,
+      "jarak_km": 2.8,
+      "waktu_dasar_menit": 8.9,
       "tingkat_tangga": 0
     },
     {
@@ -1850,8 +2917,8 @@
       "tujuan": "grogol_tj",
       "line": "TJ_K9",
       "moda": "TJ",
-      "jarak_km": 5.02,
-      "waktu_dasar_menit": 15.6,
+      "jarak_km": 4.47,
+      "waktu_dasar_menit": 13.9,
       "tingkat_tangga": 0
     },
     {
@@ -1859,296 +2926,386 @@
       "tujuan": "pluit_tj",
       "line": "TJ_K9",
       "moda": "TJ",
-      "jarak_km": 7.07,
-      "waktu_dasar_menit": 21.7,
+      "jarak_km": 7.7,
+      "waktu_dasar_menit": 23.6,
       "tingkat_tangga": 0
     },
     {
       "asal": "tanjung_priok_tj",
-      "tujuan": "utan_kayu_tj",
+      "tujuan": "simpang_pramuka_tj",
       "line": "TJ_K10",
       "moda": "TJ",
-      "jarak_km": 12.25,
-      "waktu_dasar_menit": 37.2,
+      "jarak_km": 10.95,
+      "waktu_dasar_menit": 33.4,
       "tingkat_tangga": 0
     },
     {
-      "asal": "utan_kayu_tj",
+      "asal": "simpang_pramuka_tj",
       "tujuan": "cawang_uki_tj",
       "line": "TJ_K10",
       "moda": "TJ",
-      "jarak_km": 7.31,
-      "waktu_dasar_menit": 22.4,
+      "jarak_km": 6.69,
+      "waktu_dasar_menit": 20.6,
       "tingkat_tangga": 0
     },
     {
       "asal": "cawang_uki_tj",
+      "tujuan": "cawang_cililitan_tj",
+      "line": "TJ_K10",
+      "moda": "TJ",
+      "jarak_km": 0.94,
+      "waktu_dasar_menit": 3.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cawang_cililitan_tj",
       "tujuan": "pgc_tj",
       "line": "TJ_K10",
       "moda": "TJ",
-      "jarak_km": 1.98,
-      "waktu_dasar_menit": 6.4,
+      "jarak_km": 0.79,
+      "waktu_dasar_menit": 2.9,
       "tingkat_tangga": 0
     },
     {
       "asal": "pulo_gebang_tj",
-      "tujuan": "kampung_melayu_tj",
+      "tujuan": "jatinegara_tj",
       "line": "TJ_K11",
       "moda": "TJ",
-      "jarak_km": 11.81,
-      "waktu_dasar_menit": 35.9,
+      "jarak_km": 12.31,
+      "waktu_dasar_menit": 37.4,
       "tingkat_tangga": 0
     },
     {
-      "asal": "puri_beta_tj",
+      "asal": "jatinegara_tj",
+      "tujuan": "kampung_melayu_tj",
+      "line": "TJ_K11",
+      "moda": "TJ",
+      "jarak_km": 1.3,
+      "waktu_dasar_menit": 4.4,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cbd_ciledug_tj",
       "tujuan": "cipulir_tj",
       "line": "TJ_K13",
       "moda": "TJ",
-      "jarak_km": 9.33,
-      "waktu_dasar_menit": 28.5,
+      "jarak_km": 7.7,
+      "waktu_dasar_menit": 23.6,
       "tingkat_tangga": 0
     },
     {
       "asal": "cipulir_tj",
+      "tujuan": "kebayoran_lama_tj",
+      "line": "TJ_K13",
+      "moda": "TJ",
+      "jarak_km": 2.46,
+      "waktu_dasar_menit": 7.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "kebayoran_lama_tj",
       "tujuan": "csw_tj",
       "line": "TJ_K13",
       "moda": "TJ",
-      "jarak_km": 3.34,
-      "waktu_dasar_menit": 10.5,
+      "jarak_km": 1.79,
+      "waktu_dasar_menit": 5.9,
       "tingkat_tangga": 0
     },
     {
       "asal": "csw_tj",
-      "tujuan": "mampang_tj",
+      "tujuan": "tegal_mampang_tj",
       "line": "TJ_K13",
       "moda": "TJ",
-      "jarak_km": 3.73,
-      "waktu_dasar_menit": 11.7,
+      "jarak_km": 3.85,
+      "waktu_dasar_menit": 12.1,
       "tingkat_tangga": 0
     },
     {
       "asal": "summarecon_bekasi_tj",
-      "tujuan": "bekasi_bus",
-      "line": "TJB_BEKASI",
+      "tujuan": "kayuringin_tj",
+      "line": "TJB_B11",
       "moda": "TJ",
-      "jarak_km": 1.44,
-      "waktu_dasar_menit": 1.6,
+      "jarak_km": 3.12,
+      "waktu_dasar_menit": 9.9,
       "tingkat_tangga": 0
     },
     {
-      "asal": "bekasi_bus",
-      "tujuan": "semanggi_tj",
-      "line": "TJB_BEKASI",
+      "asal": "kayuringin_tj",
+      "tujuan": "bnn_cawang_tj",
+      "line": "TJB_B11",
       "moda": "TJ",
-      "jarak_km": 23.0,
-      "waktu_dasar_menit": 25.1,
+      "jarak_km": 16.7,
+      "waktu_dasar_menit": 18.2,
       "tingkat_tangga": 0
     },
     {
-      "asal": "semanggi_tj",
-      "tujuan": "blok_m_tj",
-      "line": "TJB_BEKASI",
+      "asal": "terminal_bekasi_tj",
+      "tujuan": "bekasi_barat_tj",
+      "line": "TJB_B25",
       "moda": "TJ",
-      "jarak_km": 3.87,
-      "waktu_dasar_menit": 4.2,
+      "jarak_km": 4.99,
+      "waktu_dasar_menit": 15.5,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "bekasi_barat_tj",
+      "tujuan": "jatinegara_tj",
+      "line": "TJB_B25",
+      "moda": "TJ",
+      "jarak_km": 17.67,
+      "waktu_dasar_menit": 19.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "jatinegara_tj",
+      "tujuan": "manggarai_tj",
+      "line": "TJB_B25",
+      "moda": "TJ",
+      "jarak_km": 4.95,
+      "waktu_dasar_menit": 15.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "manggarai_tj",
+      "tujuan": "dukuh_atas_tj",
+      "line": "TJB_B25",
+      "moda": "TJ",
+      "jarak_km": 4.48,
+      "waktu_dasar_menit": 13.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "hollywood_junction_tj",
+      "tujuan": "cafe_walk_tj",
+      "line": "TJB_B51",
+      "moda": "TJ",
+      "jarak_km": 21.29,
+      "waktu_dasar_menit": 23.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cafe_walk_tj",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJB_B51",
+      "moda": "TJ",
+      "jarak_km": 22.62,
+      "waktu_dasar_menit": 24.7,
       "tingkat_tangga": 0
     },
     {
       "asal": "bogor_bus",
-      "tujuan": "cawang_uki_tj",
-      "line": "TJB_BOGOR",
+      "tujuan": "cibubur_bus",
+      "line": "TJB_P11",
       "moda": "TJ",
-      "jarak_km": 44.4,
-      "waktu_dasar_menit": 48.4,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "cawang_uki_tj",
-      "tujuan": "semanggi_tj",
-      "line": "TJB_BOGOR",
-      "moda": "TJ",
-      "jarak_km": 8.22,
-      "waktu_dasar_menit": 9.0,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "semanggi_tj",
-      "tujuan": "blok_m_tj",
-      "line": "TJB_BOGOR",
-      "moda": "TJ",
-      "jarak_km": 3.87,
-      "waktu_dasar_menit": 4.2,
+      "jarak_km": 33.95,
+      "waktu_dasar_menit": 37.0,
       "tingkat_tangga": 0
     },
     {
       "asal": "cibubur_bus",
-      "tujuan": "cawang_uki_tj",
-      "line": "TJB_CIBUBUR",
+      "tujuan": "pancoran_tj",
+      "line": "TJB_P11",
       "moda": "TJ",
-      "jarak_km": 14.99,
-      "waktu_dasar_menit": 16.4,
+      "jarak_km": 19.16,
+      "waktu_dasar_menit": 20.9,
       "tingkat_tangga": 0
     },
     {
-      "asal": "cawang_uki_tj",
-      "tujuan": "kuningan_tj",
-      "line": "TJB_CIBUBUR",
+      "asal": "pancoran_tj",
+      "tujuan": "blok_m_tj",
+      "line": "TJB_P11",
       "moda": "TJ",
-      "jarak_km": 7.06,
-      "waktu_dasar_menit": 7.7,
+      "jarak_km": 5.81,
+      "waktu_dasar_menit": 17.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cibubur_bus",
+      "tujuan": "cawang_cililitan_tj",
+      "line": "TJB_7C",
+      "moda": "TJ",
+      "jarak_km": 13.3,
+      "waktu_dasar_menit": 14.5,
       "tingkat_tangga": 0
     },
     {
       "asal": "bsd_bus",
-      "tujuan": "alam_sutera_tj",
-      "line": "TJB_BSD",
+      "tujuan": "bundaran_alam_sutera_tj",
+      "line": "TJB_S11",
       "moda": "TJ",
-      "jarak_km": 11.24,
-      "waktu_dasar_menit": 12.3,
+      "jarak_km": 6.96,
+      "waktu_dasar_menit": 21.4,
       "tingkat_tangga": 0
     },
     {
-      "asal": "alam_sutera_tj",
-      "tujuan": "bundaran_senayan_tj",
-      "line": "TJB_BSD",
+      "asal": "bundaran_alam_sutera_tj",
+      "tujuan": "tol_kebon_jeruk_tj",
+      "line": "TJB_S11",
       "moda": "TJ",
-      "jarak_km": 18.18,
-      "waktu_dasar_menit": 19.8,
+      "jarak_km": 19.43,
+      "waktu_dasar_menit": 21.2,
       "tingkat_tangga": 0
     },
     {
-      "asal": "cikarang_bus",
-      "tujuan": "semanggi_tj",
-      "line": "TJB_CIKARANG",
-      "moda": "TJ",
-      "jarak_km": 40.06,
-      "waktu_dasar_menit": 43.7,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "semanggi_tj",
-      "tujuan": "blok_m_tj",
-      "line": "TJB_CIKARANG",
-      "moda": "TJ",
-      "jarak_km": 3.87,
-      "waktu_dasar_menit": 4.2,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "poris_bus",
-      "tujuan": "alam_sutera_tj",
-      "line": "TJB_TANGERANG",
-      "moda": "TJ",
-      "jarak_km": 6.05,
-      "waktu_dasar_menit": 6.6,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "alam_sutera_tj",
+      "asal": "tol_kebon_jeruk_tj",
       "tujuan": "grogol_tj",
-      "line": "TJB_TANGERANG",
+      "line": "TJB_S11",
       "moda": "TJ",
-      "jarak_km": 18.23,
-      "waktu_dasar_menit": 19.9,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "depok_bus",
-      "tujuan": "pgc_tj",
-      "line": "TJB_DEPOK",
-      "moda": "TJ",
-      "jarak_km": 19.02,
-      "waktu_dasar_menit": 57.6,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "pgc_tj",
-      "tujuan": "cawang_uki_tj",
-      "line": "TJB_DEPOK",
-      "moda": "TJ",
-      "jarak_km": 1.98,
-      "waktu_dasar_menit": 6.4,
+      "jarak_km": 5.77,
+      "waktu_dasar_menit": 17.8,
       "tingkat_tangga": 0
     },
     {
       "asal": "alam_sutera_tj",
-      "tujuan": "kebon_jeruk_tj",
-      "line": "TJB_ALAM_SUTERA",
+      "tujuan": "tol_kebon_jeruk_tj",
+      "line": "TJB_S61",
       "moda": "TJ",
-      "jarak_km": 14.59,
-      "waktu_dasar_menit": 15.9,
+      "jarak_km": 14.12,
+      "waktu_dasar_menit": 15.4,
       "tingkat_tangga": 0
     },
     {
-      "asal": "kebon_jeruk_tj",
-      "tujuan": "bundaran_senayan_tj",
-      "line": "TJB_ALAM_SUTERA",
+      "asal": "tol_kebon_jeruk_tj",
+      "tujuan": "slipi_tj",
+      "line": "TJB_S61",
       "moda": "TJ",
-      "jarak_km": 5.96,
-      "waktu_dasar_menit": 6.5,
+      "jarak_km": 6.16,
+      "waktu_dasar_menit": 19.0,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "slipi_tj",
+      "tujuan": "bundaran_senayan_tj",
+      "line": "TJB_S61",
+      "moda": "TJ",
+      "jarak_km": 4.4,
+      "waktu_dasar_menit": 13.7,
       "tingkat_tangga": 0
     },
     {
       "asal": "bundaran_senayan_tj",
       "tujuan": "blok_m_tj",
-      "line": "TJB_ALAM_SUTERA",
+      "line": "TJB_S61",
       "moda": "TJ",
-      "jarak_km": 1.92,
-      "waktu_dasar_menit": 2.1,
+      "jarak_km": 2.13,
+      "waktu_dasar_menit": 6.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "poris_bus",
+      "tujuan": "tangerang_city_tj",
+      "line": "TJB_T11",
+      "moda": "TJ",
+      "jarak_km": 4.78,
+      "waktu_dasar_menit": 14.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tangerang_city_tj",
+      "tujuan": "tol_kebon_jeruk_tj",
+      "line": "TJB_T11",
+      "moda": "TJ",
+      "jarak_km": 22.53,
+      "waktu_dasar_menit": 24.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tol_kebon_jeruk_tj",
+      "tujuan": "slipi_tj",
+      "line": "TJB_T11",
+      "moda": "TJ",
+      "jarak_km": 6.26,
+      "waktu_dasar_menit": 19.3,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "poris_bus",
+      "tujuan": "tangerang_city_tj",
+      "line": "TJB_T12",
+      "moda": "TJ",
+      "jarak_km": 4.77,
+      "waktu_dasar_menit": 14.8,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tangerang_city_tj",
+      "tujuan": "tol_kebon_jeruk_tj",
+      "line": "TJB_T12",
+      "moda": "TJ",
+      "jarak_km": 19.43,
+      "waktu_dasar_menit": 21.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "tol_kebon_jeruk_tj",
+      "tujuan": "petojo_tj",
+      "line": "TJB_T12",
+      "moda": "TJ",
+      "jarak_km": 6.23,
+      "waktu_dasar_menit": 19.2,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "petojo_tj",
+      "tujuan": "juanda_tj",
+      "line": "TJB_T12",
+      "moda": "TJ",
+      "jarak_km": 1.93,
+      "waktu_dasar_menit": 6.3,
       "tingkat_tangga": 0
     },
     {
       "asal": "pik2_tj",
       "tujuan": "pik_tj",
-      "line": "TJB_PIK",
+      "line": "TJB_T31",
       "moda": "TJ",
-      "jarak_km": 9.0,
-      "waktu_dasar_menit": 9.8,
+      "jarak_km": 14.69,
+      "waktu_dasar_menit": 16.0,
       "tingkat_tangga": 0
     },
     {
       "asal": "pik_tj",
-      "tujuan": "pluit_tj",
-      "line": "TJB_PIK",
+      "tujuan": "slipi_tj",
+      "line": "TJB_T31",
       "moda": "TJ",
-      "jarak_km": 6.29,
-      "waktu_dasar_menit": 6.9,
+      "jarak_km": 15.82,
+      "waktu_dasar_menit": 17.3,
       "tingkat_tangga": 0
     },
     {
-      "asal": "pluit_tj",
-      "tujuan": "grogol_tj",
-      "line": "TJB_PIK",
-      "moda": "TJ",
-      "jarak_km": 6.33,
-      "waktu_dasar_menit": 6.9,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "grogol_tj",
-      "tujuan": "bundaran_senayan_tj",
-      "line": "TJB_PIK",
-      "moda": "TJ",
-      "jarak_km": 7.75,
-      "waktu_dasar_menit": 8.5,
-      "tingkat_tangga": 0
-    },
-    {
-      "asal": "bundaran_senayan_tj",
+      "asal": "slipi_tj",
       "tujuan": "blok_m_tj",
-      "line": "TJB_PIK",
+      "line": "TJB_T31",
       "moda": "TJ",
-      "jarak_km": 1.92,
-      "waktu_dasar_menit": 2.1,
+      "jarak_km": 6.46,
+      "waktu_dasar_menit": 19.9,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "depok_bus",
+      "tujuan": "cibubur_bus",
+      "line": "TJB_D11",
+      "moda": "TJ",
+      "jarak_km": 11.56,
+      "waktu_dasar_menit": 12.6,
+      "tingkat_tangga": 0
+    },
+    {
+      "asal": "cibubur_bus",
+      "tujuan": "cawang_uki_tj",
+      "line": "TJB_D11",
+      "moda": "TJ",
+      "jarak_km": 13.84,
+      "waktu_dasar_menit": 15.1,
       "tingkat_tangga": 0
     },
     {
       "asal": "sawangan_tj",
       "tujuan": "lebak_bulus_tj",
-      "line": "TJB_SAWANGAN",
+      "line": "TJB_D41",
       "moda": "TJ",
-      "jarak_km": 13.89,
-      "waktu_dasar_menit": 15.2,
+      "jarak_km": 17.98,
+      "waktu_dasar_menit": 19.6,
       "tingkat_tangga": 0
     },
     {
@@ -2174,8 +3331,8 @@
       "tujuan": "dukuh_atas_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.15,
-      "waktu_dasar_menit": 6.5,
+      "jarak_km": 0.4,
+      "waktu_dasar_menit": 9.8,
       "tingkat_tangga": 3
     },
     {
@@ -2183,8 +3340,8 @@
       "tujuan": "dukuh_atas_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.15,
-      "waktu_dasar_menit": 5.0,
+      "jarak_km": 0.62,
+      "waktu_dasar_menit": 11.3,
       "tingkat_tangga": 2
     },
     {
@@ -2201,8 +3358,8 @@
       "tujuan": "dukuh_atas_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.6,
-      "waktu_dasar_menit": 12.5,
+      "jarak_km": 0.4,
+      "waktu_dasar_menit": 9.8,
       "tingkat_tangga": 3
     },
     {
@@ -2210,18 +3367,9 @@
       "tujuan": "bundaran_hi_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.28,
-      "waktu_dasar_menit": 5.2,
+      "jarak_km": 0.22,
+      "waktu_dasar_menit": 4.4,
       "tingkat_tangga": 1
-    },
-    {
-      "asal": "juanda",
-      "tujuan": "harmoni_tj",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 1.42,
-      "waktu_dasar_menit": 23.4,
-      "tingkat_tangga": 3
     },
     {
       "asal": "cawang",
@@ -2237,8 +3385,8 @@
       "tujuan": "cawang_uki_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.71,
-      "waktu_dasar_menit": 14.0,
+      "jarak_km": 0.73,
+      "waktu_dasar_menit": 14.2,
       "tingkat_tangga": 3
     },
     {
@@ -2246,8 +3394,8 @@
       "tujuan": "blok_m_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.46,
-      "waktu_dasar_menit": 7.6,
+      "jarak_km": 0.55,
+      "waktu_dasar_menit": 8.8,
       "tingkat_tangga": 1
     },
     {
@@ -2255,8 +3403,8 @@
       "tujuan": "semanggi_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.27,
-      "waktu_dasar_menit": 8.1,
+      "jarak_km": 0.79,
+      "waktu_dasar_menit": 15.0,
       "tingkat_tangga": 3
     },
     {
@@ -2264,17 +3412,17 @@
       "tujuan": "senen_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.51,
-      "waktu_dasar_menit": 9.8,
+      "jarak_km": 0.65,
+      "waktu_dasar_menit": 11.7,
       "tingkat_tangga": 2
     },
     {
       "asal": "jatinegara",
-      "tujuan": "kampung_melayu_tj",
+      "tujuan": "jatinegara_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 1.49,
-      "waktu_dasar_menit": 21.4,
+      "jarak_km": 0.35,
+      "waktu_dasar_menit": 6.2,
       "tingkat_tangga": 1
     },
     {
@@ -2282,27 +3430,9 @@
       "tujuan": "kota_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.26,
-      "waktu_dasar_menit": 6.5,
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 5.0,
       "tingkat_tangga": 2
-    },
-    {
-      "asal": "bekasi",
-      "tujuan": "bekasi_bus",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 0.43,
-      "waktu_dasar_menit": 7.2,
-      "tingkat_tangga": 1
-    },
-    {
-      "asal": "bogor",
-      "tujuan": "bogor_bus",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 0.59,
-      "waktu_dasar_menit": 9.4,
-      "tingkat_tangga": 1
     },
     {
       "asal": "manggarai",
@@ -2312,24 +3442,6 @@
       "jarak_km": 0.66,
       "waktu_dasar_menit": 11.8,
       "tingkat_tangga": 2
-    },
-    {
-      "asal": "bsd_bus",
-      "tujuan": "rawa_buntu",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 1.85,
-      "waktu_dasar_menit": 26.2,
-      "tingkat_tangga": 1
-    },
-    {
-      "asal": "cikarang_bus",
-      "tujuan": "cikarang",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 1.5,
-      "waktu_dasar_menit": 21.5,
-      "tingkat_tangga": 1
     },
     {
       "asal": "cibubur_bus",
@@ -2345,8 +3457,8 @@
       "tujuan": "cakung",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 1.08,
-      "waktu_dasar_menit": 17.4,
+      "jarak_km": 0.85,
+      "waktu_dasar_menit": 14.3,
       "tingkat_tangga": 2
     },
     {
@@ -2354,26 +3466,17 @@
       "tujuan": "pancoran_lrt",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.88,
-      "waktu_dasar_menit": 14.7,
+      "jarak_km": 0.79,
+      "waktu_dasar_menit": 13.5,
       "tingkat_tangga": 2
-    },
-    {
-      "asal": "kalideres_tj",
-      "tujuan": "kalideres",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 1.75,
-      "waktu_dasar_menit": 24.8,
-      "tingkat_tangga": 1
     },
     {
       "asal": "lebak_bulus_tj",
       "tujuan": "lebak_bulus",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.29,
-      "waktu_dasar_menit": 5.4,
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 3.5,
       "tingkat_tangga": 1
     },
     {
@@ -2381,8 +3484,8 @@
       "tujuan": "kampung_rambutan_lrt",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.19,
-      "waktu_dasar_menit": 4.0,
+      "jarak_km": 0.33,
+      "waktu_dasar_menit": 5.9,
       "tingkat_tangga": 1
     },
     {
@@ -2390,17 +3493,98 @@
       "tujuan": "taman_mini_lrt",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.8,
-      "waktu_dasar_menit": 12.2,
+      "jarak_km": 0.88,
+      "waktu_dasar_menit": 13.2,
       "tingkat_tangga": 1
     },
     {
-      "asal": "depok_baru",
-      "tujuan": "depok_bus",
+      "asal": "sawah_besar",
+      "tujuan": "harmoni_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 1.17,
+      "waktu_dasar_menit": 17.1,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "palmerah",
+      "tujuan": "slipi_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.94,
+      "waktu_dasar_menit": 15.5,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "mampang_tj",
+      "tujuan": "tegal_mampang_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.85,
+      "waktu_dasar_menit": 14.3,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "poris_bus",
+      "tujuan": "batu_ceper",
       "line": "JALAN",
       "moda": "JALAN",
       "jarak_km": 0.15,
-      "waktu_dasar_menit": 5.0,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "depok_bus",
+      "tujuan": "depok_baru",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 3.5,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "terminal_bekasi_tj",
+      "tujuan": "bekasi_timur",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.79,
+      "waktu_dasar_menit": 12.0,
+      "tingkat_tangga": 1
+    },
+    {
+      "asal": "juanda",
+      "tujuan": "juanda_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.21,
+      "waktu_dasar_menit": 5.8,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "juanda",
+      "tujuan": "pasar_baru_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.64,
+      "waktu_dasar_menit": 11.5,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "manggarai",
+      "tujuan": "manggarai_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.4,
+      "waktu_dasar_menit": 8.3,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "cawang",
+      "tujuan": "cikoko_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.18,
+      "waktu_dasar_menit": 5.4,
       "tingkat_tangga": 2
     },
     {
@@ -2422,39 +3606,21 @@
       "tingkat_tangga": 1
     },
     {
+      "asal": "kebayoran",
+      "tujuan": "kebayoran_lama_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.36,
+      "waktu_dasar_menit": 7.8,
+      "tingkat_tangga": 2
+    },
+    {
       "asal": "grogol",
       "tujuan": "grogol_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.66,
-      "waktu_dasar_menit": 11.8,
-      "tingkat_tangga": 2
-    },
-    {
-      "asal": "rawa_buaya",
-      "tujuan": "rawa_buaya_tj",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 0.49,
-      "waktu_dasar_menit": 9.5,
-      "tingkat_tangga": 2
-    },
-    {
-      "asal": "batu_ceper",
-      "tujuan": "poris_bus",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 0.32,
-      "waktu_dasar_menit": 7.3,
-      "tingkat_tangga": 2
-    },
-    {
-      "asal": "ancol",
-      "tujuan": "ancol_tj",
-      "line": "JALAN",
-      "moda": "JALAN",
-      "jarak_km": 0.16,
-      "waktu_dasar_menit": 5.1,
+      "jarak_km": 0.71,
+      "waktu_dasar_menit": 12.5,
       "tingkat_tangga": 2
     },
     {
@@ -2462,17 +3628,17 @@
       "tujuan": "tanjung_priok_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.15,
-      "waktu_dasar_menit": 5.0,
+      "jarak_km": 0.19,
+      "waktu_dasar_menit": 5.5,
       "tingkat_tangga": 2
     },
     {
-      "asal": "asean_mrt",
-      "tujuan": "blok_m_tj",
+      "asal": "blok_m_mrt",
+      "tujuan": "csw_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.74,
-      "waktu_dasar_menit": 12.9,
+      "jarak_km": 0.66,
+      "waktu_dasar_menit": 11.8,
       "tingkat_tangga": 2
     },
     {
@@ -2480,8 +3646,8 @@
       "tujuan": "csw_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.15,
-      "waktu_dasar_menit": 5.0,
+      "jarak_km": 0.17,
+      "waktu_dasar_menit": 5.3,
       "tingkat_tangga": 2
     },
     {
@@ -2489,8 +3655,17 @@
       "tujuan": "bundaran_senayan_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.31,
-      "waktu_dasar_menit": 7.1,
+      "jarak_km": 0.28,
+      "waktu_dasar_menit": 6.7,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "setiabudi_mrt",
+      "tujuan": "dukuh_atas_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.61,
+      "waktu_dasar_menit": 11.1,
       "tingkat_tangga": 2
     },
     {
@@ -2503,12 +3678,84 @@
       "tingkat_tangga": 2
     },
     {
-      "asal": "blok_m_tj",
-      "tujuan": "csw_tj",
+      "asal": "cikoko_lrt",
+      "tujuan": "cikoko_tj",
       "line": "JALAN",
       "moda": "JALAN",
-      "jarak_km": 0.71,
-      "waktu_dasar_menit": 12.5,
+      "jarak_km": 0.17,
+      "waktu_dasar_menit": 5.3,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "cawang_lrt",
+      "tujuan": "bnn_cawang_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.15,
+      "waktu_dasar_menit": 5.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "bekasi_barat_lrt",
+      "tujuan": "bekasi_barat_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.45,
+      "waktu_dasar_menit": 9.0,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "pramuka_lrtj",
+      "tujuan": "simpang_pramuka_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.55,
+      "waktu_dasar_menit": 10.3,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "proklamasi_lrtj",
+      "tujuan": "matraman_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.73,
+      "waktu_dasar_menit": 12.7,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "manggarai_lrtj",
+      "tujuan": "manggarai_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.27,
+      "waktu_dasar_menit": 6.6,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "cawang_uki_tj",
+      "tujuan": "bnn_cawang_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.76,
+      "waktu_dasar_menit": 13.1,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "kebon_jeruk_tj",
+      "tujuan": "tol_kebon_jeruk_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.67,
+      "waktu_dasar_menit": 11.9,
+      "tingkat_tangga": 2
+    },
+    {
+      "asal": "kayuringin_tj",
+      "tujuan": "bekasi_barat_tj",
+      "line": "JALAN",
+      "moda": "JALAN",
+      "jarak_km": 0.65,
+      "waktu_dasar_menit": 11.7,
       "tingkat_tangga": 2
     }
   ]

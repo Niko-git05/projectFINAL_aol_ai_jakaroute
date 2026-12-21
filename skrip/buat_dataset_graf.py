@@ -13,6 +13,11 @@ FAKTOR_LINTASAN_MODA = {"KRL": 1.12, "MRT": 1.08, "LRT": 1.10, "TJ": 1.25, "TOL"
 KECEPATAN_LINE_KMJ = {"KRL": 45.0, "MRT": 40.0, "LRT": 45.0, "LRTJ": 30.0, "TJ": 20.0, "TOL": 55.0}
 WAKTU_BERHENTI_MENIT = {"KRL": 0.6, "MRT": 0.5, "LRT": 0.5, "LRTJ": 0.5, "TJ": 0.5, "TOL": 0.0}
 JARAK_TRANSFER_OTOMATIS_KM = 0.6
+JARAK_MINIMUM_TOL_KM = 8.0
+BATAS_TANGGA_KURSI_RODA = {"ya": (0, 1), "tidak": (2, 9), "belum_diisi": (0, 9)}
+TARIF_TJ_PAGI = 2000
+JAM_TARIF_TJ_PAGI = [5, 7]
+JAM_SIBUK_TARIF_LRT = [[6, 9], [16, 20]]
 
 JP, JS, JU, JB, JT = "Jakarta Pusat", "Jakarta Selatan", "Jakarta Utara", "Jakarta Barat", "Jakarta Timur"
 KOBO, KABO, DPK = "Kota Bogor", "Kabupaten Bogor", "Kota Depok"
@@ -21,15 +26,15 @@ KOBE, KABE = "Kota Bekasi", "Kabupaten Bekasi"
 
 DAFTAR_SIMPUL = [
     ("jakarta_kota", "Jakarta Kota", "KRL", -6.13758, 106.81462, JB, 0.80, 3, 0),
-    ("jayakarta", "Jayakarta", "KRL", -6.14134, 106.82308, JP, 0.55, 0, 0),
-    ("mangga_besar", "Mangga Besar", "KRL", -6.14980, 106.82699, JB, 0.60, 0, 0),
-    ("sawah_besar", "Sawah Besar", "KRL", -6.16067, 106.82764, JP, 0.55, 0, 0),
+    ("jayakarta", "Jayakarta", "KRL", -6.14134, 106.82308, JB, 0.55, 0, 0),
+    ("mangga_besar", "Mangga Besar", "KRL", -6.14980, 106.82699, JP, 0.60, 0, 0),
+    ("sawah_besar", "Sawah Besar", "KRL", -6.16067, 106.82764, JB, 0.55, 0, 0),
     ("juanda", "Juanda", "KRL", -6.16667, 106.83046, JP, 0.75, 0, 0),
     ("gondangdia", "Gondangdia", "KRL", -6.18591, 106.83257, JP, 0.65, 0, 0),
     ("cikini", "Cikini", "KRL", -6.19852, 106.84124, JP, 0.60, 0, 0),
     ("manggarai", "Manggarai", "KRL", -6.21017, 106.84994, JS, 1.12, 7, 2),
     ("tebet", "Tebet", "KRL", -6.22640, 106.85844, JS, 0.70, 0, 0),
-    ("cawang", "Cawang", "KRL", -6.24207, 106.85868, JT, 0.70, 0, 0),
+    ("cawang", "Cawang", "KRL", -6.24207, 106.85868, JS, 0.70, 0, 0),
     ("duren_kalibata", "Duren Kalibata", "KRL", -6.25520, 106.85517, JS, 0.65, 0, 0),
     ("pasar_minggu_baru", "Pasar Minggu Baru", "KRL", -6.26280, 106.85180, JS, 0.60, 0, 0),
     ("pasar_minggu", "Pasar Minggu", "KRL", -6.28333, 106.84486, JS, 0.75, 0, 0),
@@ -44,7 +49,7 @@ DAFTAR_SIMPUL = [
     ("bojonggede", "Bojonggede", "KRL", -6.49323, 106.79502, KABO, 0.80, 0, 0),
     ("cilebut", "Cilebut", "KRL", -6.53072, 106.80069, KABO, 0.70, 0, 0),
     ("bogor", "Bogor", "KRL", -6.59429, 106.79077, KOBO, 0.90, 0, 0),
-    ("pondok_rajeg", "Pondok Rajeg", "KRL", -6.46078, 106.82430, KABO, 0.50, 0, 0),
+    ("pondok_rajeg", "Pondok Rajeg", "KRL", -6.46078, 106.82430, DPK, 0.50, 0, 0),
     ("cibinong", "Cibinong", "KRL", -6.46425, 106.85252, KABO, 0.60, 0, 0),
     ("nambo", "Nambo", "KRL", -6.46628, 106.90627, KABO, 0.50, 0, 0),
     ("cikarang", "Cikarang", "KRL", -6.25531, 107.14507, KABE, 0.80, 0, 0),
@@ -70,7 +75,7 @@ DAFTAR_SIMPUL = [
     ("gang_sentiong", "Gang Sentiong", "KRL", -6.18604, 106.85076, JP, 0.55, 0, 0),
     ("pasar_senen", "Pasar Senen", "KRL", -6.17442, 106.84457, JP, 0.70, 0, 0),
     ("kemayoran", "Kemayoran", "KRL", -6.16168, 106.84152, JP, 0.60, 0, 0),
-    ("rajawali", "Rajawali", "KRL", -6.14509, 106.83681, JU, 0.55, 0, 0),
+    ("rajawali", "Rajawali", "KRL", -6.14509, 106.83681, JP, 0.55, 0, 0),
     ("palmerah", "Palmerah", "KRL", -6.20792, 106.79723, JP, 0.75, 0, 0),
     ("kebayoran", "Kebayoran", "KRL", -6.23723, 106.78253, JS, 0.75, 0, 0),
     ("pondok_ranji", "Pondok Ranji", "KRL", -6.27668, 106.74469, TANGSEL, 0.70, 0, 0),
@@ -107,17 +112,17 @@ DAFTAR_SIMPUL = [
     ("blok_m_mrt", "Blok M BCA", "MRT", -6.24446, 106.79813, JS, 0.80, 0, 0),
     ("asean_mrt", "ASEAN", "MRT", -6.23877, 106.79845, JS, 0.60, 0, 0),
     ("senayan_mrt", "Senayan Mastercard", "MRT", -6.22673, 106.80249, JP, 0.70, 0, 0),
-    ("istora_mrt", "Istora Mandiri", "MRT", -6.22239, 106.80862, JP, 0.60, 0, 0),
-    ("bendungan_hilir_mrt", "Bendungan Hilir", "MRT", -6.21503, 106.81795, JP, 0.70, 0, 0),
+    ("istora_mrt", "Istora Mandiri", "MRT", -6.22239, 106.80862, JS, 0.60, 0, 0),
+    ("bendungan_hilir_mrt", "Bendungan Hilir", "MRT", -6.21503, 106.81795, JS, 0.70, 0, 0),
     ("setiabudi_mrt", "Setiabudi Astra", "MRT", -6.20906, 106.82169, JS, 0.65, 0, 0),
     ("dukuh_atas_mrt", "Dukuh Atas BNI", "MRT", -6.20080, 106.82279, JP, 0.95, 0, 0),
     ("bundaran_hi_mrt", "Bundaran HI Bank DKI", "MRT", -6.19152, 106.82298, JP, 0.85, 0, 0),
-    ("dukuh_atas_lrt", "Dukuh Atas (LRT)", "LRT", -6.20483, 106.82553, JP, 0.85, 0, 0),
+    ("dukuh_atas_lrt", "Dukuh Atas (LRT)", "LRT", -6.20483, 106.82553, JS, 0.85, 0, 0),
     ("setiabudi_lrt", "Setiabudi (LRT)", "LRT", -6.20932, 106.83023, JS, 0.55, 0, 0),
     ("rasuna_said_lrt", "Rasuna Said (LRT)", "LRT", -6.22161, 106.83224, JS, 0.55, 0, 0),
     ("kuningan_lrt", "Kuningan (LRT)", "LRT", -6.22877, 106.83320, JS, 0.60, 0, 0),
     ("pancoran_lrt", "Pancoran (LRT)", "LRT", -6.24214, 106.83851, JS, 0.55, 0, 0),
-    ("cikoko_lrt", "Cikoko (LRT)", "LRT", -6.24347, 106.85707, JT, 0.60, 0, 0),
+    ("cikoko_lrt", "Cikoko (LRT)", "LRT", -6.24347, 106.85707, JS, 0.60, 0, 0),
     ("ciliwung_lrt", "Ciliwung (LRT)", "LRT", -6.24345, 106.86397, JT, 0.50, 0, 0),
     ("cawang_lrt", "Cawang (LRT)", "LRT", -6.24591, 106.87123, JT, 0.70, 4, 1),
     ("taman_mini_lrt", "Taman Mini (LRT)", "LRT", -6.29291, 106.88056, JT, 0.55, 0, 0),
@@ -130,104 +135,122 @@ DAFTAR_SIMPUL = [
     ("cikunir_2_lrt", "Cikunir 2 (LRT)", "LRT", -6.25465, 106.96321, KOBE, 0.50, 0, 0),
     ("bekasi_barat_lrt", "Bekasi Barat (LRT)", "LRT", -6.25295, 106.99042, KOBE, 0.55, 0, 0),
     ("jatimulya_lrt", "Jati Mulya Bekasi (LRT)", "LRT", -6.26411, 107.02167, KABE, 0.65, 0, 0),
-    ("kelapa_gading_lrtj", "Pegangsaan Dua (LRT Jakarta)", "LRT", -6.15743, 106.91421, JU, 0.55, 0, 0),
+    ("kelapa_gading_lrtj", "Kelapa Gading (LRT Jakarta)", "LRT", -6.15743, 106.91421, JU, 0.55, 0, 0),
     ("boulevard_utara_lrtj", "Boulevard Utara (LRT Jakarta)", "LRT", -6.15941, 106.90602, JU, 0.50, 0, 0),
     ("boulevard_selatan_lrtj", "Boulevard Selatan (LRT Jakarta)", "LRT", -6.16919, 106.89987, JU, 0.50, 0, 0),
     ("pulomas_lrtj", "Pulomas (LRT Jakarta)", "LRT", -6.17731, 106.89339, JT, 0.50, 0, 0),
     ("equestrian_lrtj", "Equestrian (LRT Jakarta)", "LRT", -6.18355, 106.89135, JT, 0.50, 0, 0),
     ("velodrome_lrtj", "Velodrome (LRT Jakarta)", "LRT", -6.19213, 106.89118, JT, 0.55, 0, 0),
     ("rawamangun_lrtj", "Rawamangun (LRT Jakarta)", "LRT", -6.19314, 106.88251, JT, 0.50, 0, 0),
-    ("pramuka_lrtj", "Pramuka BPKP (LRT Jakarta)", "LRT", -6.19201, 106.87074, JT, 0.50, 0, 0),
-    ("matraman_lrtj", "Matraman (LRT Jakarta)", "LRT", -6.19508, 106.85998, JT, 0.50, 0, 0),
+    ("pramuka_lrtj", "Pramuka BPKP (LRT Jakarta)", "LRT", -6.19201, 106.87074, JP, 0.50, 0, 0),
+    ("matraman_lrtj", "Matraman (LRT Jakarta)", "LRT", -6.19508, 106.85998, JP, 0.50, 0, 0),
+    ("proklamasi_lrtj", "Proklamasi (LRT Jakarta)", "LRT", -6.20212, 106.85021, JP, 0.50, 0, 0),
     ("manggarai_lrtj", "Manggarai (LRT Jakarta)", "LRT", -6.20865, 106.84567, JS, 0.65, 0, 0),
-    ("harmoni_tj", "Harmoni (TJ)", "TJ", -6.16540, 106.82070, JP, 0.90, 3, 3),
-    ("monas_tj", "Monas (TJ)", "TJ", -6.17560, 106.82300, JP, 0.70, 3, 3),
-    ("bundaran_hi_tj", "Bundaran HI Astra (TJ)", "TJ", -6.19340, 106.82300, JP, 0.80, 0, 0),
-    ("dukuh_atas_tj", "Dukuh Atas (TJ)", "TJ", -6.20170, 106.82280, JP, 0.90, 3, 2),
-    ("semanggi_tj", "Semanggi / Benhil (TJ)", "TJ", -6.21640, 106.81670, JP, 0.85, 6, 3),
-    ("bundaran_senayan_tj", "Bundaran Senayan (TJ)", "TJ", -6.22780, 106.80070, JS, 0.75, 3, 2),
-    ("blok_m_tj", "Terminal Blok M (TJ)", "TJ", -6.24320, 106.80100, JS, 0.80, 2, 0),
-    ("glodok_tj", "Glodok (TJ)", "TJ", -6.14470, 106.81540, JB, 0.70, 0, 0),
-    ("kota_tj", "Kota (TJ)", "TJ", -6.13880, 106.81330, JB, 0.75, 0, 0),
-    ("pulo_gadung_tj", "Pulo Gadung (TJ)", "TJ", -6.18340, 106.90940, JT, 0.80, 3, 1),
-    ("senen_tj", "Senen (TJ)", "TJ", -6.17640, 106.84170, JP, 0.80, 4, 3),
-    ("kampung_melayu_tj", "Kampung Melayu (TJ)", "TJ", -6.22460, 106.86680, JT, 0.75, 3, 1),
-    ("cawang_uki_tj", "Cawang UKI (TJ)", "TJ", -6.25010, 106.87370, JT, 0.85, 4, 3),
-    ("salemba_tj", "Salemba UI (TJ)", "TJ", -6.19394, 106.84899, JP, 0.60, 0, 0),
-    ("gunung_sahari_tj", "Gunung Sahari Mangga Dua (TJ)", "TJ", -6.13706, 106.83244, JU, 0.60, 0, 0),
-    ("ancol_tj", "Ancol (TJ)", "TJ", -6.12711, 106.84471, JU, 0.55, 0, 0),
-    ("matraman_tj", "Matraman (TJ)", "TJ", -6.20003, 106.85448, JT, 0.65, 3, 2),
-    ("utan_kayu_tj", "Utan Kayu Rawamangun (TJ)", "TJ", -6.19757, 106.87405, JT, 0.60, 3, 2),
-    ("ragunan_tj", "Ragunan (TJ)", "TJ", -6.30528, 106.81845, JS, 0.60, 0, 0),
-    ("duren_tiga_tj", "Duren Tiga (TJ)", "TJ", -6.25198, 106.82694, JS, 0.60, 0, 0),
-    ("mampang_tj", "Mampang Prapatan (TJ)", "TJ", -6.24236, 106.82573, JS, 0.65, 3, 2),
-    ("kuningan_tj", "Kuningan Madya (TJ)", "TJ", -6.21341, 106.83029, JS, 0.70, 3, 2),
-    ("kampung_rambutan_tj", "Terminal Kampung Rambutan (TJ)", "TJ", -6.30979, 106.88315, JT, 0.80, 2, 0),
-    ("pgc_tj", "PGC Cililitan (TJ)", "TJ", -6.26184, 106.86570, JT, 0.80, 3, 1),
-    ("lebak_bulus_tj", "Lebak Bulus (TJ)", "TJ", -6.28934, 106.77298, JS, 0.65, 0, 0),
-    ("pondok_indah_tj", "Pondok Indah (TJ)", "TJ", -6.26320, 106.78479, JS, 0.60, 0, 0),
-    ("kebayoran_lama_tj", "Kebayoran Lama (TJ)", "TJ", -6.25284, 106.78167, JS, 0.65, 3, 2),
-    ("kebon_jeruk_tj", "Kebon Jeruk (TJ)", "TJ", -6.19260, 106.76820, JB, 0.60, 0, 0),
-    ("grogol_tj", "Terminal Grogol (TJ)", "TJ", -6.16646, 106.79041, JB, 0.75, 3, 1),
-    ("kalideres_tj", "Terminal Kalideres (TJ)", "TJ", -6.15414, 106.70622, JB, 0.70, 0, 0),
-    ("rawa_buaya_tj", "Rawa Buaya (TJ)", "TJ", -6.16061, 106.72537, JB, 0.60, 0, 0),
-    ("pinang_ranti_tj", "Terminal Pinang Ranti (TJ)", "TJ", -6.29129, 106.88588, JT, 0.65, 0, 0),
-    ("pancoran_tj", "Pancoran (TJ)", "TJ", -6.24297, 106.84453, JS, 0.65, 0, 0),
-    ("slipi_tj", "Slipi Petamburan (TJ)", "TJ", -6.20136, 106.79958, JB, 0.65, 0, 0),
-    ("pluit_tj", "Pluit (TJ)", "TJ", -6.11564, 106.79083, JU, 0.60, 0, 0),
-    ("tanjung_priok_tj", "Terminal Tanjung Priok (TJ)", "TJ", -6.10985, 106.88206, JU, 0.65, 0, 0),
-    ("pulo_gebang_tj", "Terminal Pulo Gebang (TJ)", "TJ", -6.21173, 106.95124, JT, 0.70, 0, 0),
-    ("csw_tj", "CSW / ASEAN (TJ)", "TJ", -6.23870, 106.79905, JS, 0.70, 3, 2),
-    ("cipulir_tj", "Cipulir (TJ)", "TJ", -6.23781, 106.77495, JS, 0.60, 0, 0),
-    ("puri_beta_tj", "Puri Beta Ciledug (TJ)", "TJ", -6.22870, 106.70810, KOTANG, 0.65, 0, 0),
-    ("bekasi_bus", "Bekasi (Halte Transjabodetabek)", "TJ", -6.23780, 107.00120, KOBE, 0.80, 0, 0),
-    ("summarecon_bekasi_tj", "Summarecon Bekasi (TJ)", "TJ", -6.22630, 107.00100, KOBE, 0.72, 0, 0),
-    ("bogor_bus", "Bogor (Halte Transjabodetabek)", "TJ", -6.59750, 106.79320, KOBO, 0.80, 0, 0),
-    ("cikarang_bus", "Cikarang (Terminal Bus)", "TJ", -6.26190, 107.13701, KABE, 0.65, 0, 0),
-    ("bsd_bus", "Terminal BSD", "TJ", -6.30613, 106.68548, TANGSEL, 0.70, 0, 0),
-    ("alam_sutera_tj", "Alam Sutera (TJ)", "TJ", -6.22150, 106.65400, KOTANG, 0.72, 0, 0),
-    ("poris_bus", "Terminal Poris Plawad", "TJ", -6.17423, 106.66496, KOTANG, 0.70, 0, 0),
-    ("depok_bus", "Terminal Depok", "TJ", -6.39164, 106.82225, DPK, 0.75, 0, 0),
-    ("sawangan_tj", "Sawangan (TJ)", "TJ", -6.40050, 106.76400, DPK, 0.68, 0, 0),
-    ("pik_tj", "PIK Avenue (TJ)", "TJ", -6.10900, 106.74050, JU, 0.68, 0, 0),
-    ("pik2_tj", "PIK 2 (TJ)", "TJ", -6.05350, 106.69400, KABTANG, 0.65, 0, 0),
-    ("cibubur_bus", "Cibubur Junction (Transjabodetabek)", "TJ", -6.36877, 106.89363, JT, 0.65, 0, 0),
+    ("harmoni_tj", "Harmoni (TJ)", "TJ", None, None, JP, 0.90, 3, 3),
+    ("monas_tj", "Monas (TJ)", "TJ", None, None, JP, 0.70, 3, 3),
+    ("bundaran_hi_tj", "Bundaran HI Astra (TJ)", "TJ", None, None, JP, 0.80, 0, 0),
+    ("dukuh_atas_tj", "Dukuh Atas / Galunggung (TJ)", "TJ", None, None, JS, 0.90, 3, 2),
+    ("semanggi_tj", "Semanggi / Benhil (TJ)", "TJ", None, None, JS, 0.85, 6, 3),
+    ("bundaran_senayan_tj", "Bundaran Senayan (TJ)", "TJ", None, None, JP, 0.75, 3, 2),
+    ("blok_m_tj", "Terminal Blok M (TJ)", "TJ", None, None, JS, 0.80, 2, 0),
+    ("glodok_tj", "Glodok (TJ)", "TJ", None, None, JB, 0.70, 0, 0),
+    ("kota_tj", "Kota (TJ)", "TJ", None, None, JB, 0.75, 0, 0),
+    ("pulo_gadung_tj", "Pulo Gadung (TJ)", "TJ", None, None, JT, 0.80, 3, 1),
+    ("senen_tj", "Senen (TJ)", "TJ", None, None, JP, 0.80, 4, 3),
+    ("kampung_melayu_tj", "Kampung Melayu (TJ)", "TJ", None, None, JT, 0.75, 3, 1),
+    ("cawang_uki_tj", "Cawang Sentral (TJ)", "TJ", None, None, JT, 0.85, 4, 3),
+    ("salemba_tj", "Salemba (TJ)", "TJ", None, None, JP, 0.60, 0, 0),
+    ("gunung_sahari_tj", "Gunung Sahari (TJ)", "TJ", None, None, JU, 0.60, 0, 0),
+    ("ancol_tj", "Ancol (TJ)", "TJ", None, None, JU, 0.55, 0, 0),
+    ("matraman_tj", "Matraman / Flyover Pramuka (TJ)", "TJ", None, None, JT, 0.65, 3, 2),
+    ("simpang_pramuka_tj", "Simpang Pramuka (TJ)", "TJ", None, None, JT, 0.60, 3, 2),
+    ("manggarai_tj", "Manggarai (TJ)", "TJ", None, None, JS, 0.75, 3, 2),
+    ("ragunan_tj", "Ragunan (TJ)", "TJ", None, None, JS, 0.60, 0, 0),
+    ("duren_tiga_tj", "Duren Tiga (TJ)", "TJ", None, None, JS, 0.60, 0, 0),
+    ("mampang_tj", "Mampang Prapatan (TJ)", "TJ", None, None, JS, 0.65, 3, 2),
+    ("kuningan_tj", "Kuningan Madya (TJ)", "TJ", None, None, JS, 0.70, 3, 2),
+    ("kampung_rambutan_tj", "Terminal Kampung Rambutan (TJ)", "TJ", None, None, JT, 0.80, 2, 0),
+    ("pgc_tj", "PGC Cililitan (TJ)", "TJ", None, None, JT, 0.80, 3, 1),
+    ("cawang_cililitan_tj", "Cawang Cililitan (TJ)", "TJ", None, None, JT, 0.65, 3, 1),
+    ("lebak_bulus_tj", "Lebak Bulus (TJ)", "TJ", None, None, JS, 0.65, 0, 0),
+    ("pondok_indah_tj", "Pondok Indah (TJ)", "TJ", None, None, JS, 0.60, 0, 0),
+    ("kebayoran_lama_tj", "Kebayoran / Velbak (TJ)", "TJ", None, None, JS, 0.65, 3, 2),
+    ("kebon_jeruk_tj", "Kebon Jeruk (TJ)", "TJ", None, None, JB, 0.60, 0, 0),
+    ("grogol_tj", "Grogol / Grogol Reformasi (TJ)", "TJ", None, None, JB, 0.75, 3, 1),
+    ("petojo_tj", "Petojo (TJ)", "TJ", None, None, JP, 0.65, 3, 1),
+    ("juanda_tj", "Juanda (TJ)", "TJ", None, None, JP, 0.70, 2, 1),
+    ("pasar_baru_tj", "Pasar Baru (TJ)", "TJ", None, None, JP, 0.65, 0, 0),
+    ("kalideres_tj", "Kalideres (TJ)", "TJ", None, None, JB, 0.70, 0, 0),
+    ("rawa_buaya_tj", "Rawa Buaya (TJ)", "TJ", None, None, JB, 0.60, 0, 0),
+    ("pinang_ranti_tj", "Pinang Ranti (TJ)", "TJ", None, None, JT, 0.65, 0, 0),
+    ("cikoko_tj", "Cikoko (TJ)", "TJ", None, None, JS, 0.65, 0, 0),
+    ("pancoran_tj", "Pancoran Tugu (TJ)", "TJ", None, None, JS, 0.65, 2, 1),
+    ("slipi_tj", "Petamburan (TJ)", "TJ", None, None, JP, 0.65, 2, 1),
+    ("pluit_tj", "Pluit (TJ)", "TJ", None, None, JU, 0.60, 0, 0),
+    ("tanjung_priok_tj", "Tanjung Priok (TJ)", "TJ", None, None, JU, 0.65, 0, 0),
+    ("pulo_gebang_tj", "Pulo Gebang (TJ)", "TJ", None, None, JT, 0.70, 0, 0),
+    ("jatinegara_tj", "Stasiun Jatinegara (TJ)", "TJ", None, None, JT, 0.70, 2, 1),
+    ("csw_tj", "CSW 1 / ASEAN (TJ)", "TJ", None, None, JS, 0.70, 3, 2),
+    ("cipulir_tj", "Cipulir (TJ)", "TJ", None, None, JS, 0.60, 0, 0),
+    ("cbd_ciledug_tj", "CBD Ciledug (TJ)", "TJ", None, None, KOTANG, 0.65, 0, 0),
+    ("tegal_mampang_tj", "Tegal Mampang (TJ)", "TJ", None, None, JS, 0.65, 0, 0),
+    ("summarecon_bekasi_tj", "Summarecon Bekasi (TJ)", "TJ", None, None, KOBE, 0.72, 0, 0),
+    ("kayuringin_tj", "Kayuringin (TJ)", "TJ", None, None, KOBE, 0.65, 0, 0),
+    ("bnn_cawang_tj", "Cawang BNN (TJ)", "TJ", None, None, JT, 0.75, 0, 0),
+    ("terminal_bekasi_tj", "Terminal Bekasi (TJ)", "TJ", None, None, KOBE, 0.80, 0, 0),
+    ("bekasi_barat_tj", "Mega Mall Bekasi (TJ)", "TJ", None, None, KOBE, 0.72, 0, 0),
+    ("hollywood_junction_tj", "Hollywood Junction Cikarang (TJ)", "TJ", None, None, KABE, 0.65, 0, 0),
+    ("cafe_walk_tj", "Cafe Walk (TJ)", "TJ", None, None, KABE, 0.60, 0, 0),
+    ("bogor_bus", "Botani Square Bogor (TJ)", "TJ", None, None, KOBO, 0.80, 0, 0),
+    ("bsd_bus", "Serpong BSD (TJ)", "TJ", None, None, KABTANG, 0.70, 0, 0),
+    ("bundaran_alam_sutera_tj", "Bundaran Alam Sutera (TJ)", "TJ", None, None, TANGSEL, 0.68, 0, 0),
+    ("alam_sutera_tj", "Mall Alam Sutera (TJ)", "TJ", None, None, TANGSEL, 0.72, 0, 0),
+    ("tol_kebon_jeruk_tj", "Tol Kebon Jeruk (TJ)", "TJ", None, None, JB, 0.70, 3, 1),
+    ("poris_bus", "Terminal Poris Plawad (TJ)", "TJ", None, None, KOTANG, 0.70, 2, 0),
+    ("tangerang_city_tj", "Tangerang City (TJ)", "TJ", None, None, KOTANG, 0.70, 2, 0),
+    ("depok_bus", "Terminal Depok Baru (TJ)", "TJ", None, None, DPK, 0.75, 0, 0),
+    ("sawangan_tj", "Terminal Sawangan (TJ)", "TJ", None, None, DPK, 0.68, 0, 0),
+    ("pik_tj", "PIK Avenue (TJ)", "TJ", None, None, JU, 0.68, 0, 0),
+    ("pik2_tj", "Shelter PIK 2 (TJ)", "TJ", None, None, KABTANG, 0.65, 0, 0),
+    ("cibubur_bus", "Cibubur Junction (TJ)", "TJ", None, None, JT, 0.65, 3, 1),
 ]
 
 DAFTAR_LINE = {
-    "KRL_BOGOR": {"nama": "KRL Lin Bogor", "moda": "KRL", "warna": "#d6202a", "faktor_kepadatan": 1.08, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "KRL_NAMBO": {"nama": "KRL Lin Bogor (cabang Nambo)", "moda": "KRL", "warna": "#ef5b62", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 20, "normal": 30, "malam": 40}},
-    "KRL_CIKARANG": {"nama": "KRL Lin Cikarang", "moda": "KRL", "warna": "#1f7ad6", "faktor_kepadatan": 1.05, "headway_menit": {"sibuk": 10, "normal": 15, "malam": 20}},
-    "KRL_SENEN": {"nama": "KRL Lin Cikarang (via Pasar Senen)", "moda": "KRL", "warna": "#4f9be0", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 15, "normal": 20, "malam": 30}},
-    "KRL_RANGKAS": {"nama": "KRL Lin Rangkasbitung", "moda": "KRL", "warna": "#1d9a52", "faktor_kepadatan": 1.02, "headway_menit": {"sibuk": 8, "normal": 15, "malam": 20}},
-    "KRL_TANGERANG": {"nama": "KRL Lin Tangerang", "moda": "KRL", "warna": "#7b4a2a", "faktor_kepadatan": 0.98, "headway_menit": {"sibuk": 10, "normal": 15, "malam": 20}},
-    "KRL_PRIOK": {"nama": "KRL Lin Tanjung Priok", "moda": "KRL", "warna": "#e277b3", "faktor_kepadatan": 0.70, "headway_menit": {"sibuk": 20, "normal": 25, "malam": 30}},
-    "MRT_NS": {"nama": "MRT Lin Utara-Selatan", "moda": "MRT", "warna": "#0b2a6f", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 5, "normal": 10, "malam": 10}},
-    "LRT_CIBUBUR": {"nama": "LRT Jabodebek Lin Cibubur", "moda": "LRT", "warna": "#0f9e94", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 8, "normal": 15, "malam": 20}},
-    "LRT_BEKASI": {"nama": "LRT Jabodebek Lin Bekasi", "moda": "LRT", "warna": "#13b8a6", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 8, "normal": 15, "malam": 20}},
-    "LRT_JAKARTA": {"nama": "LRT Jakarta Pegangsaan Dua–Manggarai", "moda": "LRT", "kecepatan": "LRTJ", "warna": "#c0392b", "faktor_kepadatan": 0.60, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "TJ_K1": {"nama": "TransJakarta Koridor 1", "moda": "TJ", "warna": "#f08a24", "faktor_kepadatan": 1.05, "headway_menit": {"sibuk": 3, "normal": 5, "malam": 10}},
-    "TJ_K2": {"nama": "TransJakarta Koridor 2", "moda": "TJ", "warna": "#f5a04a", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "TJ_K3": {"nama": "TransJakarta Koridor 3", "moda": "TJ", "warna": "#e8a33d", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 5, "normal": 8, "malam": 15}},
-    "TJ_K4": {"nama": "TransJakarta Koridor 4", "moda": "TJ", "warna": "#d9822b", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "TJ_K5": {"nama": "TransJakarta Koridor 5", "moda": "TJ", "warna": "#e07b10", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "TJ_K6": {"nama": "TransJakarta Koridor 6", "moda": "TJ", "warna": "#f2b468", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 5, "normal": 8, "malam": 15}},
-    "TJ_K7": {"nama": "TransJakarta Koridor 7", "moda": "TJ", "warna": "#c96a0a", "faktor_kepadatan": 0.95, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "TJ_K8": {"nama": "TransJakarta Koridor 8", "moda": "TJ", "warna": "#b85c0c", "faktor_kepadatan": 0.90, "headway_menit": {"sibuk": 6, "normal": 10, "malam": 15}},
-    "TJ_K9": {"nama": "TransJakarta Koridor 9", "moda": "TJ", "warna": "#ffb361", "faktor_kepadatan": 1.00, "headway_menit": {"sibuk": 5, "normal": 8, "malam": 15}},
-    "TJ_K10": {"nama": "TransJakarta Koridor 10", "moda": "TJ", "warna": "#cf7a2e", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 8, "normal": 12, "malam": 20}},
-    "TJ_K11": {"nama": "TransJakarta Koridor 11", "moda": "TJ", "warna": "#e39a5a", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 8, "normal": 12, "malam": 20}},
-    "TJ_K13": {"nama": "TransJakarta Koridor 13 (layang)", "moda": "TJ", "profil_kemacetan": "LRT", "warna": "#a65c1a", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 5, "normal": 10, "malam": 15}},
-    "TJB_BEKASI": {"nama": "Transjabodetabek Bekasi–Blok M (via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#a855f7", "faktor_kepadatan": 0.90, "headway_menit": {"sibuk": 15, "normal": 20, "malam": 30}},
-    "TJB_BOGOR": {"nama": "Transjabodetabek Bogor–Blok M (via Tol Jagorawi)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#7c3aed", "faktor_kepadatan": 0.90, "headway_menit": {"sibuk": 15, "normal": 20, "malam": 30}},
-    "TJB_CIBUBUR": {"nama": "Transjabodetabek Cibubur–Kuningan (via Tol Jagorawi)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#9333ea", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 15, "normal": 25, "malam": 40}},
-    "TJB_BSD": {"nama": "Transjabodetabek BSD–Senayan (via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#8b5cf6", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 15, "normal": 25, "malam": 40}},
-    "TJB_CIKARANG": {"nama": "Transjabodetabek Cikarang–Blok M (via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#6d28d9", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 20, "normal": 30, "malam": 45}},
-    "TJB_TANGERANG": {"nama": "Transjabodetabek Poris Plawad–Grogol (via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#c084fc", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 15, "normal": 25, "malam": 40}},
-    "TJB_DEPOK": {"nama": "Transjabodetabek Depok–Cawang (via Jl. Raya Bogor)", "moda": "TJ", "warna": "#b794f4", "faktor_kepadatan": 0.90, "headway_menit": {"sibuk": 10, "normal": 15, "malam": 30}},
-    "TJB_ALAM_SUTERA": {"nama": "Transjabodetabek Alam Sutera–Blok M (S61 via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#9d4edd", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 12, "normal": 20, "malam": 30}},
-    "TJB_PIK": {"nama": "Transjabodetabek PIK 2–Blok M (T31 via Tol)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#7b2cbf", "faktor_kepadatan": 0.85, "headway_menit": {"sibuk": 15, "normal": 20, "malam": 35}},
-    "TJB_SAWANGAN": {"nama": "Transjabodetabek Sawangan–Lebak Bulus (D41 via Tol Desari)", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#5a189a", "faktor_kepadatan": 0.80, "headway_menit": {"sibuk": 15, "normal": 25, "malam": 35}},
+    "KRL_BOGOR": {"nama": "KRL Lin Bogor", "moda": "KRL", "warna": "#d6202a", "faktor_kepadatan": 1.08},
+    "KRL_NAMBO": {"nama": "KRL Lin Bogor (cabang Nambo)", "moda": "KRL", "warna": "#ef5b62", "faktor_kepadatan": 0.85},
+    "KRL_CIKARANG": {"nama": "KRL Lin Cikarang", "moda": "KRL", "warna": "#1f7ad6", "faktor_kepadatan": 1.05},
+    "KRL_SENEN": {"nama": "KRL Lin Cikarang (via Pasar Senen)", "moda": "KRL", "warna": "#4f9be0", "faktor_kepadatan": 0.95},
+    "KRL_RANGKAS": {"nama": "KRL Lin Rangkasbitung", "moda": "KRL", "warna": "#1d9a52", "faktor_kepadatan": 1.02},
+    "KRL_TANGERANG": {"nama": "KRL Lin Tangerang", "moda": "KRL", "warna": "#7b4a2a", "faktor_kepadatan": 0.98},
+    "KRL_PRIOK": {"nama": "KRL Lin Tanjung Priok", "moda": "KRL", "warna": "#e277b3", "faktor_kepadatan": 0.70},
+    "MRT_NS": {"nama": "MRT Lin Utara-Selatan", "moda": "MRT", "warna": "#0b2a6f", "faktor_kepadatan": 0.95},
+    "LRT_CIBUBUR": {"nama": "LRT Jabodebek Lin Cibubur", "moda": "LRT", "warna": "#0f9e94", "faktor_kepadatan": 0.85},
+    "LRT_BEKASI": {"nama": "LRT Jabodebek Lin Bekasi", "moda": "LRT", "warna": "#13b8a6", "faktor_kepadatan": 0.85},
+    "LRT_JAKARTA": {"nama": "LRT Jakarta Kelapa Gading–Manggarai", "moda": "LRT", "kecepatan": "LRTJ", "warna": "#c0392b", "faktor_kepadatan": 0.60},
+    "TJ_K1": {"nama": "TransJakarta Koridor 1", "moda": "TJ", "warna": "#f08a24", "faktor_kepadatan": 1.05},
+    "TJ_K2": {"nama": "TransJakarta Koridor 2", "moda": "TJ", "warna": "#f5a04a", "faktor_kepadatan": 0.95},
+    "TJ_K3": {"nama": "TransJakarta Koridor 3", "moda": "TJ", "warna": "#e8a33d", "faktor_kepadatan": 0.95},
+    "TJ_K4": {"nama": "TransJakarta Koridor 4", "moda": "TJ", "warna": "#d9822b", "faktor_kepadatan": 0.85},
+    "TJ_K5": {"nama": "TransJakarta Koridor 5", "moda": "TJ", "warna": "#e07b10", "faktor_kepadatan": 0.95},
+    "TJ_K6": {"nama": "TransJakarta Koridor 6", "moda": "TJ", "warna": "#f2b468", "faktor_kepadatan": 0.95},
+    "TJ_K7": {"nama": "TransJakarta Koridor 7", "moda": "TJ", "warna": "#c96a0a", "faktor_kepadatan": 0.95},
+    "TJ_K8": {"nama": "TransJakarta Koridor 8", "moda": "TJ", "warna": "#b85c0c", "faktor_kepadatan": 0.90},
+    "TJ_K9": {"nama": "TransJakarta Koridor 9", "moda": "TJ", "warna": "#ffb361", "faktor_kepadatan": 1.00},
+    "TJ_K10": {"nama": "TransJakarta Koridor 10", "moda": "TJ", "warna": "#cf7a2e", "faktor_kepadatan": 0.85},
+    "TJ_K11": {"nama": "TransJakarta Koridor 11", "moda": "TJ", "warna": "#e39a5a", "faktor_kepadatan": 0.85},
+    "TJ_K13": {"nama": "TransJakarta Koridor 13 (layang)", "moda": "TJ", "profil_kemacetan": "LRT", "warna": "#a65c1a", "faktor_kepadatan": 0.85},
+    "TJB_B11": {"nama": "Transjabodetabek B11 Summarecon Bekasi–Cawang", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#a855f7", "faktor_kepadatan": 0.90},
+    "TJB_B25": {"nama": "Transjabodetabek B25 Bekasi–Dukuh Atas", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#6d28d9", "faktor_kepadatan": 0.90},
+    "TJB_B51": {"nama": "Transjabodetabek B51 Cikarang–Cawang", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#7b2cbf", "faktor_kepadatan": 0.85},
+    "TJB_P11": {"nama": "Transjabodetabek P11 Bogor–Blok M", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#7c3aed", "faktor_kepadatan": 0.90},
+    "TJB_7C": {"nama": "TransJakarta 7C Cibubur–Cawang Cililitan", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#9333ea", "faktor_kepadatan": 0.85},
+    "TJB_S11": {"nama": "Transjabodetabek S11 BSD–Grogol", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#8b5cf6", "faktor_kepadatan": 0.85},
+    "TJB_S61": {"nama": "Transjabodetabek S61 Alam Sutera–Blok M", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#9d4edd", "faktor_kepadatan": 0.85},
+    "TJB_T11": {"nama": "Transjabodetabek T11 Poris Plawad–Petamburan", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#c084fc", "faktor_kepadatan": 0.85},
+    "TJB_T12": {"nama": "Transjabodetabek T12 Poris Plawad–Juanda", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#b794f4", "faktor_kepadatan": 0.85},
+    "TJB_T31": {"nama": "Transjabodetabek T31 PIK 2–Blok M", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#a21caf", "faktor_kepadatan": 0.85},
+    "TJB_D11": {"nama": "Transjabodetabek D11 Depok–Cawang via Cibubur", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#86198f", "faktor_kepadatan": 0.90},
+    "TJB_D41": {"nama": "Transjabodetabek D41 Sawangan–Lebak Bulus", "moda": "TJ", "profil_kemacetan": "TOL", "warna": "#5a189a", "faktor_kepadatan": 0.80},
     "JALAN": {"nama": "Jalan kaki / transfer antar-moda", "moda": "JALAN", "warna": "#8a8f98", "faktor_kepadatan": 1.00, "headway_menit": {"sibuk": 0, "normal": 0, "malam": 0}},
 }
 
@@ -242,29 +265,31 @@ URUTAN_LINE = {
     "MRT_NS": ["lebak_bulus", "fatmawati", "cipete_raya", "haji_nawi", "blok_a", "blok_m_mrt", "asean_mrt", "senayan_mrt", "istora_mrt", "bendungan_hilir_mrt", "setiabudi_mrt", "dukuh_atas_mrt", "bundaran_hi_mrt"],
     "LRT_CIBUBUR": ["dukuh_atas_lrt", "setiabudi_lrt", "rasuna_said_lrt", "kuningan_lrt", "pancoran_lrt", "cikoko_lrt", "ciliwung_lrt", "cawang_lrt", "taman_mini_lrt", "kampung_rambutan_lrt", "ciracas_lrt", "harjamukti_lrt"],
     "LRT_BEKASI": ["dukuh_atas_lrt", "setiabudi_lrt", "rasuna_said_lrt", "kuningan_lrt", "pancoran_lrt", "cikoko_lrt", "ciliwung_lrt", "cawang_lrt", "halim_lrt", "jatibening_baru_lrt", "cikunir_1_lrt", "cikunir_2_lrt", "bekasi_barat_lrt", "jatimulya_lrt"],
-    "LRT_JAKARTA": ["kelapa_gading_lrtj", "boulevard_utara_lrtj", "boulevard_selatan_lrtj", "pulomas_lrtj", "equestrian_lrtj", "velodrome_lrtj", "rawamangun_lrtj", "pramuka_lrtj", "matraman_lrtj", "manggarai_lrtj"],
-    "TJ_K1": ["blok_m_tj", "bundaran_senayan_tj", "semanggi_tj", "dukuh_atas_tj", "bundaran_hi_tj", "monas_tj", "harmoni_tj", "glodok_tj", "kota_tj"],
+    "LRT_JAKARTA": ["kelapa_gading_lrtj", "boulevard_utara_lrtj", "boulevard_selatan_lrtj", "pulomas_lrtj", "equestrian_lrtj", "velodrome_lrtj", "rawamangun_lrtj", "pramuka_lrtj", "matraman_lrtj", "proklamasi_lrtj", "manggarai_lrtj"],
+    "TJ_K1": ["blok_m_tj", "csw_tj", "bundaran_senayan_tj", "semanggi_tj", "dukuh_atas_tj", "bundaran_hi_tj", "monas_tj", "harmoni_tj", "glodok_tj", "kota_tj"],
     "TJ_K2": ["pulo_gadung_tj", "senen_tj", "monas_tj"],
-    "TJ_K3": ["kalideres_tj", "rawa_buaya_tj", "grogol_tj", "harmoni_tj"],
-    "TJ_K4": ["pulo_gadung_tj", "utan_kayu_tj", "matraman_tj", "dukuh_atas_tj"],
+    "TJ_K3": ["kalideres_tj", "rawa_buaya_tj", "grogol_tj", "petojo_tj", "monas_tj"],
+    "TJ_K4": ["pulo_gadung_tj", "simpang_pramuka_tj", "matraman_tj", "manggarai_tj", "dukuh_atas_tj"],
     "TJ_K5": ["kampung_melayu_tj", "matraman_tj", "salemba_tj", "senen_tj", "gunung_sahari_tj", "ancol_tj"],
     "TJ_K6": ["ragunan_tj", "duren_tiga_tj", "mampang_tj", "kuningan_tj", "dukuh_atas_tj"],
-    "TJ_K7": ["kampung_rambutan_tj", "pgc_tj", "cawang_uki_tj", "kampung_melayu_tj"],
-    "TJ_K8": ["lebak_bulus_tj", "pondok_indah_tj", "kebayoran_lama_tj", "kebon_jeruk_tj", "grogol_tj", "harmoni_tj"],
-    "TJ_K9": ["pinang_ranti_tj", "cawang_uki_tj", "pancoran_tj", "semanggi_tj", "slipi_tj", "grogol_tj", "pluit_tj"],
-    "TJ_K10": ["tanjung_priok_tj", "utan_kayu_tj", "cawang_uki_tj", "pgc_tj"],
-    "TJ_K11": ["pulo_gebang_tj", "kampung_melayu_tj"],
-    "TJ_K13": ["puri_beta_tj", "cipulir_tj", "csw_tj", "mampang_tj"],
-    "TJB_BEKASI": ["summarecon_bekasi_tj", "bekasi_bus", "semanggi_tj", "blok_m_tj"],
-    "TJB_BOGOR": ["bogor_bus", "cawang_uki_tj", "semanggi_tj", "blok_m_tj"],
-    "TJB_CIBUBUR": ["cibubur_bus", "cawang_uki_tj", "kuningan_tj"],
-    "TJB_BSD": ["bsd_bus", "alam_sutera_tj", "bundaran_senayan_tj"],
-    "TJB_CIKARANG": ["cikarang_bus", "semanggi_tj", "blok_m_tj"],
-    "TJB_TANGERANG": ["poris_bus", "alam_sutera_tj", "grogol_tj"],
-    "TJB_DEPOK": ["depok_bus", "pgc_tj", "cawang_uki_tj"],
-    "TJB_ALAM_SUTERA": ["alam_sutera_tj", "kebon_jeruk_tj", "bundaran_senayan_tj", "blok_m_tj"],
-    "TJB_PIK": ["pik2_tj", "pik_tj", "pluit_tj", "grogol_tj", "bundaran_senayan_tj", "blok_m_tj"],
-    "TJB_SAWANGAN": ["sawangan_tj", "lebak_bulus_tj"],
+    "TJ_K7": ["kampung_rambutan_tj", "pgc_tj", "cawang_cililitan_tj", "cawang_uki_tj", "kampung_melayu_tj"],
+    "TJ_K8": ["lebak_bulus_tj", "pondok_indah_tj", "kebayoran_lama_tj", "kebon_jeruk_tj", "grogol_tj", "petojo_tj", "juanda_tj", "pasar_baru_tj"],
+    "TJ_K9": ["pinang_ranti_tj", "cawang_uki_tj", "cikoko_tj", "pancoran_tj", "semanggi_tj", "slipi_tj", "grogol_tj", "pluit_tj"],
+    "TJ_K10": ["tanjung_priok_tj", "simpang_pramuka_tj", "cawang_uki_tj", "cawang_cililitan_tj", "pgc_tj"],
+    "TJ_K11": ["pulo_gebang_tj", "jatinegara_tj", "kampung_melayu_tj"],
+    "TJ_K13": ["cbd_ciledug_tj", "cipulir_tj", "kebayoran_lama_tj", "csw_tj", "tegal_mampang_tj"],
+    "TJB_B11": ["summarecon_bekasi_tj", "kayuringin_tj", "bnn_cawang_tj"],
+    "TJB_B25": ["terminal_bekasi_tj", "bekasi_barat_tj", "jatinegara_tj", "manggarai_tj", "dukuh_atas_tj"],
+    "TJB_B51": ["hollywood_junction_tj", "cafe_walk_tj", "cawang_uki_tj"],
+    "TJB_P11": ["bogor_bus", "cibubur_bus", "pancoran_tj", "blok_m_tj"],
+    "TJB_7C": ["cibubur_bus", "cawang_cililitan_tj"],
+    "TJB_S11": ["bsd_bus", "bundaran_alam_sutera_tj", "tol_kebon_jeruk_tj", "grogol_tj"],
+    "TJB_S61": ["alam_sutera_tj", "tol_kebon_jeruk_tj", "slipi_tj", "bundaran_senayan_tj", "blok_m_tj"],
+    "TJB_T11": ["poris_bus", "tangerang_city_tj", "tol_kebon_jeruk_tj", "slipi_tj"],
+    "TJB_T12": ["poris_bus", "tangerang_city_tj", "tol_kebon_jeruk_tj", "petojo_tj", "juanda_tj"],
+    "TJB_T31": ["pik2_tj", "pik_tj", "slipi_tj", "blok_m_tj"],
+    "TJB_D11": ["depok_bus", "cibubur_bus", "cawang_uki_tj"],
+    "TJB_D41": ["sawangan_tj", "lebak_bulus_tj"],
 }
 
 TRANSFER_JALAN_KAKI = [
@@ -275,26 +300,26 @@ TRANSFER_JALAN_KAKI = [
     ("dukuh_atas_mrt", "dukuh_atas_lrt", 1),
     ("dukuh_atas_lrt", "dukuh_atas_tj", 3),
     ("bundaran_hi_mrt", "bundaran_hi_tj", 1),
-    ("juanda", "harmoni_tj", 3),
     ("cawang", "cikoko_lrt", 2),
     ("cawang_lrt", "cawang_uki_tj", 3),
     ("blok_m_mrt", "blok_m_tj", 1),
     ("bendungan_hilir_mrt", "semanggi_tj", 3),
     ("pasar_senen", "senen_tj", 2),
-    ("jatinegara", "kampung_melayu_tj", 1),
+    ("jatinegara", "jatinegara_tj", 1),
     ("jakarta_kota", "kota_tj", 2),
-    ("bekasi", "bekasi_bus", 1),
-    ("bogor", "bogor_bus", 1),
     ("manggarai", "manggarai_lrtj", 2),
-    ("bsd_bus", "rawa_buntu", 1),
-    ("cikarang_bus", "cikarang", 1),
     ("cibubur_bus", "harjamukti_lrt", 1),
     ("pulo_gebang_tj", "cakung", 2),
     ("pancoran_tj", "pancoran_lrt", 2),
-    ("kalideres_tj", "kalideres", 1),
     ("lebak_bulus_tj", "lebak_bulus", 1),
     ("kampung_rambutan_tj", "kampung_rambutan_lrt", 1),
     ("pinang_ranti_tj", "taman_mini_lrt", 1),
+    ("sawah_besar", "harmoni_tj", 1),
+    ("palmerah", "slipi_tj", 2),
+    ("mampang_tj", "tegal_mampang_tj", 2),
+    ("poris_bus", "batu_ceper", 1),
+    ("depok_bus", "depok_baru", 1),
+    ("terminal_bekasi_tj", "bekasi_timur", 1),
 ]
 
 KURVA_KEPADATAN_MODA = {
@@ -347,9 +372,20 @@ def hitung_jarak_haversine_km(lat_1, lng_1, lat_2, lng_2):
     return 2 * RADIUS_BUMI_KM * math.asin(math.sqrt(nilai_a))
 
 
-def buat_daftar_simpul():
+def muat_sumber_resmi():
+    return json.loads((FOLDER_DATA / "sumber_resmi.json").read_text(encoding="utf-8"))
+
+
+def buat_daftar_simpul(resmi):
     daftar = []
     for kode, nama, moda, lat, lng, wilayah, faktor_hub, waktu_transfer, tangga in DAFTAR_SIMPUL:
+        ramah = tangga <= 1
+        if moda == "TJ":
+            halte = resmi["halte"][kode]
+            lat, lng = halte["lat"], halte["lng"]
+            terendah, tertinggi = BATAS_TANGGA_KURSI_RODA[halte["kursi_roda"]]
+            tangga = min(tertinggi, max(terendah, tangga))
+            ramah = tangga <= 1
         daftar.append({
             "id": kode,
             "nama": nama,
@@ -360,7 +396,7 @@ def buat_daftar_simpul():
             "faktor_hub": faktor_hub,
             "waktu_transfer_internal_menit": waktu_transfer,
             "tingkat_tangga_internal": tangga,
-            "ramah_disabilitas": tangga <= 1,
+            "ramah_disabilitas": ramah,
         })
     return daftar
 
@@ -384,26 +420,40 @@ def buat_jalur_jalan_kaki(simpul_asal, simpul_tujuan, tangga):
     }
 
 
-def buat_daftar_jalur(peta_simpul):
+def ukur_ruas(line, info, simpul_asal, simpul_tujuan, resmi):
+    asal, tujuan = simpul_asal["id"], simpul_tujuan["id"]
+    jarak_lurus = hitung_jarak_haversine_km(simpul_asal["lat"], simpul_asal["lng"], simpul_tujuan["lat"], simpul_tujuan["lng"])
+    if info["moda"] == "TJ":
+        jarak = resmi["ruas_bus"][f"{line}|{asal}|{tujuan}"]["jarak_km"]
+        lewat_tol = info.get("profil_kemacetan") == "TOL" and jarak >= JARAK_MINIMUM_TOL_KM
+        return jarak, hitung_waktu_segmen(jarak, "TOL" if lewat_tol else "TJ")
+    jarak = round(jarak_lurus * FAKTOR_LINTASAN_MODA[info["moda"]] + 0.005, 2)
+    menit = resmi["menit_ruas"].get("|".join([line, *sorted((asal, tujuan))]))
+    return jarak, menit or hitung_waktu_segmen(jarak, info.get("kecepatan", info["moda"]))
+
+
+def lengkapi_line(resmi):
+    return {kode: {**info, **({"headway_menit": resmi["headway"][kode]["hari_kerja"], "headway_menit_akhir_pekan": resmi["headway"][kode]["akhir_pekan"]} if kode in resmi["headway"] else {})} for kode, info in DAFTAR_LINE.items()}
+
+
+def susun_tarif(resmi):
+    return {**resmi["tarif"], "TJ_PAGI": TARIF_TJ_PAGI, "JAM_TJ_PAGI": JAM_TARIF_TJ_PAGI, "JAM_SIBUK_LRT": JAM_SIBUK_TARIF_LRT}
+
+
+def buat_daftar_jalur(peta_simpul, resmi):
     daftar = []
     line_per_simpul = {kode: set() for kode in peta_simpul}
     for kode_line, urutan in URUTAN_LINE.items():
         info = DAFTAR_LINE[kode_line]
-        profil = info.get("profil_kemacetan", info["moda"])
-        jenis_kecepatan = "TOL" if profil == "TOL" else info.get("kecepatan", info["moda"])
-        faktor_lintasan = FAKTOR_LINTASAN_MODA["TOL" if profil == "TOL" else info["moda"]]
         for asal, tujuan in zip(urutan, urutan[1:]):
-            simpul_asal = peta_simpul[asal]
-            simpul_tujuan = peta_simpul[tujuan]
-            jarak_lurus = hitung_jarak_haversine_km(simpul_asal["lat"], simpul_asal["lng"], simpul_tujuan["lat"], simpul_tujuan["lng"])
-            jarak = round(jarak_lurus * faktor_lintasan + 0.005, 2)
+            jarak, waktu = ukur_ruas(kode_line, info, peta_simpul[asal], peta_simpul[tujuan], resmi)
             daftar.append({
                 "asal": asal,
                 "tujuan": tujuan,
                 "line": kode_line,
                 "moda": info["moda"],
                 "jarak_km": jarak,
-                "waktu_dasar_menit": hitung_waktu_segmen(jarak, jenis_kecepatan),
+                "waktu_dasar_menit": waktu,
                 "tingkat_tangga": 0,
             })
             line_per_simpul[asal].add(kode_line)
@@ -457,9 +507,10 @@ def periksa_dataset(daftar_simpul, daftar_jalur):
 
 def main():
     FOLDER_DATA.mkdir(parents=True, exist_ok=True)
-    daftar_simpul = buat_daftar_simpul()
+    resmi = muat_sumber_resmi()
+    daftar_simpul = buat_daftar_simpul(resmi)
     peta_simpul = {simpul["id"]: simpul for simpul in daftar_simpul}
-    daftar_jalur = buat_daftar_jalur(peta_simpul)
+    daftar_jalur = buat_daftar_jalur(peta_simpul, resmi)
     kecepatan_tertinggi = periksa_dataset(daftar_simpul, daftar_jalur)
     profil = {
         "keterangan": "Profil kepadatan historis per jam (0-1) per moda, faktor kemacetan (pengali waktu tempuh, >= 1), dan kategori headway per jam. Nilai disusun dari pola jam sibuk komuter Jabodetabek (06.00-09.00 dan 16.00-19.30) untuk hari kerja, serta pola rekreasi siang-sore untuk akhir pekan, sebagai data simulasi.",
@@ -472,7 +523,7 @@ def main():
         "kategori_headway_per_jam_akhir_pekan": KATEGORI_HEADWAY_PER_JAM_AKHIR_PEKAN,
     }
     (FOLDER_DATA / "simpul.json").write_text(json.dumps({"simpul": daftar_simpul}, ensure_ascii=False, indent=2), encoding="utf-8")
-    (FOLDER_DATA / "jalur.json").write_text(json.dumps({"line": DAFTAR_LINE, "jalur": daftar_jalur}, ensure_ascii=False, indent=2), encoding="utf-8")
+    (FOLDER_DATA / "jalur.json").write_text(json.dumps({"line": lengkapi_line(resmi), "tarif": susun_tarif(resmi), "jalur": daftar_jalur}, ensure_ascii=False, indent=2), encoding="utf-8")
     (FOLDER_DATA / "profil_kepadatan.json").write_text(json.dumps(profil, ensure_ascii=False, indent=2), encoding="utf-8")
     jumlah_moda = {}
     for simpul in daftar_simpul:

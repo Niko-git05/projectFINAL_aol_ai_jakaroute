@@ -26,6 +26,7 @@ BATAS_KEPADATAN = 0.99
 BATAS_TITIK_SINGGAH = 6
 BATAS_LOG_ITERASI = 400
 TARIF_JAKLINGKO_MAKSIMUM = 10000
+OPERATOR_JAKLINGKO = ("MRT", "TJ", "LRT_JAKARTA")
 LINE_JALAN = "JALAN"
 AMBANG_KEPUTUSAN_BAWAAN = 3.0
 JUMLAH_HARI_KEYAKINAN = 60
@@ -90,7 +91,7 @@ SKENARIO_EVALUASI = [
     {"kode": "S04", "asal": "tebet", "tujuan": "sudirman", "jam": 7.5, "prioritas": "paling_sepi", "ramah_disabilitas": False, "fokus": "Menghindari Manggarai (prioritas kenyamanan)"},
     {"kode": "S05", "asal": "bogor", "tujuan": "blok_m_mrt", "jam": 12.0, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Rute S01 pada jam normal"},
     {"kode": "S06", "asal": "depok", "tujuan": "jakarta_kota", "jam": 12.0, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Rute langsung satu lin"},
-    {"kode": "S07", "asal": "jatinegara", "tujuan": "harmoni_tj", "jam": 17.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Menghindari transit Manggarai sore"},
+    {"kode": "S07", "asal": "jatinegara", "tujuan": "harmoni_tj", "jam": 17.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Jakarta Timur ke pusat kota saat jam pulang"},
     {"kode": "S08", "asal": "blok_m_mrt", "tujuan": "bekasi", "jam": 17.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Pulang kerja ke Bekasi"},
     {"kode": "S09", "asal": "pasar_senen", "tujuan": "sudirman", "jam": 17.5, "prioritas": "seimbang", "ramah_disabilitas": True, "fokus": "Mode ramah disabilitas"},
     {"kode": "S10", "asal": "bogor", "tujuan": "blok_m_mrt", "jam": 21.0, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Rute S01 pada malam hari"},
@@ -172,6 +173,7 @@ def muat_graf_dasar():
         "simpul": peta_simpul,
         "urutan_simpul": [simpul["id"] for simpul in daftar_simpul],
         "line": data_jalur["line"],
+        "tarif": data_jalur["tarif"],
         "jalur": data_jalur["jalur"],
         "tetangga": tetangga,
         "profil": profil,
@@ -410,7 +412,8 @@ def kunci_profil(nama, akhir_pekan):
 def ambil_headway(kode_line, jam, akhir_pekan=False):
     graf = muat_graf()
     kategori = graf["profil"][kunci_profil("kategori_headway_per_jam", akhir_pekan)][int(math.floor(jam % 24))]
-    return float(graf["line"][kode_line]["headway_menit"][kategori])
+    info = graf["line"][kode_line]
+    return float(info.get(kunci_profil("headway_menit", akhir_pekan), info["headway_menit"])[kategori])
 
 
 def ambil_faktor_kemacetan(moda, jam, akhir_pekan=False):
@@ -884,7 +887,7 @@ def cari_rute_jarak_terpendek(asal, tujuan):
     waktu_mulai = time.perf_counter()
     pencacah = itertools.count()
     ada_tempat = rute_memuat_tempat(graf, asal, tujuan)
-    keadaan_awal = (asal, False)
+    keadaan_awal = (asal, False, False)
     antrean = [(0.0, next(pencacah), keadaan_awal)]
     jarak_terbaik = {keadaan_awal: 0.0}
     induk = {keadaan_awal: None}
@@ -896,7 +899,7 @@ def cari_rute_jarak_terpendek(asal, tujuan):
         if keadaan in sudah_diperluas:
             continue
         sudah_diperluas.add(keadaan)
-        kode_simpul, sudah_naik = keadaan
+        kode_simpul, sudah_naik, habis_jalan = keadaan
         if len(log_iterasi) < BATAS_LOG_ITERASI:
             log_iterasi.append({
                 "langkah": len(sudah_diperluas),
@@ -913,10 +916,12 @@ def cari_rute_jarak_terpendek(asal, tujuan):
             keadaan_akhir = keadaan
             break
         for jalur in graf["tetangga"][kode_simpul]:
+            if habis_jalan and jalur["line"] == LINE_JALAN:
+                continue
             if ada_tempat and langkah_sia_sia(jalur, tujuan, keadaan == keadaan_awal, sudah_naik):
                 continue
             jarak_baru = jarak + jalur["jarak_km"]
-            keadaan_baru = (jalur["tujuan"], ada_tempat and (sudah_naik or naik_kendaraan(jalur)))
+            keadaan_baru = (jalur["tujuan"], ada_tempat and (sudah_naik or naik_kendaraan(jalur)), jalur["line"] == LINE_JALAN)
             if jarak_baru + 1e-12 < jarak_terbaik.get(keadaan_baru, math.inf):
                 jarak_terbaik[keadaan_baru] = jarak_baru
                 induk[keadaan_baru] = keadaan
@@ -927,12 +932,12 @@ def cari_rute_jarak_terpendek(asal, tujuan):
     urutan = [keadaan_akhir]
     while induk[urutan[-1]] is not None:
         urutan.append(induk[urutan[-1]])
-    daftar_jalur = susun_jalur_dari_urutan([kode for kode, _ in reversed(urutan)])
+    daftar_jalur = susun_jalur_dari_urutan([kode for kode, *_ in reversed(urutan)])
     return {
         "jalur": daftar_jalur,
         "jarak_km": jarak_terbaik[keadaan_akhir],
         "jumlah_ekspansi": len(sudah_diperluas),
-        "jumlah_simpul_unik": len({kode for kode, _ in sudah_diperluas}),
+        "jumlah_simpul_unik": len({kode for kode, *_ in sudah_diperluas}),
         "jumlah_dibangkitkan": next(pencacah),
         "durasi_ms": durasi_ms,
         "log_iterasi": log_iterasi,
@@ -958,25 +963,31 @@ def cari_rute_jumlah_halte(asal, tujuan):
     validasi_simpul(tujuan)
     graf = muat_graf()
     waktu_mulai = time.perf_counter()
-    induk = {asal: None}
-    antrean = [asal]
+    induk = {(asal, False): None}
+    antrean = [(asal, False)]
     indeks = 0
+    keadaan_akhir = None
     while indeks < len(antrean):
-        kode = antrean[indeks]
+        keadaan = antrean[indeks]
         indeks += 1
+        kode, habis_jalan = keadaan
         if kode == tujuan:
+            keadaan_akhir = keadaan
             break
         for jalur in graf["tetangga"][kode]:
-            if jalur["tujuan"] not in induk:
-                induk[jalur["tujuan"]] = kode
-                antrean.append(jalur["tujuan"])
-    if tujuan not in induk:
+            jalan = jalur["line"] == LINE_JALAN
+            if habis_jalan and jalan:
+                continue
+            if (jalur["tujuan"], jalan) not in induk:
+                induk[(jalur["tujuan"], jalan)] = keadaan
+                antrean.append((jalur["tujuan"], jalan))
+    if keadaan_akhir is None:
         raise ValueError("Rute tidak ditemukan")
-    urutan = [tujuan]
+    urutan = [keadaan_akhir]
     while induk[urutan[-1]] is not None:
         urutan.append(induk[urutan[-1]])
     urutan.reverse()
-    return {"jalur": susun_jalur_dari_urutan(urutan), "jumlah_ekspansi": indeks, "durasi_ms": (time.perf_counter() - waktu_mulai) * 1000}
+    return {"jalur": susun_jalur_dari_urutan([kode for kode, _ in urutan]), "jumlah_ekspansi": indeks, "durasi_ms": (time.perf_counter() - waktu_mulai) * 1000}
 
 
 def hitung_biaya_realisasi(daftar_jalur, jam, bobot, kondisi=None):
@@ -1045,42 +1056,58 @@ def hitung_keyakinan(jalur_baseline, jalur_ai, jam, bobot, jumlah_hari=JUMLAH_HA
     }
 
 
-def hitung_tarif_kelompok(moda, jarak_km, jam):
-    if moda == "KRL":
+def operator_tarif(jalur):
+    return jalur["line"] if jalur["line"] == "LRT_JAKARTA" else jalur["moda"]
+
+
+def jam_sibuk_lrt(jam, akhir_pekan):
+    return not akhir_pekan and any(mulai <= jam % 24 < selesai for mulai, selesai in muat_graf()["tarif"]["JAM_SIBUK_LRT"])
+
+
+def hitung_tarif_kelompok(kelompok, jam, akhir_pekan=False):
+    tarif = muat_graf()["tarif"]
+    operator, jarak_km = kelompok["operator"], kelompok["jarak_km"]
+    pasangan = f"{kelompok['asal']}|{kelompok['tujuan']}"
+    if kelompok["asal"] == kelompok["tujuan"]:
+        return 0
+    if operator == "KRL":
         return 3000 + math.ceil(max(0.0, jarak_km - 25) / 10) * 1000
-    if moda == "MRT":
-        return int(min(14000, max(3000, round((3000 + 700 * jarak_km) / 1000) * 1000)))
-    if moda == "LRT":
-        return int(min(20000, max(5000, round((5000 + 700 * jarak_km) / 100) * 100)))
-    if moda == "TJ":
-        return 2000 if 5 <= jam < 7 else 3500
-    if moda == "OJEK":
+    if operator == "MRT":
+        return tarif["MRT"][pasangan]
+    if operator == "LRT":
+        return tarif["LRT"]["sibuk" if jam_sibuk_lrt(jam, akhir_pekan) else "biasa"][pasangan]
+    if operator == "LRT_JAKARTA":
+        return tarif["LRT_JAKARTA"]
+    if operator == "TJ":
+        mulai, selesai = tarif["JAM_TJ_PAGI"]
+        return tarif["TJ_PAGI"] if mulai <= jam < selesai else tarif["TJ"]
+    if operator == "OJEK":
         return int(round((TARIF_OJEK_MINIMUM + max(0.0, jarak_km - JARAK_TARIF_MINIMUM_OJEK_KM) * TARIF_OJEK_PER_KM) / 500) * 500)
     return 0
 
 
-def hitung_tarif(daftar_jalur, jam):
+def hitung_tarif(daftar_jalur, jam, akhir_pekan=False):
     kelompok = []
+    sebelumnya = None
     for jalur in daftar_jalur:
         if jalur["moda"] == "JALAN":
-            kelompok.append(None)
+            sebelumnya = None
             continue
-        if kelompok and kelompok[-1] is not None and kelompok[-1]["moda"] == jalur["moda"] and jalur["moda"] != "OJEK":
-            kelompok[-1]["jarak_km"] += jalur["jarak_km"]
+        operator = operator_tarif(jalur)
+        if sebelumnya and sebelumnya["operator"] == operator and operator != "OJEK":
+            sebelumnya["jarak_km"] += jalur["jarak_km"]
+            sebelumnya["tujuan"] = jalur["tujuan"]
         else:
-            kelompok.append({"moda": jalur["moda"], "jarak_km": jalur["jarak_km"]})
-    rincian = []
+            sebelumnya = {"operator": operator, "moda": jalur["moda"], "asal": jalur["asal"], "tujuan": jalur["tujuan"], "jarak_km": jalur["jarak_km"]}
+            kelompok.append(sebelumnya)
     for item in kelompok:
-        if item is None:
-            continue
-        rincian.append({"moda": item["moda"], "jarak_km": round(item["jarak_km"], 2), "tarif": hitung_tarif_kelompok(item["moda"], item["jarak_km"], jam)})
-    total_mrt_tj = sum(item["tarif"] for item in rincian if item["moda"] in ("MRT", "TJ"))
-    total_lain = sum(item["tarif"] for item in rincian if item["moda"] not in ("MRT", "TJ"))
-    moda_terintegrasi = {item["moda"] for item in rincian if item["moda"] in ("MRT", "TJ")}
+        item["tarif"] = hitung_tarif_kelompok(item, jam, akhir_pekan)
+    terintegrasi = [item for item in kelompok if item["operator"] in OPERATOR_JAKLINGKO]
     potongan = 0
-    if len(moda_terintegrasi) == 2 and total_mrt_tj > TARIF_JAKLINGKO_MAKSIMUM:
-        potongan = total_mrt_tj - TARIF_JAKLINGKO_MAKSIMUM
-    return {"total": int(total_mrt_tj + total_lain - potongan), "rincian": rincian, "potongan_jaklingko": int(potongan)}
+    if len({item["operator"] for item in terintegrasi}) > 1:
+        potongan = max(0, sum(item["tarif"] for item in terintegrasi) - TARIF_JAKLINGKO_MAKSIMUM)
+    rincian = [{"moda": item["moda"], "jarak_km": round(item["jarak_km"], 2), "tarif": item["tarif"]} for item in kelompok]
+    return {"total": int(sum(item["tarif"] for item in kelompok) - potongan), "rincian": rincian, "potongan_jaklingko": int(potongan)}
 
 
 def cari_turun(daftar_jalur, indeks):
@@ -1163,7 +1190,7 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
     kepadatan_rata = jumlah_kepadatan_berbobot / waktu_berkepadatan if waktu_berkepadatan > 0 else 0.0
     kepadatan_segmen = [item["rincian"]["kepadatan"] for item in langkah_detail if naik_kendaraan(item["jalur"])] or [0.0]
     sumber_perkiraan = {item["rincian"]["sumber_perkiraan"] for item in langkah_detail if naik_kendaraan(item["jalur"])}
-    tarif = hitung_tarif(daftar_jalur, jam)
+    tarif = hitung_tarif(daftar_jalur, jam, bool(bobot.get("akhir_pekan")))
     daftar_simpul = [daftar_jalur[0]["asal"]] + [jalur["tujuan"] for jalur in daftar_jalur] if daftar_jalur else []
     titik_transit = []
     for item in langkah_detail:

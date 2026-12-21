@@ -120,7 +120,7 @@ class UjiJadwal(unittest.TestCase):
     def test_sumber_jadwal(self):
         self.assertEqual(jadwal.jadwal_ruas("KRL_BOGOR", "bogor", "cilebut")["sumber"], "resmi")
         self.assertEqual(jadwal.jadwal_ruas("KRL_RANGKAS", "tigaraksa", "tenjo")["sumber"], "perkiraan")
-        self.assertEqual(jadwal.jadwal_ruas("TJB_ALAM_SUTERA", *jadwal.susun_urutan_line()["TJB_ALAM_SUTERA"]["urutan"][:2])["sumber"], "perkiraan")
+        self.assertEqual(jadwal.jadwal_ruas("TJB_S61", *jadwal.susun_urutan_line()["TJB_S61"]["urutan"][:2])["sumber"], "perkiraan")
 
     def test_tidak_turun_di_stasiun_yang_dilewati(self):
         self.assertFalse(jadwal.bisa_turun("KRL_SENEN", "pasar_senen", "jatinegara"))
@@ -611,17 +611,58 @@ class UjiPencarianLokasi(unittest.TestCase):
 
 
 class UjiTarif(unittest.TestCase):
+    def tarif(self, operator, asal, tujuan, jam, akhir_pekan=False, jarak_km=10):
+        kelompok = {"operator": operator, "moda": operator, "asal": asal, "tujuan": tujuan, "jarak_km": jarak_km}
+        return mesin_rute.hitung_tarif_kelompok(kelompok, jam, akhir_pekan)
+
     def test_tarif_krl(self):
-        self.assertEqual(mesin_rute.hitung_tarif_kelompok("KRL", 20, 8), 3000)
-        self.assertEqual(mesin_rute.hitung_tarif_kelompok("KRL", 45, 8), 5000)
+        self.assertEqual(self.tarif("KRL", "bogor", "depok", 8, jarak_km=20), 3000)
+        self.assertEqual(self.tarif("KRL", "bogor", "tebet", 8, jarak_km=45), 5000)
 
-    def test_tarif_mrt_dibatasi(self):
-        self.assertLessEqual(mesin_rute.hitung_tarif_kelompok("MRT", 40, 8), 14000)
-        self.assertGreaterEqual(mesin_rute.hitung_tarif_kelompok("MRT", 0.5, 8), 3000)
+    def test_tarif_mrt_sesuai_tabel(self):
+        self.assertEqual(self.tarif("MRT", "lebak_bulus", "bundaran_hi_mrt", 8), 14000)
+        self.assertEqual(self.tarif("MRT", "blok_m_mrt", "asean_mrt", 8), 3000)
 
-    def test_tarif_tj_pagi_dini(self):
-        self.assertEqual(mesin_rute.hitung_tarif_kelompok("TJ", 5, 6), 2000)
-        self.assertEqual(mesin_rute.hitung_tarif_kelompok("TJ", 5, 9), 3500)
+    def test_tarif_lrt_jabodebek_per_waktu(self):
+        pasangan = ("dukuh_atas_lrt", "jatimulya_lrt")
+        self.assertEqual(self.tarif("LRT", *pasangan, 8.9), 20000)
+        self.assertEqual(self.tarif("LRT", *pasangan, 9), 10000)
+        self.assertEqual(self.tarif("LRT", *pasangan, 17), 20000)
+        self.assertEqual(self.tarif("LRT", *pasangan, 17, akhir_pekan=True), 10000)
+
+    def test_tarif_lrt_jakarta_dan_transjakarta(self):
+        self.assertEqual(self.tarif("LRT_JAKARTA", "kelapa_gading_lrtj", "manggarai_lrtj", 8), 5000)
+        self.assertEqual(self.tarif("TJ", "blok_m_tj", "kota_tj", 6), 2000)
+        self.assertEqual(self.tarif("TJ", "blok_m_tj", "kota_tj", 9), 3500)
+
+    def test_batas_tarif_integrasi(self):
+        jalur = [
+            {"line": "MRT_NS", "moda": "MRT", "asal": "lebak_bulus", "tujuan": "bundaran_hi_mrt", "jarak_km": 16},
+            {"line": "JALAN", "moda": "JALAN", "asal": "bundaran_hi_mrt", "tujuan": "bundaran_hi_tj", "jarak_km": 0.2},
+            {"line": "TJ_K1", "moda": "TJ", "asal": "bundaran_hi_tj", "tujuan": "monas_tj", "jarak_km": 2},
+        ]
+        hasil = mesin_rute.hitung_tarif(jalur, 9)
+        self.assertEqual((hasil["total"], hasil["potongan_jaklingko"]), (10000, 7500))
+
+
+class UjiDataResmi(unittest.TestCase):
+    def test_dataset_sama_dengan_sumber_resmi(self):
+        resmi = mesin_rute.baca_json("sumber_resmi.json")
+        graf = mesin_rute.muat_graf_dasar()
+        halte = {kode for kode, simpul in graf["simpul"].items() if simpul["moda"] == "TJ"}
+        self.assertEqual(halte, set(resmi["halte"]))
+        for kode in halte:
+            self.assertEqual((graf["simpul"][kode]["lat"], graf["simpul"][kode]["lng"]), (resmi["halte"][kode]["lat"], resmi["halte"][kode]["lng"]))
+        for line, info in graf["line"].items():
+            if line != mesin_rute.LINE_JALAN:
+                self.assertEqual(info["headway_menit"], resmi["headway"][line]["hari_kerja"])
+
+    def test_jadwal_operator_dipakai(self):
+        for line in ("MRT_NS", "LRT_BEKASI", "LRT_CIBUBUR", "LRT_JAKARTA"):
+            urutan = jadwal.susun_urutan_line()[line]["urutan"]
+            for akhir_pekan in (False, True):
+                for asal, tujuan in [*zip(urutan, urutan[1:]), *zip(urutan[1:], urutan)]:
+                    self.assertEqual(jadwal.jadwal_ruas(line, asal, tujuan, akhir_pekan)["sumber"], "resmi", f"{asal}->{tujuan}")
 
 
 class UjiMultiTujuan(unittest.TestCase):
@@ -664,7 +705,7 @@ class UjiKeputusanDanKondisiAcak(unittest.TestCase):
         self.assertEqual(mesin_rute.putuskan_rekomendasi(100, 100, True, ambang=5)["status"], "sama")
 
     def test_keyakinan_dalam_rentang(self):
-        hasil = mesin_rute.rencanakan_rute("blok_m_mrt", "bekasi", 17.5)
+        hasil = mesin_rute.rencanakan_rute("bogor", "blok_m_mrt", 12.0)
         keyakinan = hasil["keyakinan"]
         self.assertIsNotNone(keyakinan)
         self.assertGreaterEqual(keyakinan["peluang_lebih_baik_persen"], 0)

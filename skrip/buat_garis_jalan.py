@@ -16,9 +16,10 @@ TOLERANSI_DERAJAT = 0.0001
 
 def buat_garis():
     graf = mesin_rute.muat_graf_dasar()
-    garis = {}
+    resmi = json.loads((mesin_rute.FOLDER_DATA / "sumber_resmi.json").read_text(encoding="utf-8"))
+    garis = {kunci: rute_jalan.sederhanakan_garis(isi["koordinat"], TOLERANSI_DERAJAT) for kunci, isi in resmi["ruas_bus"].items()}
     lurus = []
-    daftar = [jalur for jalur in graf["jalur"] if jalur["moda"] in ("TJ", "JALAN")]
+    daftar = [jalur for jalur in graf["jalur"] if jalur["moda"] == "JALAN"]
     for jalur in daftar:
         kunci = f"{jalur['line']}|{jalur['asal']}|{jalur['tujuan']}"
         asal, tujuan = ((graf["simpul"][kode]["lat"], graf["simpul"][kode]["lng"]) for kode in (jalur["asal"], jalur["tujuan"]))
@@ -46,7 +47,7 @@ def buat_garis():
 
 if __name__ == "__main__":
     garis, lurus, jumlah = buat_garis()
-    isi = {"sumber": "Valhalla (FOSSGIS) dari data © OpenStreetMap contributors", "dibuat": date.today().isoformat(), "garis": garis}
+    isi = {"sumber": "GTFS Transjakarta untuk bus, Valhalla (FOSSGIS) dari data © OpenStreetMap contributors untuk jalan kaki", "dibuat": date.today().isoformat(), "garis": garis}
     lokasi = mesin_rute.FOLDER_DATA / "garis_jalan.json"
     lokasi.write_text(json.dumps(isi, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(garis)} dari {jumlah} ruas mengikuti jalan, {lokasi.stat().st_size / 1024:.0f} KB, {sum(len(item) for item in garis.values())} titik")
