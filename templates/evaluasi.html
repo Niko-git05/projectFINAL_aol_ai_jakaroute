@@ -1,4 +1,5 @@
 {% extends "dasar.html" %}
+{% from "ikon.html" import ikon %}
 
 {% block judul %}Evaluasi{% endblock %}
 
@@ -9,9 +10,22 @@
 </section>
 
 <div class="tumpuk">
-    <section class="grid-kpi" id="grid-kpi" aria-live="polite">
-        <article class="kartu kartu-kpi"><span class="label-kpi">Memuat evaluasi…</span></article>
-    </section>
+    <button type="button" class="kartu kartu-amplop" id="buka-amplop" aria-haspopup="dialog" aria-controls="dialog-uji">
+        <span class="amplop" aria-hidden="true">
+            <span class="amplop-belakang"></span>
+            <span class="amplop-surat"><i></i><i></i><i></i></span>
+            <span class="amplop-depan"></span>
+            <span class="amplop-tutup"></span>
+        </span>
+        <span class="isi-amplop">
+            <span class="label-amplop">Hasil pengujian JakaRoute</span>
+            {% if akurasi_keputusan is not none %}<strong class="angka-amplop">{{ akurasi_keputusan | angka(1) }}%</strong>
+            <span class="teks-kedua">saran rute tepat</span>{% endif %}
+        </span>
+        <span class="ajakan-amplop">Buka hasil uji {{ ikon("kanan", 18) }}</span>
+    </button>
+
+    <section class="grid-kpi grid-tiga" id="grid-kpi" aria-live="polite" hidden></section>
 
     <section class="kartu ajakan-riwayat" id="ajakan-riwayat" hidden>
         <h2>Belum ada perjalanan</h2>
@@ -19,10 +33,10 @@
         <a class="tombol-kedua" href="{{ url_for('tampilkan_perencana') }}">Cari rute</a>
     </section>
 
-    <section class="kartu panel-evaluasi" id="panel-grafik" aria-label="Perbandingan lama perjalanan">
+    <section class="kartu panel-evaluasi" id="panel-grafik" aria-label="Perbandingan lama perjalanan" hidden>
         <div>
             <h2>Lama tiap perjalanan</h2>
-            <p class="catatan-kecil" id="keterangan-sumber">Dari pencarianmu sendiri. Hanya tersimpan di perangkat ini.</p>
+            <p class="catatan-kecil">Dari pencarianmu sendiri. Hanya tersimpan di perangkat ini.</p>
             <div class="legenda-grafik"><span>Rute standar</span><span class="utama">Rute JakaRoute</span></div>
             <ol class="grafik-kolom" id="grafik-skenario"></ol>
         </div>
@@ -33,9 +47,9 @@
         </div>
     </section>
 
-    <article class="kartu" id="panel-tabel">
+    <article class="kartu" id="panel-tabel" hidden>
         <div class="kepala-tab">
-            <h2 id="judul-tabel">Riwayat perjalananmu</h2>
+            <h2>Riwayat perjalananmu</h2>
             <div class="aksi-tabel">
                 <button type="button" class="tombol-kedua" id="hapus-riwayat">Hapus riwayat</button>
                 <a class="tombol-kedua" id="unduh-csv" href="#" download="perjalananku_jakaroute.csv">Unduh CSV</a>
@@ -45,6 +59,37 @@
         <table class="tabel tabel-evaluasi" id="tabel-skenario"></table>
     </article>
 </div>
+
+<dialog class="dialog-rincian dialog-uji" id="dialog-uji" aria-labelledby="judul-uji">
+    <header>
+        <h2 id="judul-uji">Hasil pengujian JakaRoute</h2>
+        <button type="button" class="tombol-tema" id="tutup-uji" aria-label="Tutup" title="Tutup">{{ ikon("tutup", 20) }}</button>
+    </header>
+    <div class="isi-rincian tumpuk">
+        <p class="teks-kedua pengantar-uji">Ketepatan saran dihitung dari 10.800 perjalanan uji yang disimulasikan dari kondisi jam sibuk dan kepadatan terukur. Di bawahnya ada {{ jumlah_skenario }} contoh perjalanan di Jabodetabek yang bisa kamu buka langsung di peta.</p>
+        <section class="grid-kpi" id="grid-kpi-uji"><article class="kartu kartu-kpi"><span class="label-kpi">Memuat hasil uji…</span></article></section>
+        <section class="kartu panel-evaluasi" aria-label="Lama tiap perjalanan uji">
+            <div>
+                <h2>Lama tiap perjalanan uji</h2>
+                <p class="catatan-kecil">Memakai stasiun, jalur, dan jadwal dari data operator.</p>
+                <div class="legenda-grafik"><span>Rute standar</span><span class="utama">Rute JakaRoute</span></div>
+                <ol class="grafik-kolom" id="grafik-uji"></ol>
+            </div>
+            <div class="peringkat">
+                <h2>Waktu dihemat terbesar</h2>
+                <p class="catatan-kecil">Dibanding rute standar.</p>
+                <ul class="daftar-batang" id="peringkat-uji"></ul>
+            </div>
+        </section>
+        <article class="kartu">
+            <div class="kepala-tab">
+                <h2>{{ jumlah_skenario }} perjalanan uji</h2>
+                <div class="aksi-tabel"><a class="tombol-kedua" href="{{ url_for('api_evaluasi_csv') }}" download>Unduh CSV</a></div>
+            </div>
+            <table class="tabel tabel-evaluasi" id="tabel-uji"></table>
+        </article>
+    </div>
+</dialog>
 {% endblock %}
 
 {% block skrip_tambahan %}

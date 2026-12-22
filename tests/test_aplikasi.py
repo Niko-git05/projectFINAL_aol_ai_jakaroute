@@ -877,7 +877,10 @@ class UjiAplikasiWeb(unittest.TestCase):
         for kode in ("grid-kpi", "grafik-skenario", "peringkat-hemat", "tabel-skenario", "ringkas-riwayat", "ajakan-riwayat", "hapus-riwayat"):
             self.assertIn(f'id="{kode}"', evaluasi)
         self.assertNotIn('id="pilih-sumber"', evaluasi)
-        self.assertNotIn("perjalanan uji", evaluasi)
+        for kode in ("buka-amplop", "dialog-uji", "grid-kpi-uji", "grafik-uji", "tabel-uji"):
+            self.assertEqual(evaluasi.count(f'id="{kode}"'), 1, kode)
+        akurasi = mesin_rute.muat_laporan_model()["evaluasi_uji"]["akurasi"] * 100
+        self.assertIn(f"{akurasi:.1f}%".replace(".", ","), evaluasi)
         for halaman in (beranda, evaluasi):
             self.assertIn("js/riwayat.js", halaman)
             self.assertNotIn("pintu ke pintu", halaman.lower())

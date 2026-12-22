@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import io
 import os
 import re
@@ -34,10 +35,17 @@ KOLOM_CSV_EVALUASI = [
 NAMA_HARI = kalender.NAMA_HARI
 
 
+@lru_cache(maxsize=256)
+def sidik_berkas(lokasi, waktu_ubah, ukuran):
+    return hashlib.sha1(Path(lokasi).read_bytes()).hexdigest()[:10]
+
+
 def alamat_statis(nama_file):
     lokasi = FOLDER_PROYEK / "static" / nama_file
-    versi = int(lokasi.stat().st_mtime) if lokasi.exists() else 0
-    return url_for("static", filename=nama_file, v=versi)
+    if not lokasi.exists():
+        return url_for("static", filename=nama_file)
+    info = lokasi.stat()
+    return url_for("static", filename=nama_file, v=sidik_berkas(str(lokasi), info.st_mtime_ns, info.st_size))
 
 
 def format_angka(nilai, desimal=2):
@@ -144,7 +152,12 @@ def alihkan_multi_tujuan():
 
 @aplikasi.route("/evaluasi")
 def tampilkan_evaluasi():
-    return render_template("evaluasi.html", jumlah_skenario=len(mesin_rute.SKENARIO_EVALUASI))
+    akurasi = (mesin_rute.muat_laporan_model() or {}).get("evaluasi_uji", {}).get("akurasi")
+    return render_template(
+        "evaluasi.html",
+        jumlah_skenario=len(mesin_rute.SKENARIO_EVALUASI),
+        akurasi_keputusan=None if akurasi is None else akurasi * 100,
+    )
 
 
 def ringkas_perbandingan_ml(laporan_ml):
