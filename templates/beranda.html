@@ -137,7 +137,7 @@
             </fieldset>
 
             <div class="grup-isian">
-                <label for="pilih-prioritas">Utamakan</label>
+                <label for="pilih-prioritas">Utamakan rute yang…</label>
                 <select id="pilih-prioritas" class="isian"></select>
                 <p class="catatan-kecil" id="keterangan-prioritas"></p>
             </div>
@@ -168,20 +168,22 @@
             <div class="kartu-hitam" id="kartu-angka"></div>
             <section class="detail-rute" id="detail-rute" aria-label="Detail rute">
                 <div class="tab-detail" id="tab-detail" role="tablist" aria-label="Detail rute">
-                    <button type="button" role="tab" id="tab-langkah" data-detail="langkah" aria-controls="detail-langkah">Langkah</button>
+                    <button type="button" role="tab" id="tab-langkah" data-detail="langkah" aria-controls="detail-langkah">Petunjuk arah</button>
                     <button type="button" role="tab" id="tab-banding" data-detail="banding" aria-controls="detail-banding">Perbandingan</button>
                     <button type="button" role="tab" id="tab-alasan" data-detail="alasan" aria-controls="detail-alasan">Kenapa rute ini?</button>
                 </div>
                 <div id="detail-langkah" role="tabpanel" aria-labelledby="tab-langkah">
-                    <div class="pilih-langkah" id="pilih-langkah" role="group" aria-label="Langkah untuk rute">
+                    <div class="pilih-langkah" id="pilih-langkah" role="group" aria-label="Petunjuk arah untuk rute">
                         <button type="button" data-langkah="ai" aria-pressed="true">JakaRoute</button>
                         <button type="button" data-langkah="baseline" aria-pressed="false">Rute standar</button>
                     </div>
                     <ol class="linimasa" id="linimasa"></ol>
                 </div>
                 <div id="detail-banding" role="tabpanel" aria-labelledby="tab-banding" hidden>
-                    <p class="catatan-kecil">Rute standar adalah jarak terpendek, tanpa memperhitungkan jam sibuk dan kepadatan.</p>
+                    <p class="catatan-kecil">Rute standar adalah rute terpendek, tanpa melihat jam sibuk dan kepadatan.</p>
+                    <div id="info-tunggu-lama"></div>
                     <table class="tabel tabel-banding" id="tabel-banding"></table>
+                    <p class="catatan-kecil">Kepadatan adalah perkiraan seberapa penuh kendaraan, dalam persen dari kapasitasnya.</p>
                     <div id="kepadatan-lin"></div>
                 </div>
                 <div id="detail-alasan" role="tabpanel" aria-labelledby="tab-alasan" hidden></div>

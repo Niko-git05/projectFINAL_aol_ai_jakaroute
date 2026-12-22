@@ -2184,3 +2184,115 @@
         box-shadow: none;
     }
 }
+
+.info-tunggu {
+    margin: 0.6rem 0 0.2rem;
+    padding: 0.55rem 0.75rem;
+    border-left: 3px solid var(--aksen);
+    border-radius: 6px;
+    background: var(--aksen-muda);
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.info-tunggu + .info-tunggu {
+    margin-top: 0.4rem;
+}
+
+.jam-langkah small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--aksen-teks, var(--aksen));
+}
+
+.inti-alasan {
+    margin: 0.2rem 0 0.8rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.judul-poin {
+    margin: 0 0 0.35rem;
+    color: var(--tinta-kedua);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.poin-alasan {
+    display: grid;
+    gap: 0;
+    margin: 0 0 0.7rem;
+}
+
+.poin-alasan > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--garis-tipis);
+    font-size: 0.88rem;
+}
+
+.poin-alasan dt {
+    color: var(--tinta-kedua);
+}
+
+.poin-alasan dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.rincian-alasan {
+    margin-top: 0.6rem;
+    font-size: 0.86rem;
+}
+
+.rincian-alasan summary {
+    cursor: pointer;
+    color: var(--aksen-teks, var(--aksen));
+    font-weight: 600;
+}
+
+.rincian-alasan ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+    line-height: 1.5;
+}
+
+.poin-alasan dd.baik {
+    color: var(--aksen-teks, var(--aksen));
+}
+
+.poin-alasan dd.buruk {
+    color: var(--status-padat);
+}
+
+.tab-detail {
+    min-width: 0;
+    border-radius: 18px;
+}
+
+.tab-detail button {
+    min-width: 0;
+    padding: 0.3rem 0.4rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
+}
+
+@media (max-width: 400px) {
+    .tab-detail button {
+        padding: 0.3rem;
+        font-size: 0.78rem;
+    }
+}
+
+.tunda-standar {
+    color: var(--tinta-kedua);
+}

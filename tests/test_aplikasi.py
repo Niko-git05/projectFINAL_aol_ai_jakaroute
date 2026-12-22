@@ -668,6 +668,32 @@ class UjiPencarianLokasi(unittest.TestCase):
         self.assertTrue(hasil[0]["kode"].startswith("osm:"))
         pencarian_lokasi._CACHE_OSM.pop("tempat uji xyz", None)
 
+    def test_pencarian_di_luar_jabodetabek_ditandai(self):
+        def tiruan(teks, terbatas=True):
+            if terbatas or teks != "kota luar qwz":
+                return []
+            return [{"lat": "-7.80", "lon": "110.36", "name": "Kota Luar", "display_name": "Yogyakarta", "address": {}}]
+
+        kunci = ["kota luar qwz", "luar:kota luar qwz", "zzqx tanpa hasil", "luar:zzqx tanpa hasil"]
+        for item in kunci:
+            pencarian_lokasi._CACHE_OSM.pop(item, None)
+        simpan_asli = pencarian_lokasi.simpan_cache_berkas
+        pencarian_lokasi.simpan_cache_berkas = lambda: None
+        jeda_asli = pencarian_lokasi.JEDA_MINIMUM_DETIK
+        pencarian_lokasi.JEDA_MINIMUM_DETIK = 0
+        try:
+            luar = pencarian_lokasi.cari_lokasi("kota luar qwz", peminta=tiruan)
+            kosong = pencarian_lokasi.cari_lokasi("zzqx tanpa hasil", peminta=tiruan)
+        finally:
+            pencarian_lokasi.simpan_cache_berkas = simpan_asli
+            pencarian_lokasi.JEDA_MINIMUM_DETIK = jeda_asli
+            for item in kunci:
+                pencarian_lokasi._CACHE_OSM.pop(item, None)
+        self.assertEqual(luar["hasil"], [])
+        self.assertTrue(luar["di_luar_wilayah"])
+        self.assertEqual(kosong["hasil"], [])
+        self.assertFalse(kosong["di_luar_wilayah"])
+
 
 class UjiTarif(unittest.TestCase):
     def tarif(self, operator, asal, tujuan, jam, akhir_pekan=False, jarak_km=10):
@@ -810,7 +836,9 @@ class UjiAplikasiWeb(unittest.TestCase):
             teks = respons.get_data(as_text=True)
             self.assertIn("JakaRoute", teks)
             self.assertNotIn("JakaRoute AI", teks)
-            self.assertNotIn("<footer", teks)
+            self.assertEqual(teks.count("<footer"), 1)
+            self.assertIn('id="isi-sapaan"', teks)
+            self.assertIn('id="jam-digital"', teks)
         self.assertEqual(self.klien.get("/tentang-ai").status_code, 301)
         self.assertEqual(self.klien.get("/multi-tujuan").status_code, 301)
         beranda = self.klien.get("/").get_data(as_text=True)
@@ -846,8 +874,10 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertIn("css/perencana.css", beranda)
         self.assertNotIn("grid-fitur", beranda)
         evaluasi = self.klien.get("/evaluasi").get_data(as_text=True)
-        for kode in ("grid-kpi", "grafik-skenario", "peringkat-hemat", "tabel-skenario", "pilih-sumber", "ajakan-riwayat", "hapus-riwayat"):
+        for kode in ("grid-kpi", "grafik-skenario", "peringkat-hemat", "tabel-skenario", "ringkas-riwayat", "ajakan-riwayat", "hapus-riwayat"):
             self.assertIn(f'id="{kode}"', evaluasi)
+        self.assertNotIn('id="pilih-sumber"', evaluasi)
+        self.assertNotIn("perjalanan uji", evaluasi)
         for halaman in (beranda, evaluasi):
             self.assertIn("js/riwayat.js", halaman)
             self.assertNotIn("pintu ke pintu", halaman.lower())

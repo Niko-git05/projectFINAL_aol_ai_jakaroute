@@ -69,10 +69,10 @@ DATA_LINE_AKSES = {
 }
 
 PRESET_PRIORITAS = {
-    "seimbang": {"label": "Seimbang", "alfa": 1.0, "beta": 1.0, "gamma": 1.0, "keterangan": "Waktu, kenyamanan, dan jumlah pindah kendaraan sama penting."},
-    "tercepat": {"label": "Tercepat", "alfa": 1.6, "beta": 0.3, "gamma": 0.5, "keterangan": "Sampai secepat mungkin."},
-    "paling_sepi": {"label": "Paling sepi", "alfa": 0.8, "beta": 2.5, "gamma": 0.8, "keterangan": "Pilih kereta/bus dan peron yang tidak berdesakan, walau sedikit lebih lama."},
-    "minim_transit": {"label": "Sedikit transit", "alfa": 0.8, "beta": 0.8, "gamma": 3.0, "keterangan": "Pindah kendaraan sesedikit mungkin."},
+    "seimbang": {"label": "Seimbang", "pilihan": "Seimbang", "alfa": 1.0, "beta": 1.0, "gamma": 1.0, "keterangan": "Waktu, kenyamanan, dan jumlah pindah kendaraan sama penting."},
+    "tercepat": {"label": "Tercepat", "pilihan": "Paling cepat sampai", "alfa": 1.6, "beta": 0.3, "gamma": 0.5, "keterangan": "Sampai secepat mungkin, walau kendaraannya mungkin lebih ramai."},
+    "paling_sepi": {"label": "Paling sepi", "pilihan": "Paling sepi, tidak berdesakan", "alfa": 0.8, "beta": 2.5, "gamma": 0.8, "keterangan": "Pilih kereta/bus dan peron yang tidak berdesakan, walau sedikit lebih lama."},
+    "minim_transit": {"label": "Sedikit transit", "pilihan": "Paling sedikit pindah kendaraan", "alfa": 0.8, "beta": 0.8, "gamma": 3.0, "keterangan": "Pindah kendaraan sesedikit mungkin."},
 }
 
 ALIAS_PRIORITAS = {"terlengang": "paling_sepi"}
@@ -1213,6 +1213,7 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
     return {
         "simpul": daftar_simpul,
         "koordinat": [[graf["simpul"][kode]["lat"], graf["simpul"][kode]["lng"]] for kode in daftar_simpul],
+        "tunggu_lama": cari_tunggu_lama(langkah_detail, jam),
         "segmen_peta": susun_segmen_peta(langkah_detail),
         "langkah": susun_langkah_perjalanan(langkah_detail, jam),
         "titik_transit": titik_transit,
@@ -1248,6 +1249,46 @@ def evaluasi_rute(daftar_jalur, jam, bobot):
         },
         "waktu_tiba": format_jam(jam + total["waktu_total"] / 60),
     }
+
+
+BATAS_TUNGGU_LAMA_MENIT = 60
+MENIT_PER_HARI = 24 * 60
+JAM_MULAI_PAGI = 6
+
+
+def berangkat_besok(menit_berangkat, jam):
+    return menit_berangkat // MENIT_PER_HARI > (jam * 60) // MENIT_PER_HARI
+
+
+def cari_tunggu_lama(langkah_detail, jam):
+    graf = muat_graf()
+    for item in langkah_detail:
+        waktu = item["waktu"]
+        if not waktu or not waktu["jadwal"] or item["rincian"]["waktu_tunggu"] < BATAS_TUNGGU_LAMA_MENIT:
+            continue
+        jalur = item["jalur"]
+        besok = berangkat_besok(waktu["menit_berangkat"], jam)
+        return {
+            "nama_line": graf["line"][jalur["line"]]["nama"],
+            "naik_di": graf["simpul"][jalur["asal"]]["nama"],
+            "jam_berangkat": format_menit(waktu["menit_berangkat"]),
+            "besok": besok,
+            "sampai_pagi": besok or (waktu["menit_berangkat"] % MENIT_PER_HARI) < JAM_MULAI_PAGI * 60,
+            "tunggu_menit": round(item["rincian"]["waktu_tunggu"], 1),
+        }
+    return None
+
+
+def teks_kapan(info):
+    return f"{'besok ' if info['besok'] else ''}pukul {info['jam_berangkat']}"
+
+
+def sebab_tunggu_lama(info):
+    if info["besok"]:
+        return "sudah tidak beroperasi malam ini"
+    if info["sampai_pagi"]:
+        return "belum beroperasi"
+    return "jarang datang pada jam ini"
 
 
 def susun_line_termacet(tunda_per_line):
@@ -1333,6 +1374,7 @@ def susun_langkah_perjalanan(langkah_detail, jam):
                 "tunggu_menit": round(rincian["waktu_tunggu"], 1),
                 "jam_tiba_di_titik": format_menit(waktu["menit_tiba"]),
                 "jam_berangkat": format_menit(waktu["menit_berangkat"]),
+                "berangkat_besok": berangkat_besok(waktu["menit_berangkat"], jam),
                 "jam_turun": format_menit(waktu["menit_turun"]),
                 "jadwal": waktu["jadwal"],
                 "berikutnya": [format_menit(menit) for menit in waktu["berikutnya"]],
@@ -1402,9 +1444,34 @@ def hitung_kontribusi_faktor(hasil_baseline, hasil_ai, bobot):
 
 def susun_alasan_jadwal(langkah, langsung_naik):
     tanda = "" if langkah["jadwal"] == "resmi" else "sekitar "
+    hari = "besok " if langkah.get("berangkat_besok") else ""
     tunggu = format_durasi(langkah["tunggu_menit"])
-    posisi = "Kamu mulai dari" if langsung_naik else "Kamu sampai di"
-    return f"{posisi} {langkah['naik_di']} pukul {langkah['jam_tiba_di_titik']}, jadi kendaraan terdekat yang masih sempat dikejar adalah {langkah['nama_line']} {tanda}pukul {langkah['jam_berangkat']} (tunggu {tunggu})."
+    return f"Naik {langkah['nama_line']} di {langkah['naik_di']}, berangkat {hari}{tanda}pukul {langkah['jam_berangkat']} (tunggu {tunggu})."
+
+
+def persen_lebih_lambat(faktor):
+    return max(1, round((faktor - 1) * 100))
+
+
+def format_km(nilai):
+    return f"{nilai:.1f}".replace(".", ",")
+
+
+def buat_inti_xai(faktor_utama, hasil_baseline, hasil_ai, line_macet, titik_padat):
+    if faktor_utama == "kemacetan" and line_macet:
+        jenis_jalan = "jalan tol" if line_macet["jalan_tol"] else "jalan raya"
+        return f"Menghindari macet di {line_macet['nama']}. Di {jenis_jalan} jam ini perjalanan {persen_lebih_lambat(line_macet['faktor'])}% lebih lambat dari biasanya."
+    if faktor_utama == "peron_padat" and titik_padat:
+        aksi = "pindah kendaraan" if titik_padat["jenis"] == "transit" else "lewat"
+        keadaan = "padat" if titik_padat["kepadatan"] >= 75 else "cukup ramai"
+        return f"Menghindari {aksi} di {titik_padat['nama']}, yang jam ini {keadaan} ({titik_padat['kepadatan']}% dari kapasitas)."
+    if faktor_utama == "transit":
+        return f"Lebih sedikit pindah kendaraan ({hasil_baseline['jumlah_transit']} jadi {hasil_ai['jumlah_transit']} kali)."
+    if faktor_utama == "aksesibilitas":
+        return "Menghindari tangga dan jembatan penyeberangan (JPO)."
+    if faktor_utama == "jadwal":
+        return "Jadwal kendaraannya lebih pas, jadi menunggu lebih sebentar."
+    return "Jalur ini lebih cepat ditempuh pada jam ini."
 
 
 def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
@@ -1412,8 +1479,9 @@ def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
     periode = label_periode(jam)
     selisih_waktu = round(hasil_baseline["waktu_total_menit"] - hasil_ai["waktu_total_menit"], 1)
     selisih_transit = hasil_baseline["jumlah_transit"] - hasil_ai["jumlah_transit"]
-    selisih_nyaman = round(hasil_ai["indeks_kenyamanan"] - hasil_baseline["indeks_kenyamanan"], 1)
     selisih_tarif = hasil_ai["tarif"]["total"] - hasil_baseline["tarif"]["total"]
+    padat_baseline = round(hasil_baseline["kepadatan_rata_persen"])
+    padat_ai = round(hasil_ai["kepadatan_rata_persen"])
     alasan = []
     naik_pertama = next((langkah for langkah in hasil_ai["langkah"] if langkah.get("jadwal")), None)
     if naik_pertama:
@@ -1421,76 +1489,69 @@ def buat_penjelasan_xai(hasil_baseline, hasil_ai, jam, bobot, rute_sama):
     faktor_utama = "tidak_ada"
     kontribusi = {kunci: 0.0 for kunci in ("kemacetan", "peron_padat", "jadwal", "lintasan", "transit", "aksesibilitas")}
     if rute_sama:
-        ringkasan = (
-            f"Pada pukul {jam_teks} ({periode}), rute dengan jarak terpendek ternyata juga rute terbaik, "
-            f"jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan {hasil_ai.get('jumlah_ekspansi', 0)} kemungkinan "
-            f"dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan."
-        )
+        inti = "Rute terpendek sudah yang terbaik untuk jam ini."
+        ringkasan = f"Pada pukul {jam_teks} ({periode}), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya."
         if hasil_ai["langkah"] and all(langkah["line"] == LINE_OJEK for langkah in hasil_ai["langkah"]):
-            jarak_teks = f"{hasil_ai['jarak_km']:.1f}".replace(".", ",")
-            ringkasan = (
-                f"Naik ojek langsung ({jarak_teks} km) adalah pilihan terbaik pada pukul {jam_teks} ({periode}), "
-                f"karena kedua titik cukup dekat sehingga tidak perlu memutar ke stasiun atau halte dulu."
-            )
-        if hasil_ai["titik_terpadat"]:
-            alasan.append(f"Titik terpadat di rute ini {hasil_ai['titik_terpadat']['nama']} ({hasil_ai['titik_terpadat']['kepadatan']}%). Kalau bisa, berangkat di luar jam sibuk.")
+            inti = f"Naik ojek langsung paling praktis, karena jaraknya hanya {format_km(hasil_ai['jarak_km'])} km."
+            ringkasan = f"Naik ojek langsung ({format_km(hasil_ai['jarak_km'])} km) adalah pilihan terbaik pada pukul {jam_teks}, karena tidak perlu memutar ke stasiun atau halte dulu."
+        alasan.append(f"JakaRoute sudah memeriksa {hasil_ai.get('jumlah_ekspansi', 0)} kemungkinan dan tidak menemukan rute yang lebih cepat, lebih sepi, atau lebih sedikit pindah kendaraan.")
+        if hasil_ai["titik_terpadat"] and hasil_ai["titik_terpadat"]["kepadatan"] >= 75:
+            alasan.append(f"Titik terpadat di rute ini {hasil_ai['titik_terpadat']['nama']} ({hasil_ai['titik_terpadat']['kepadatan']}% dari kapasitas). Kalau bisa, berangkat di luar jam sibuk.")
     else:
         kontribusi = hitung_kontribusi_faktor(hasil_baseline, hasil_ai, bobot)
         faktor_utama = max(kontribusi, key=kontribusi.get)
         jalur_alternatif = susun_jalur_alternatif(hasil_baseline, hasil_ai)
         line_macet = hasil_baseline["line_termacet"]
         titik_padat = pilih_titik_padat_dihindari(hasil_baseline, hasil_ai, jam, bobot.get("akhir_pekan", False))
-        if faktor_utama == "kemacetan" and line_macet:
-            jenis_jalan = "jalan tol" if line_macet["jalan_tol"] else "jalan raya"
-            pembuka = f"JakaRoute menghindari {line_macet['nama']} karena pada pukul {jam_teks} {jenis_jalan} sedang macet (waktu tempuh ×{line_macet['faktor']:g}, tertunda ±{format_durasi(line_macet['tunda_menit'])})"
-        elif faktor_utama == "peron_padat" and titik_padat:
-            aksi = "transit" if titik_padat["jenis"] == "transit" else "melintas"
-            pembuka = f"JakaRoute menghindari {aksi} di {titik_padat['nama']} pada pukul {jam_teks} karena kepadatannya mencapai {titik_padat['kepadatan']}%"
-        elif faktor_utama == "transit":
-            pembuka = f"JakaRoute memangkas {selisih_transit} kali transit ({hasil_baseline['jumlah_transit']} → {hasil_ai['jumlah_transit']}) karena setiap perpindahan pada {periode} menambah waktu tunggu dan risiko berdesakan"
-        elif faktor_utama == "aksesibilitas":
-            titik_tangga = max(hasil_baseline["titik_tangga"], key=lambda item: item["tingkat"], default=None)
-            lokasi = f" di {titik_tangga['nama']}" if titik_tangga else ""
-            pembuka = f"JakaRoute menghindari tangga dan jembatan penyeberangan (JPO){lokasi} karena mode ramah disabilitas aktif (jumlah tangga {hasil_baseline['tingkat_tangga']} → {hasil_ai['tingkat_tangga']})"
-        elif faktor_utama == "jadwal":
-            alasan_tunggu = "kendaraan yang jam berangkatnya lebih pas" if naik_pertama else "layanan yang datang lebih sering"
-            pembuka = f"JakaRoute memilih {alasan_tunggu} pada pukul {jam_teks} sehingga waktu tunggu lebih singkat"
-        else:
-            pembuka = f"JakaRoute memilih lintasan yang lebih cepat ditempuh pada pukul {jam_teks} walaupun jaraknya {hasil_ai['jarak_km']:g} km (rute standar {hasil_baseline['jarak_km']:g} km)"
+        inti = buat_inti_xai(faktor_utama, hasil_baseline, hasil_ai, line_macet, titik_padat)
+        if selisih_waktu <= -0.5:
+            lama = format_durasi(abs(selisih_waktu))
+            if padat_ai < padat_baseline:
+                inti = f"Sedikit lebih lama ({lama}), tetapi lebih sepi. Rata-rata kepadatan {padat_baseline}% jadi {padat_ai}%."
+            elif selisih_transit > 0:
+                inti = f"Sedikit lebih lama ({lama}), tetapi pindah kendaraan lebih sedikit ({hasil_baseline['jumlah_transit']} jadi {hasil_ai['jumlah_transit']} kali)."
+            elif selisih_tarif < 0:
+                inti = f"Sedikit lebih lama ({lama}), tetapi ongkosnya {format_rupiah(-selisih_tarif)} lebih murah."
+        tunda_baseline = hasil_baseline.get("tunggu_lama")
+        tunda_ai = hasil_ai.get("tunggu_lama")
+        standar_tertunda = bool(tunda_baseline and tunda_baseline["sampai_pagi"])
+        if standar_tertunda and not (tunda_ai and tunda_ai["sampai_pagi"]):
+            inti = f"Rute standar baru bisa berangkat {teks_kapan(tunda_baseline)}, karena {tunda_baseline['nama_line']} {sebab_tunggu_lama(tunda_baseline)}. Rute ini tidak perlu menunggu selama itu."
         if selisih_waktu > 0:
-            efek = f"penghematan waktu {format_durasi(selisih_waktu)}"
-        elif selisih_waktu < 0 and selisih_nyaman > 0:
-            efek = f"tambahan waktu {format_durasi(abs(selisih_waktu))} demi perjalanan yang lebih nyaman, skor kenyamanan +{selisih_nyaman:g} poin"
+            efek = f"hemat {format_durasi(selisih_waktu)}"
         elif selisih_waktu < 0:
-            efek = f"tambahan waktu {format_durasi(abs(selisih_waktu))} sesuai prioritas yang kamu pilih"
+            efek = f"{format_durasi(abs(selisih_waktu))} lebih lama"
         else:
-            efek = "waktu tempuh yang sama"
-        ringkasan = f"{pembuka}, lalu mengalihkan rute melalui {jalur_alternatif} dengan {efek}."
+            efek = "sama cepat"
+        if standar_tertunda:
+            ringkasan = f"{inti} Rute dialihkan lewat {jalur_alternatif}."
+        else:
+            ringkasan = f"{inti} Rute dialihkan lewat {jalur_alternatif}, {efek} dibanding rute standar."
         if line_macet and line_macet["tunda_menit"] >= 3 and faktor_utama != "kemacetan":
-            alasan.append(f"{line_macet['nama']} pada rute standar tertunda ±{format_durasi(line_macet['tunda_menit'])} karena kemacetan (×{line_macet['faktor']:g}).")
+            alasan.append(f"{line_macet['nama']} di rute standar terlambat ±{format_durasi(line_macet['tunda_menit'])} karena macet.")
         if hasil_baseline["waktu_tertinggal_menit"] > hasil_ai["waktu_tertinggal_menit"] + 0.5:
-            alasan.append(f"Peron di rute standar sangat padat sehingga kamu berisiko tidak terangkut kereta/bus (±{format_durasi(hasil_baseline['waktu_tertinggal_menit'])} tunggu ekstra), rute JakaRoute ±{format_durasi(hasil_ai['waktu_tertinggal_menit'])}.")
+            alasan.append(f"Di rute standar, peron atau halte sangat padat sehingga kamu bisa tertinggal kendaraan dan menunggu lagi ±{format_durasi(hasil_baseline['waktu_tertinggal_menit'])}.")
         if titik_padat and faktor_utama != "peron_padat" and titik_padat["kepadatan"] >= 70:
-            alasan.append(f"Rute standar juga {('transit' if titik_padat['jenis'] == 'transit' else 'melintas')} di {titik_padat['nama']} dengan kepadatan {titik_padat['kepadatan']}%.")
+            alasan.append(f"Rute standar juga {('pindah kendaraan' if titik_padat['jenis'] == 'transit' else 'lewat')} di {titik_padat['nama']} yang kepadatannya {titik_padat['kepadatan']}% dari kapasitas.")
         if selisih_transit > 0 and faktor_utama != "transit":
-            alasan.append(f"Pindah kendaraan berkurang {selisih_transit} kali ({hasil_baseline['jumlah_transit']} → {hasil_ai['jumlah_transit']}).")
+            alasan.append(f"Pindah kendaraan berkurang {selisih_transit} kali ({hasil_baseline['jumlah_transit']} jadi {hasil_ai['jumlah_transit']}).")
         elif selisih_transit < 0:
-            alasan.append(f"Sebagai gantinya rute JakaRoute menambah {abs(selisih_transit)} kali transit, karena tetap lebih cepat atau lebih sepi daripada bertahan di rute standar.")
-    if selisih_nyaman > 0:
-        alasan.append(f"Skor kenyamanan naik {hasil_baseline['indeks_kenyamanan']:g} → {hasil_ai['indeks_kenyamanan']:g} (+{selisih_nyaman:g} poin).")
-    elif selisih_nyaman < 0:
-        alasan.append(f"Yang perlu diperhatikan: skor kenyamanan turun {hasil_baseline['indeks_kenyamanan']:g} → {hasil_ai['indeks_kenyamanan']:g} ({selisih_nyaman:g} poin) karena kendaraan yang lebih cepat juga lebih ramai pada jam ini. Pilih prioritas \"Paling sepi\" kalau kenyamanan lebih penting.")
+            alasan.append(f"Pindah kendaraan bertambah {abs(selisih_transit)} kali, tetapi hasilnya tetap lebih cepat atau lebih sepi.")
+        if padat_ai < padat_baseline:
+            alasan.append(f"Rata-rata kepadatan turun dari {padat_baseline}% ke {padat_ai}% dari kapasitas kendaraan.")
+        elif padat_ai > padat_baseline:
+            alasan.append(f"Rata-rata kepadatan naik dari {padat_baseline}% ke {padat_ai}%, karena kendaraan yang lebih cepat juga lebih ramai. Pilih \"Paling sepi\" kalau ingin lebih lega.")
     if selisih_tarif > 0:
-        alasan.append(f"Yang perlu diperhatikan: ongkos naik {format_rupiah(selisih_tarif)} ({format_rupiah(hasil_baseline['tarif']['total'])} → {format_rupiah(hasil_ai['tarif']['total'])}).")
+        alasan.append(f"Ongkos bertambah {format_rupiah(selisih_tarif)} ({format_rupiah(hasil_baseline['tarif']['total'])} jadi {format_rupiah(hasil_ai['tarif']['total'])}).")
     elif selisih_tarif < 0:
-        alasan.append(f"Ongkos lebih murah {format_rupiah(-selisih_tarif)} ({format_rupiah(hasil_baseline['tarif']['total'])} → {format_rupiah(hasil_ai['tarif']['total'])}).")
+        alasan.append(f"Ongkos lebih murah {format_rupiah(-selisih_tarif)} ({format_rupiah(hasil_baseline['tarif']['total'])} jadi {format_rupiah(hasil_ai['tarif']['total'])}).")
     if bobot["ramah_disabilitas"]:
-        alasan.append(f"Mode ramah disabilitas aktif: rute dengan tangga dan JPO dihindari sebisa mungkin. Jumlah tangga rute JakaRoute {hasil_ai['tingkat_tangga']}, rute standar {hasil_baseline['tingkat_tangga']}.")
+        alasan.append(f"Tangga dan JPO dihindari sebisa mungkin. Rute ini melewati {hasil_ai['tingkat_tangga']}, rute standar {hasil_baseline['tingkat_tangga']}.")
     status = hasil_ai.get("status_kepadatan")
-    if status and status["sumber"] == "ml":
-        alasan.append(f"Prediksi machine learning untuk pukul {jam_teks} ({'akhir pekan' if bobot.get('akhir_pekan') else 'hari kerja'}): kepadatan rata-rata rute JakaRoute {status['persen']}% ({status['level']}), puncak {status['puncak_persen']}%.")
-    alasan.append(f"Prioritas yang dipakai: {PRESET_PRIORITAS[bobot['prioritas']]['label'] if bobot['prioritas'] in PRESET_PRIORITAS else 'Kustom'}{' + ramah disabilitas' if bobot['ramah_disabilitas'] else ''}.")
+    if status and status["puncak_persen"] >= 75 and status["puncak_persen"] - status["persen"] >= 15:
+        alasan.append(f"Bagian paling penuh di rute ini diperkirakan {status['puncak_persen']}% dari kapasitas.")
     return {
+        "inti": inti,
         "ringkasan": ringkasan,
         "alasan": alasan,
         "periode": periode,

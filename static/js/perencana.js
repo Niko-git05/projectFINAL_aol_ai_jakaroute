@@ -99,7 +99,7 @@
     const pilihAsal = J.buatPilihSimpul(document.querySelector('[data-target="asal"]'), daftarTitikMaster, () => jadwalkanCari(0));
     const pilihTujuan = J.buatPilihSimpul(document.querySelector('[data-target="tujuan"]'), daftarTitikMaster, () => jadwalkanCari(0));
 
-    elemen.pilihPrioritas.innerHTML = Object.entries(jaringan.preset_prioritas).map(([kode, item]) => `<option value="${kode}">${J.amankanHtml(item.label)}</option>`).join("");
+    elemen.pilihPrioritas.innerHTML = Object.entries(jaringan.preset_prioritas).map(([kode, item]) => `<option value="${kode}">${J.amankanHtml(item.pilihan || item.label)}</option>`).join("");
 
     function aturChip(wadah, atribut, nilai) {
         wadah.querySelectorAll(".chip").forEach((chip) => {
@@ -450,7 +450,7 @@
         const segmenAi = alternatif ? alternatif.segmen_peta : detail.flatMap((tahap) => tahap.ai.segmen_peta);
         peta.gambarRute("ai", segmenAi, "ai");
         const langkah = alternatif ? alternatif.langkah : detail.flatMap((tahap) => tahap.ai.langkah);
-        const naik = langkah.filter((item) => item.jadwal).map((item) => ({ kode: item.kode_naik, kelas: "transit", label: `${namaSingkat(item)} · ${jamKendaraan(item, item.jam_berangkat)}`, judul: `Naik ${item.nama_line} di ${item.naik_di}` }));
+        const naik = langkah.filter((item) => item.jadwal).map((item) => ({ kode: item.kode_naik, kelas: "transit", label: `${namaSingkat(item)} · naik ${item.berangkat_besok ? "besok " : ""}${jamKendaraan(item, item.jam_berangkat)}`, judul: `Naik ${item.nama_line} di ${item.naik_di}` }));
         peta.tandaiTitik("penanda", [...naik, ...penandaTitik(hasil)]);
         peta.aturTampil("baseline", document.getElementById("tampil-baseline").checked);
         peta.aturTampil("ai", document.getElementById("tampil-ai").checked);
@@ -459,6 +459,18 @@
             if (document.getElementById("tampil-baseline").checked) detail.forEach((tahap) => koordinat.push(...tahap.baseline.koordinat));
             peta.sorotKoordinat(koordinat);
         }
+    }
+
+    function lewatTengahMalam(jamMulai, menit) {
+        return Math.floor((jamMulai * 60 + menit) / 1440) > Math.floor((jamMulai * 60) / 1440);
+    }
+
+    function teksTiba(jamMulai, menit, tiba) {
+        return `${lewatTengahMalam(jamMulai, menit) ? "besok " : ""}±${tiba}`;
+    }
+
+    function teksPindah(jumlah) {
+        return jumlah ? `${jumlah}× pindah` : "tanpa pindah";
     }
 
     function adaKendaraanUmum(langkah) {
@@ -550,6 +562,21 @@
         return `<span class="batang-rute" role="img" aria-label="${J.amankanHtml(bagian.map((item) => item.teks).join(", "))}">${bagian.map((item) => `<span class="${item.kelas}" style="--lama:${item.lama}" title="${J.amankanHtml(item.teks)}"></span>`).join("")}</span>`;
     }
 
+    function kendaraanSaja(langkah) {
+        return langkah.filter((item) => item.line !== "OJEK" && item.line !== "JALAN");
+    }
+
+    function pembedaRute(item, daftar) {
+        const kunci = (rute) => rute.langkah.filter((bagian) => bagian.line !== "JALAN" || bagian.akses).map((bagian) => bagian.line).join(">");
+        if (daftar.filter((lain) => kunci(lain) === kunci(item)).length < 2) return "";
+        const titik = kendaraanSaja(item.langkah).map((bagian) => bagian.naik_di);
+        return titik.length ? `<span class="meta-rute">Naik di ${J.amankanHtml([...new Set(titik)].join(" › "))}</span>` : "";
+    }
+
+    function catatanPuncak(kepadatan) {
+        return kepadatan.level_puncak === "Padat" && kepadatan.level !== "Padat" ? ` · ada bagian padat (${kepadatan.puncak_persen}%)` : "";
+    }
+
     function renderPilihanRute(hasil) {
         const daftar = hasil.alternatif;
         elemen.pilihanRute.hidden = !daftar.length;
@@ -560,10 +587,11 @@
             const label = [indeks === indeksUtama && '<span class="lencana-label utama">Rekomendasi</span>', item.label.length && `<span>${J.amankanHtml(item.label.join(", "))}</span>`].filter(Boolean);
             return `<button type="button" class="kartu-rute ${terpilih ? "aktif" : ""}" data-alternatif="${indeks}" aria-pressed="${terpilih}">
                 <span class="atas-kartu"><span class="label-rute">${label.join("") || "<span>Alternatif</span>"}</span>${adaKendaraanUmum(item.langkah) ? J.lencanaLevel(item.kepadatan.level) : ""}</span>
-                <span class="baris-durasi"><span class="durasi-rute">${J.formatDurasi(item.waktu_menit)}</span><span class="jam-rute">${hasil.permintaan.jam_teks} → ±${item.waktu_tiba}</span></span>
+                <span class="baris-durasi"><span class="durasi-rute">${J.formatDurasi(item.waktu_menit)}</span><span class="jam-rute">${hasil.permintaan.jam_teks} → ${teksTiba(hasil.permintaan.jam, item.waktu_menit, item.waktu_tiba)}</span></span>
                 ${batangPerjalanan(item.langkah)}
                 <span class="ringkas-line">${chipLangkah(item.langkah)}</span>
-                <span class="meta-rute">${J.formatRupiah(item.tarif)} · ${item.transit}× transit · ${J.formatAngka(item.jarak_km)} km</span>
+                ${pembedaRute(item, daftar)}
+                <span class="meta-rute">${J.formatRupiah(item.tarif)} · ${teksPindah(item.transit)} · ${J.formatAngka(item.jarak_km)} km${adaKendaraanUmum(item.langkah) ? catatanPuncak(item.kepadatan) : ""}</span>
             </button>`;
         }).join("")}</div>`;
     }
@@ -588,9 +616,9 @@
             <h2 class="judul-bagian">${opt ? "Urutan diatur otomatis" : `Perjalanan ${detail.length} tahap`}</h2>
             <dl class="angka-ringkasan">
                 <div class="utama"><dt>Total perjalanan</dt><dd>${J.formatDurasi(total.waktu_menit)}</dd></div>
-                <div><dt>Tiba</dt><dd>±${total.waktu_tiba}</dd></div>
+                <div><dt>Tiba</dt><dd>${teksTiba(hasil.permintaan.jam, total.waktu_menit, total.waktu_tiba)}</dd></div>
                 <div><dt>Ongkos</dt><dd>${J.formatRupiah(total.tarif)}</dd></div>
-                <div><dt>Transit</dt><dd>${total.transit}×</dd></div>
+                <div><dt>Pindah kendaraan</dt><dd>${total.transit}×</dd></div>
             </dl>
             ${penjelasan}`;
     }
@@ -628,10 +656,27 @@
         aturDetail(detailAktif);
     }
 
+    function alasanLebihLama(b, a) {
+        if (a.kepadatan_rata_persen < b.kepadatan_rata_persen - 0.5) return "lebih sepi";
+        if (a.jumlah_transit < b.jumlah_transit) return "lebih sedikit pindah kendaraan";
+        if (a.tarif.total < b.tarif.total) return "lebih murah";
+        return "sesuai prioritas yang kamu pilih";
+    }
+
+    function standarTertunda(b) {
+        return J.tungguSampaiPagi(b.tunggu_lama) ? b.tunggu_lama : null;
+    }
+
+    function teksStandarTertunda(tunda, a) {
+        if (J.tungguSampaiPagi(a.tunggu_lama)) return `Kendaraan umum di rute ini baru beroperasi lagi ${J.teksKapan(a.tunggu_lama)}.`;
+        return `Rute standar baru bisa berangkat ${J.teksKapan(tunda)}. JakaRoute memilih rute yang tidak perlu menunggu selama itu.`;
+    }
+
     function renderKepalaDetail(tahap, alternatif) {
         const hemat = tahap.baseline.waktu_total_menit - tahap.ai.waktu_total_menit;
         const banyak = hasilTerakhir.tahapan.length > 1;
-        const teksHemat = tahap.rute_sama ? "Rute JakaRoute sama dengan jarak terpendek." : Math.abs(hemat) < 0.5 ? "Sama cepat dengan rute standar." : hemat > 0 ? `Hemat ${J.formatDurasi(hemat)} dibanding rute standar.` : `${J.formatDurasi(-hemat)} lebih lama, tapi lebih nyaman.`;
+        const tunda = standarTertunda(tahap.baseline);
+        const teksHemat = tahap.rute_sama ? "Rute JakaRoute sama dengan rute terpendek." : tunda ? teksStandarTertunda(tunda, tahap.ai) : Math.abs(hemat) < 0.5 ? "Sama cepat dengan rute standar." : hemat > 0 ? `Hemat ${J.formatDurasi(hemat)} dibanding rute standar.` : `${J.formatDurasi(-hemat)} lebih lama, tapi ${alasanLebihLama(tahap.baseline, tahap.ai)}.`;
         const judul = alternatif ? "Rute alternatif" : banyak ? `Tahap ${tahapAktif + 1}: ${tahap.permintaan.nama_asal} → ${tahap.permintaan.nama_tujuan}` : STATUS_KEPUTUSAN[tahap.keputusan.status];
         elemen.kepalaDetail.innerHTML = `<h2>${J.amankanHtml(judul)}</h2><p>${alternatif ? "Pilih kartu Rekomendasi untuk kembali ke rute utama." : teksHemat}</p>`;
     }
@@ -645,7 +690,7 @@
         const durasi = menit < 60 ? `${Math.round(menit)} mnt` : `${Math.floor(Math.round(menit) / 60)}j ${Math.round(menit) % 60}m`;
         elemen.kartuAngka.innerHTML = `
             <dl class="kotak-angka">
-                <div><dt>Tiba</dt><dd>±${rute.waktu_tiba}</dd></div>
+                <div><dt>Tiba</dt><dd>${teksTiba(tahap.permintaan.jam, menit, rute.waktu_tiba)}</dd></div>
                 <div><dt>Durasi</dt><dd title="${J.formatDurasi(menit)}">${durasi}</dd></div>
                 <div><dt>Ongkos</dt><dd>${J.formatRupiah(tarif)}</dd></div>
             </dl>
@@ -666,12 +711,29 @@
         });
     }
 
+    function poinBanding(b, a) {
+        const hemat = b.waktu_total_menit - a.waktu_total_menit;
+        const ongkos = a.tarif.total - b.tarif.total;
+        const padat = Math.round(a.kepadatan_rata_persen) - Math.round(b.kepadatan_rata_persen);
+        const pindah = b.jumlah_transit - a.jumlah_transit;
+        const tunda = standarTertunda(b);
+        return [
+            tunda ? ["Waktu", `belum bisa dibandingkan, rute standar baru jalan ${J.teksKapan(tunda)}`, ""] : ["Waktu", Math.abs(hemat) < 0.5 ? "sama cepat" : hemat > 0 ? `hemat ${J.formatDurasi(hemat)}` : `${J.formatDurasi(-hemat)} lebih lama`, hemat >= 0.5 ? "baik" : hemat <= -0.5 ? "buruk" : ""],
+            ["Ongkos", ongkos === 0 ? "sama" : ongkos > 0 ? `${J.formatRupiah(ongkos)} lebih mahal` : `${J.formatRupiah(-ongkos)} lebih murah`, ongkos < 0 ? "baik" : ongkos > 0 ? "buruk" : ""],
+            ["Kepadatan", padat === 0 ? "sama" : padat < 0 ? `lebih sepi (${Math.round(a.kepadatan_rata_persen)}% vs ${Math.round(b.kepadatan_rata_persen)}%)` : `lebih ramai (${Math.round(a.kepadatan_rata_persen)}% vs ${Math.round(b.kepadatan_rata_persen)}%)`, padat < 0 ? "baik" : padat > 0 ? "buruk" : ""],
+            ["Pindah kendaraan", pindah === 0 ? "sama" : pindah > 0 ? `${pindah}× lebih sedikit` : `${-pindah}× lebih banyak`, pindah > 0 ? "baik" : pindah < 0 ? "buruk" : ""],
+        ];
+    }
+
     function renderAlasan(tahap) {
         const yakin = tahap.keyakinan;
+        const xai = tahap.xai;
+        const poin = tahap.rute_sama ? "" : `<p class="judul-poin">Dibanding rute standar</p><dl class="poin-alasan">${poinBanding(tahap.baseline, tahap.ai).map(([label, nilai, kelas]) => `<div><dt>${label}</dt><dd class="${kelas}">${nilai}</dd></div>`).join("")}</dl>`;
         elemen.detailAlasan.innerHTML = `${alternatifAktif === null ? "" : '<p class="catatan-kecil">Penjelasan ini untuk rute Rekomendasi.</p>'}
-            <p>${J.amankanHtml(tahap.xai.ringkasan)}</p>
-            ${yakin ? `<p>Dalam <strong>${J.formatAngka(yakin.peluang_lebih_baik_persen)}%</strong> dari ${yakin.jumlah_hari} hari simulasi (macet, kepadatan, dan gangguan acak), rute ini lebih baik.</p>` : ""}
-            <ul>${tahap.xai.alasan.map((alasan) => `<li>${J.amankanHtml(alasan)}</li>`).join("")}</ul>`;
+            <p class="inti-alasan">${J.amankanHtml(xai.inti || xai.ringkasan)}</p>
+            ${poin}
+            ${yakin ? `<p class="catatan-kecil">Rute ini lebih baik di ${J.formatAngka(yakin.peluang_lebih_baik_persen)}% dari ${yakin.jumlah_hari} hari simulasi dengan macet dan kepadatan acak.</p>` : ""}
+            ${xai.alasan.length ? `<details class="rincian-alasan"><summary>Lihat rincian</summary><ul>${xai.alasan.map((alasan) => `<li>${J.amankanHtml(alasan)}</li>`).join("")}</ul></details>` : ""}`;
     }
 
     function selisihSel(nilai, format, lebihKecilLebihBaik = true) {
@@ -680,19 +742,52 @@
         return `<span class="chip-selisih ${baik ? "baik" : "buruk"}">${nilai < 0 ? "−" : "+"}${format(Math.abs(nilai))}</span>`;
     }
 
+    function selisihNetral(nilai, format) {
+        if (Math.abs(nilai) < 0.05) return `<span class="chip-selisih netral">sama</span>`;
+        return `<span class="chip-selisih netral">${nilai < 0 ? "−" : "+"}${format(Math.abs(nilai))}</span>`;
+    }
+
+    function sebabTungguLama(info) {
+        if (info.besok) return "sudah tidak beroperasi malam ini";
+        if (J.tungguSampaiPagi(info)) return "belum beroperasi";
+        return "jarang datang pada jam ini";
+    }
+
+    function teksTungguLama(nama, info) {
+        const kapan = J.teksKapan(info);
+        const tempat = `${J.amankanHtml(info.nama_line)} di ${J.amankanHtml(info.naik_di)} ${sebabTungguLama(info)}`;
+        if (nama === "Rute standar" && J.tungguSampaiPagi(info)) {
+            return `<p class="info-tunggu"><strong>Waktu rute standar baru bisa diperkirakan mulai ${kapan}.</strong> ${tempat}, jadi waktunya ditandai “–”.</p>`;
+        }
+        return `<p class="info-tunggu"><strong>${nama} baru bisa berangkat ${kapan}.</strong> ${tempat}, jadi waktunya termasuk menunggu ${J.formatDurasi(info.tunggu_menit)}.</p>`;
+    }
+
+    function selTunggu(data, kosong = false) {
+        const info = data.tunggu_lama;
+        const catatan = info ? `<span class="catatan-kecil blok">sampai ${info.besok ? "besok " : ""}${info.jam_berangkat}</span>` : "";
+        return `${kosong ? '<span class="tunda-standar">–</span>' : J.formatDurasi(data.waktu_tunggu_menit)}${catatan}`;
+    }
+
     function renderBanding(tahap) {
         const b = tahap.baseline;
         const a = tahap.ai;
         const angka = (n) => J.formatAngka(n);
+        const tunda = Boolean(standarTertunda(b));
+        const strip = '<span class="tunda-standar" title="Belum bisa diperkirakan">–</span>';
+        document.getElementById("info-tunggu-lama").innerHTML = [
+            b.tunggu_lama ? teksTungguLama("Rute standar", b.tunggu_lama) : "",
+            a.tunggu_lama ? teksTungguLama("Rute JakaRoute", a.tunggu_lama) : "",
+        ].join("");
+        const ramah = tahap.permintaan.ramah_disabilitas;
         const baris = [
-            ["Waktu tempuh", J.formatDurasi(b.waktu_total_menit), J.formatDurasi(a.waktu_total_menit), selisihSel(a.waktu_total_menit - b.waktu_total_menit, J.formatDurasi)],
-            ["Menunggu kendaraan", J.formatDurasi(b.waktu_tunggu_menit), J.formatDurasi(a.waktu_tunggu_menit), selisihSel(a.waktu_tunggu_menit - b.waktu_tunggu_menit, J.formatDurasi)],
+            ["Total waktu", tunda ? strip : J.formatDurasi(b.waktu_total_menit), J.formatDurasi(a.waktu_total_menit), tunda ? strip : selisihSel(a.waktu_total_menit - b.waktu_total_menit, J.formatDurasi)],
+            ["Menunggu kendaraan", selTunggu(b, tunda), selTunggu(a), tunda ? strip : selisihSel(a.waktu_tunggu_menit - b.waktu_tunggu_menit, J.formatDurasi)],
             ["Ongkos", J.formatRupiah(b.tarif.total), J.formatRupiah(a.tarif.total), selisihSel(a.tarif.total - b.tarif.total, J.formatRupiah)],
-            ["Transit", `${b.jumlah_transit}×`, `${a.jumlah_transit}×`, selisihSel(a.jumlah_transit - b.jumlah_transit, (n) => `${n}×`)],
-            ["Kepadatan rata-rata (ML)", `${angka(b.kepadatan_rata_persen)}%`, `${angka(a.kepadatan_rata_persen)}%`, selisihSel(a.kepadatan_rata_persen - b.kepadatan_rata_persen, (n) => `${angka(n)} poin`)],
-            ["Jumlah tangga", b.tingkat_tangga, a.tingkat_tangga, selisihSel(a.tingkat_tangga - b.tingkat_tangga, (n) => n)],
-            ["Jarak", `${angka(b.jarak_km)} km`, `${angka(a.jarak_km)} km`, selisihSel(a.jarak_km - b.jarak_km, (n) => `${angka(n)} km`, false)],
-        ];
+            ["Pindah kendaraan", `${b.jumlah_transit}×`, `${a.jumlah_transit}×`, selisihSel(a.jumlah_transit - b.jumlah_transit, (n) => `${n}×`)],
+            ["Rata-rata kepadatan", `${angka(b.kepadatan_rata_persen)}%`, `${angka(a.kepadatan_rata_persen)}%`, selisihSel(a.kepadatan_rata_persen - b.kepadatan_rata_persen, (n) => `${angka(n)} poin`)],
+            ramah && ["Tangga & JPO dilewati", b.tingkat_tangga, a.tingkat_tangga, selisihSel(a.tingkat_tangga - b.tingkat_tangga, (n) => n)],
+            ["Jarak", `${angka(b.jarak_km)} km`, `${angka(a.jarak_km)} km`, selisihNetral(a.jarak_km - b.jarak_km, (n) => `${angka(n)} km`)],
+        ].filter(Boolean);
         document.getElementById("tabel-banding").innerHTML = `<thead><tr><th></th><th class="angka">Rute standar</th><th class="angka">JakaRoute</th><th class="angka">Selisih</th></tr></thead>
             <tbody>${baris.map(([label, nb, na, sel]) => `<tr><td>${label}</td><td class="angka">${nb}</td><td class="angka"><strong>${na}</strong></td><td class="angka">${sel}</td></tr>`).join("")}</tbody>`;
         const kendaraan = a.langkah.filter((item) => item.line !== "OJEK" && item.line !== "JALAN");
@@ -713,11 +808,13 @@
             const nama = { naik: J.amankanHtml(langkah.naik_di), turun: J.amankanHtml(langkah.turun_di), line: J.amankanHtml(langkah.nama_line) };
             const segmen = `${awalSegmen},${awalSegmen + langkah.jumlah_segmen}`;
             awalSegmen += langkah.jumlah_segmen;
-            const jam = langkah.jadwal ? jamKendaraan(langkah, langkah.jam_berangkat) : jalan && indeks === 0 ? langkah.jam_berangkat : `±${langkah.jam_berangkat}`;
+            const jamDasar = langkah.jadwal ? jamKendaraan(langkah, langkah.jam_berangkat) : jalan && indeks === 0 ? langkah.jam_berangkat : `±${langkah.jam_berangkat}`;
+            const pertamaBesok = langkah.berangkat_besok && !data.langkah.slice(0, indeks).some((item) => item.berangkat_besok);
+            const jam = pertamaBesok ? `<small class="blok">besok</small>${jamDasar}` : jamDasar;
             const judul = jalan ? `Jalan kaki ke ${nama.turun}` : ojek ? `Naik ojek online ke ${nama.turun}` : nama.line;
             const tempat = jalan || ojek ? `dari ${nama.naik}, sampai ±${langkah.jam_turun}` : `Naik di <b>${nama.naik}</b><br>Turun di <b>${nama.turun}</b>, ±${langkah.jam_turun}`;
             const rincian = [J.formatDurasi(langkah.durasi_menit), `${J.formatAngka(langkah.jarak_km)} km`];
-            if (langkah.tunggu_menit > 0) rincian.push(`${ojek ? "menunggu pengemudi" : "tunggu"} ±${J.formatDurasi(langkah.tunggu_menit)}`);
+            if (langkah.tunggu_menit > 0) rincian.push(`${ojek ? "menunggu pengemudi" : "tunggu"} ±${J.formatDurasi(langkah.tunggu_menit)}${pertamaBesok && langkah.tunggu_menit >= 60 ? " sampai besok pagi" : ""}`);
             if (langkah.transfer_menit > 0) rincian.push(`pindah peron ${J.formatDurasi(langkah.transfer_menit)}`);
             if (langkah.tangga > 0) rincian.push(`${langkah.tangga} tangga/JPO`);
             const berikutnya = langkah.berikutnya.length ? `<span class="rincian-langkah">Berikutnya ${langkah.berikutnya.map((item) => `<span class="chip-jam">${jamKendaraan(langkah, item)}</span>`).join("")}</span>` : "";
@@ -732,7 +829,7 @@
                 </div>
                 <span class="jam-langkah ${langkah.jadwal ? "berangkat" : ""}">${jam}</span>
             </li>`;
-        }).join("") + `<li class="selesai"><span class="ikon-langkah">${J.IKON_MODA.TUJUAN}</span><div class="isi-langkah"><strong>Tiba di ${J.amankanHtml(tahap.permintaan.nama_tujuan)}</strong><span class="rincian-langkah">Total ${J.formatDurasi(totalMenit)}</span></div><span class="jam-langkah">±${data.waktu_tiba}</span></li>`;
+        }).join("") + `<li class="selesai"><span class="ikon-langkah">${J.IKON_MODA.TUJUAN}</span><div class="isi-langkah"><strong>Tiba di ${J.amankanHtml(tahap.permintaan.nama_tujuan)}</strong><span class="rincian-langkah">Total ${J.formatDurasi(totalMenit)}</span></div><span class="jam-langkah">${lewatTengahMalam(tahap.permintaan.jam, totalMenit) ? '<small class="blok">besok</small>' : ""}±${data.waktu_tiba}</span></li>`;
         elemen.pilihLangkah.querySelectorAll("[data-langkah]").forEach((tombol) => tombol.setAttribute("aria-pressed", String(tombol.dataset.langkah === langkahAktif)));
     }
 

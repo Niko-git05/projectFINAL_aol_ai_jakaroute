@@ -26,10 +26,16 @@
     {% set MENU = [("tampilkan_perencana", "Rute", "rute"), ("tampilkan_evaluasi", "Evaluasi", "grafik"), ("tampilkan_tentang", "Tentang", "kompas")] %}
     <header class="navigasi">
         <div class="navigasi-isi">
-            <a class="merek" href="{{ url_for('tampilkan_perencana') }}" aria-label="JakaRoute, halaman utama">
-                <svg class="merek-ikon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect class="merek-kotak" width="32" height="32" rx="10"/><path class="merek-garis" d="M9 22 C 12 10, 20 22, 23 10"/><circle class="merek-awal" cx="9" cy="22" r="2.6"/><circle class="merek-akhir" cx="23" cy="10" r="3.4"/></svg>
-                <strong>JakaRoute</strong>
-            </a>
+            <div class="merek-jam">
+                <a class="merek" href="{{ url_for('tampilkan_perencana') }}" aria-label="JakaRoute, halaman utama">
+                    <svg class="merek-ikon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect class="merek-kotak" width="32" height="32" rx="10"/><path class="merek-garis" d="M9 22 C 12 10, 20 22, 23 10"/><circle class="merek-awal" cx="9" cy="22" r="2.6"/><circle class="merek-akhir" cx="23" cy="10" r="3.4"/></svg>
+                    <strong>JakaRoute</strong>
+                </a>
+                <div class="jam-langsung" role="group" aria-label="Tanggal dan jam sekarang (WIB)">
+                    <span class="layar-jam"><span class="jam-digital" id="jam-digital">--:--:--</span><span class="zona-waktu">WIB</span></span>
+                    <span class="tanggal-hari"><span class="tanggal-panjang" id="tanggal-panjang"></span><span class="tanggal-pendek" id="tanggal-pendek"></span></span>
+                </div>
+            </div>
             <nav class="menu-navigasi" aria-label="Menu utama">
                 {% for tujuan, label, gambar in MENU %}<a href="{{ url_for(tujuan) }}" class="{{ 'aktif' if request.endpoint == tujuan }}" {{ 'aria-current=page' if request.endpoint == tujuan }}>{{ ikon(gambar, 21) }}<span>{{ label }}</span></a>
                 {% endfor %}
@@ -46,6 +52,10 @@
     <main class="konten-utama">
         {% block konten %}{% endblock %}
     </main>
+
+    <footer class="kaki-sapaan" aria-label="Sapaan">
+        <p class="isi-sapaan" id="isi-sapaan"></p>
+    </footer>
 
     <dialog class="dialog-rincian" id="dialog-rincian" aria-labelledby="judul-rincian" data-alamat="{{ url_for('tampilkan_rincian_ai') }}">
         <header>

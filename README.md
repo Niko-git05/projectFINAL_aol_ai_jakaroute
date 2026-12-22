@@ -84,8 +84,9 @@ Proyek AOL mata kuliah Artificial Intelligence (COMP6056001), Binus University. 
    - Tombol **Lapisan** mengatur rute, jaringan, tempat, dan efek cuaca yang tampil di peta, serta memuat keterangan warna.
 2. **Evaluasi (`/evaluasi`)**
    - 4 kartu: **Saran rute yang tepat** (akurasi keputusan pindah/tetap), **Tebakan kepadatan KRL yang tepat** (akurasi model ML), Rata-rata waktu dihemat, dan Cakupan Jabodetabek.
-   - Dua pilihan data, yaitu **Perjalananmu** (tampil otomatis bila sudah ada riwayat) dan **15 perjalanan uji**. Keduanya punya grafik lama perjalanan, peringkat waktu dihemat, dan tabel yang bisa diunduh sebagai CSV.
-   - **Perjalananmu** berisi maksimal 30 pencarian terakhir dari Perencana Rute. Setelah sampai, pengguna bisa mengisi lama perjalanan yang sebenarnya, lalu halaman menghitung rata-rata selisihnya dengan perkiraan JakaRoute. Rute yang dibuka dari tautan tidak ikut dicatat.
+   - Halaman hanya menampilkan **Perjalananmu**, yaitu maksimal 30 pencarian terakhir dari Perencana Rute, lengkap dengan grafik lama perjalanan, peringkat waktu dihemat, dan tabel yang bisa diunduh sebagai CSV. Rata-rata waktu dihemat dihitung dari perjalanan ini. Selama riwayat masih kosong, kartu itu memakai hasil 15 perjalanan uji. Rincian 15 perjalanan uji tetap ada di `dokumen/hasil_evaluasi.md` dan `/api/evaluasi.csv`.
+   - Setelah sampai, pengguna mengisi kolom **Waktu sebenarnya** (dalam menit), lalu halaman langsung menunjukkan selisihnya dengan perkiraan JakaRoute, rata-rata melesetnya, dan berapa perjalanan yang selisihnya 5 menit atau kurang. Rute yang dibuka dari tautan tidak ikut dicatat.
+   - Perjalanan malam yang perkiraannya termasuk menunggu kendaraan sampai pagi ditandai. Kalau rute standar baru bisa berangkat besok pagi, waktunya ditulis "–" dan tidak dibandingkan. Kalau rute JakaRoute yang harus menunggu sampai pagi, perjalanan itu tidak ikut dihitung dalam rata-rata meleset.
 3. **Tentang JakaRoute (`/tentang`)**
    - Satu kartu akurasi dengan kalimat biasa (93 dari 100 saran rute tepat, diuji pada perjalanan simulasi), 4 kartu keunggulan, Arsitektur hybrid AI, dan kartu Etika dan transparansi AI yang bergeser otomatis (bisa digeser manual atau dihentikan).
 4. **Rincian AI (tombol i di kanan atas semua halaman, `/rincian-ai`)**

@@ -5,19 +5,13 @@
 {% block konten %}
 <section class="pembuka kepala-halaman">
     <h1>Evaluasi JakaRoute</h1>
-    <p class="teks-kedua">{{ jumlah_skenario }} perjalanan di Jabodetabek dicoba dengan dua cara. Rute standar adalah jalur terpendek, rute JakaRoute adalah yang kami sarankan.</p>
+    <p class="teks-kedua">Lihat seberapa tepat JakaRoute di perjalananmu sendiri. Setiap rute yang kamu cari dibandingkan dengan rute standar, yaitu jalur terpendek. Setelah sampai, catat lama perjalanan yang sebenarnya.</p>
 </section>
 
 <div class="tumpuk">
     <section class="grid-kpi" id="grid-kpi" aria-live="polite">
         <article class="kartu kartu-kpi"><span class="label-kpi">Memuat evaluasi…</span></article>
     </section>
-    <p class="catatan-kecil catatan-kpi">Diuji pada perjalanan simulasi. Stasiun, jalur, dan jadwalnya dari data operator. <button type="button" class="tombol-teks" data-buka-rincian aria-haspopup="dialog">Lihat rincian AI</button></p>
-
-    <div class="tab-besar" role="group" id="pilih-sumber" aria-label="Perjalanan yang ditampilkan">
-        <button type="button" data-sumber="riwayat" aria-pressed="false">Perjalananmu</button>
-        <button type="button" class="aktif" data-sumber="uji" aria-pressed="true">{{ jumlah_skenario }} perjalanan uji</button>
-    </div>
 
     <section class="kartu ajakan-riwayat" id="ajakan-riwayat" hidden>
         <h2>Belum ada perjalanan</h2>
@@ -28,7 +22,7 @@
     <section class="kartu panel-evaluasi" id="panel-grafik" aria-label="Perbandingan lama perjalanan">
         <div>
             <h2>Lama tiap perjalanan</h2>
-            <p class="catatan-kecil" id="keterangan-sumber"></p>
+            <p class="catatan-kecil" id="keterangan-sumber">Dari pencarianmu sendiri. Hanya tersimpan di perangkat ini.</p>
             <div class="legenda-grafik"><span>Rute standar</span><span class="utama">Rute JakaRoute</span></div>
             <ol class="grafik-kolom" id="grafik-skenario"></ol>
         </div>
@@ -41,13 +35,13 @@
 
     <article class="kartu" id="panel-tabel">
         <div class="kepala-tab">
-            <h2 id="judul-tabel">Semua perjalanan yang diuji</h2>
+            <h2 id="judul-tabel">Riwayat perjalananmu</h2>
             <div class="aksi-tabel">
-                <button type="button" class="tombol-kedua" id="hapus-riwayat" hidden>Hapus riwayat</button>
-                <a class="tombol-kedua" id="unduh-csv" href="/api/evaluasi.csv" download>Unduh CSV</a>
+                <button type="button" class="tombol-kedua" id="hapus-riwayat">Hapus riwayat</button>
+                <a class="tombol-kedua" id="unduh-csv" href="#" download="perjalananku_jakaroute.csv">Unduh CSV</a>
             </div>
         </div>
-        <p class="ringkas-riwayat" id="ringkas-riwayat" aria-live="polite" hidden></p>
+        <div class="ajakan-isi" id="ringkas-riwayat" aria-live="polite"></div>
         <table class="tabel tabel-evaluasi" id="tabel-skenario"></table>
     </article>
 </div>

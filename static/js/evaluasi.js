@@ -8,13 +8,21 @@
         return;
     }
     const kpi = data.kpi;
+    const BATAS_HAMPIR_TEPAT = 5;
     const IKON_KPI = [
         '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>',
         '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15.5 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.4c2.1.7 3.5 2.6 3.5 5.1"/>',
         '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/>',
         '<path d="m3 6.5 6-2.6 6 2.6 6-2.6v13.6l-6 2.6-6-2.6-6 2.6z"/><path d="M9 3.9v13.6M15 6.5v13.6"/>',
     ];
-    const tautanSkenario = (skenario) => `/?asal=${skenario.asal}&tujuan=${skenario.tujuan}&jam=${skenario.jam}&prioritas=${skenario.prioritas}&ramah=${skenario.ramah_disabilitas ? 1 : 0}&hari=${skenario.akhir_pekan ? "akhir_pekan" : "hari_kerja"}`;
+    const IKON_PENA = J.gambarIkon('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>');
+    const HARI = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
+    const elemen = Object.fromEntries(["grid-kpi", "ajakan-riwayat", "panel-grafik", "panel-tabel", "hapus-riwayat", "unduh-csv", "ringkas-riwayat", "grafik-skenario", "peringkat-hemat", "tabel-skenario"].map((id) => [id, document.getElementById(id)]));
+    let alamatCsv = null;
+
+    const kapan = (tunda) => `${tunda.besok ? "besok " : ""}${tunda.jam}`;
+    const bisaDibandingkan = (baris) => !baris.tunda_standar;
+    const namaRute = (baris) => `${J.amankanHtml(baris.asal)} → ${J.amankanHtml(baris.tujuan)}`;
 
     function kartuAkurasi(label, persen, jelaskan) {
         if (persen === null || persen === undefined) return null;
@@ -22,37 +30,38 @@
         return { label, nilai: `${teks}%`, persen, catatan: `Sekitar <strong>${J.formatAngka(persen, 0)} dari 100 kali</strong>, ${jelaskan}` };
     }
 
-    function renderKpi() {
+    function kartuHemat(daftar) {
+        const banding = daftar.filter(bisaDibandingkan);
+        if (!banding.length) {
+            return {
+                label: "Rata-rata waktu dihemat",
+                nilai: J.formatDurasi(kpi.rata_hemat_menit),
+                catatan: `Per perjalanan dibanding rute standar, dari ${kpi.jumlah_skenario} perjalanan uji. Cari rute untuk melihat hasil di perjalananmu sendiri.`,
+            };
+        }
+        const hemat = banding.map((baris) => baris.hemat_waktu_menit);
+        const cepat = hemat.filter((nilai) => nilai > 0.5).length;
+        const lama = hemat.filter((nilai) => nilai < -0.5).length;
+        const rata = hemat.reduce((total, nilai) => total + nilai, 0) / hemat.length;
+        return {
+            label: "Rata-rata waktu dihemat",
+            nilai: rata < 0 ? `+${J.formatDurasi(-rata)}` : J.formatDurasi(rata),
+            catatan: `Di perjalananmu, dibanding rute standar. Lebih cepat di ${cepat} dari ${banding.length} perjalanan${lama ? `, ${lama} lebih lama karena dipilih jalur yang lebih sepi atau lebih sedikit pindah` : ""}.`,
+        };
+    }
+
+    function renderKpi(daftar) {
         const kartu = [
             kartuAkurasi("Saran rute yang tepat", kpi.akurasi_keputusan_persen, "JakaRoute benar menentukan kapan perlu pindah rute dan kapan rute standar sudah cukup."),
             kartuAkurasi("Tebakan kepadatan KRL yang tepat", kpi.akurasi_ml_persen, "tebakan Sepi, Sedang, atau Padat sesuai dengan kondisi saat diuji."),
-            {
-                label: "Rata-rata waktu dihemat",
-                nilai: J.formatDurasi(kpi.rata_hemat_menit),
-                catatan: `Per perjalanan dibanding rute standar. Lebih cepat di ${kpi.jumlah_skenario_lebih_cepat} dari ${kpi.jumlah_skenario} perjalanan${kpi.jumlah_skenario_lebih_lama ? `, ${kpi.jumlah_skenario_lebih_lama} lebih lama karena dipilih jalur yang lebih sepi` : ""}, sisanya sama.`,
-            },
+            kartuHemat(daftar),
             {
                 label: "Cakupan Jabodetabek",
                 nilai: `${kpi.jumlah_simpul} titik`,
                 catatan: `Stasiun, halte, dan terminal di ${kpi.jumlah_wilayah} kota dan kabupaten, dilayani ${kpi.jumlah_lin} jalur KRL, MRT, LRT, dan bus.`,
             },
         ].filter(Boolean);
-        document.getElementById("grid-kpi").innerHTML = kartu.map((item, indeks) => `<article class="kartu kartu-kpi"><span class="ikon-bulat">${J.gambarIkon(IKON_KPI[indeks])}</span><span class="label-kpi">${item.label}</span><div class="nilai-kpi">${item.nilai}</div>${item.persen !== undefined ? `<div class="meter-kpi" aria-hidden="true"><span style="width: ${Number(item.persen)}%"></span></div>` : ""}<p>${item.catatan}</p></article>`).join("");
-    }
-
-    const HARI = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
-    const elemen = Object.fromEntries(["pilih-sumber", "ajakan-riwayat", "panel-grafik", "panel-tabel", "keterangan-sumber", "judul-tabel", "hapus-riwayat", "unduh-csv", "ringkas-riwayat", "grafik-skenario", "peringkat-hemat", "tabel-skenario"].map((id) => [id, document.getElementById(id)]));
-    let sumber = RiwayatJakaRoute.ambil().length ? "riwayat" : "uji";
-    let alamatCsv = null;
-
-    function barisUji() {
-        return data.skenario.map((baris, indeks) => ({
-            ...baris,
-            nomor: indeks + 1,
-            tautan: tautanSkenario(data.daftar_skenario[indeks]),
-            waktu: `${baris.kategori_hari} ${baris.jam}`,
-            keterangan: baris.fokus,
-        }));
+        elemen["grid-kpi"].innerHTML = kartu.map((item, indeks) => `<article class="kartu kartu-kpi"><span class="ikon-bulat">${J.gambarIkon(IKON_KPI[indeks])}</span><span class="label-kpi">${item.label}</span><div class="nilai-kpi">${item.nilai}</div>${item.persen !== undefined ? `<div class="meter-kpi" aria-hidden="true"><span style="width: ${Number(item.persen)}%"></span></div>` : ""}<p>${item.catatan}</p></article>`).join("");
     }
 
     function barisRiwayat() {
@@ -66,8 +75,6 @@
             hemat_waktu_persen: item.baseline_waktu ? ((item.baseline_waktu - item.ai_waktu) / item.baseline_waktu) * 100 : 0,
         }));
     }
-
-    const namaRute = (baris) => `${J.amankanHtml(baris.asal)} → ${J.amankanHtml(baris.tujuan)}`;
 
     function renderGrafik(daftar) {
         const tertinggi = Math.max(1, ...daftar.flatMap((baris) => [baris.baseline_waktu, baris.ai_waktu]));
@@ -85,86 +92,89 @@
     }
 
     function teksHemat(baris) {
+        if (baris.tunda_standar) return `<span class="teks-kedua">–</span><span class="catatan-kecil blok">Tidak dibandingkan</span>`;
         const hemat = baris.hemat_waktu_menit;
         if (hemat > 0.5) return `<strong class="teks-hemat">${J.formatDurasi(hemat)}</strong><span class="catatan-kecil blok">${J.formatAngka(baris.hemat_waktu_persen)}% lebih cepat</span>`;
-        if (hemat < -0.5) return `<span class="teks-kedua">+${J.formatDurasi(-hemat)}</span><span class="catatan-kecil blok">${baris.turun_kepadatan_persen > 0 ? `${J.formatAngka(baris.turun_kepadatan_persen, 0)}% lebih sepi` : "lebih lama dari rute standar"}</span>`;
+        if (hemat < -0.5) return `<span class="teks-kedua">+${J.formatDurasi(-hemat)}</span><span class="catatan-kecil blok">lebih lama dari rute standar</span>`;
         return `<span class="teks-kedua">${baris.moda_ai === baris.moda_baseline ? "Rute sama" : "Sama cepat"}</span>`;
     }
 
-    function teksSelisih(item) {
-        if (!item.sebenarnya) return "menit";
+    function selStandar(baris) {
+        if (baris.tunda_standar) return `<strong class="teks-kedua">–</strong><span class="catatan-kecil blok">Baru jalan ${kapan(baris.tunda_standar)} · ${J.amankanHtml(baris.moda_baseline)}</span>`;
+        return `<strong>${J.formatDurasi(baris.baseline_waktu)}</strong><span class="catatan-kecil blok">${J.amankanHtml(baris.moda_baseline)}</span>`;
+    }
+
+    function hasilSelisih(item) {
+        if (!item.sebenarnya) return { teks: "Sudah sampai? Isi lama perjalananmu.", kelas: "" };
         const selisih = Math.round(item.sebenarnya - item.ai_waktu);
-        return selisih === 0 ? "menit, tepat" : `menit, ${Math.abs(selisih)} menit lebih ${selisih > 0 ? "lama" : "cepat"} dari perkiraan`;
+        if (selisih === 0) return { teks: "Tepat sesuai perkiraan", kelas: "tepat" };
+        const arah = selisih > 0 ? "lebih lama" : "lebih cepat";
+        const besar = Math.abs(selisih);
+        if (besar <= BATAS_HAMPIR_TEPAT) return { teks: `Hampir tepat, ${besar} menit ${arah}`, kelas: "tepat" };
+        return { teks: `${J.formatDurasi(besar)} ${arah} dari perkiraan`, kelas: "meleset" };
     }
 
     function selSebenarnya(baris) {
-        return `<td data-label="Waktu sebenarnya"><span class="isian-waktu"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${Number(baris.sebenarnya) || ""}" data-id="${Number(baris.id)}" aria-label="Lama sebenarnya ${namaRute(baris)} dalam menit"><span class="catatan-kecil">${teksSelisih(baris)}</span></span></td>`;
+        if (baris.tunda_ai) return `<td data-label="Waktu sebenarnya"><span class="catatan-kecil">Tidak dinilai, karena perkiraannya termasuk menunggu kendaraan sampai ${kapan(baris.tunda_ai)}.</span></td>`;
+        const hasil = hasilSelisih(baris);
+        return `<td data-label="Waktu sebenarnya (isi sendiri)"><div class="isian-waktu">
+            <label class="kotak-menit">${IKON_PENA}<input type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="isi" value="${Number(baris.sebenarnya) || ""}" data-id="${Number(baris.id)}" aria-label="Lama sebenarnya ${namaRute(baris)} dalam menit"><span>menit</span></label>
+            <span class="hasil-selisih ${hasil.kelas}">${hasil.teks}</span>
+        </div></td>`;
     }
 
     function renderTabel(daftar) {
-        const riwayat = sumber === "riwayat";
         elemen["tabel-skenario"].innerHTML = `
-            <thead><tr><th>Perjalanan</th><th>Rute standar</th><th>Rute JakaRoute</th>${riwayat ? "<th>Waktu sebenarnya</th>" : ""}<th class="angka">Waktu dihemat</th></tr></thead>
+            <thead><tr><th>Perjalanan</th><th>Rute standar</th><th>Rute JakaRoute</th><th>Waktu sebenarnya <span class="catatan-kecil blok">isi sendiri</span></th><th class="angka">Waktu dihemat</th></tr></thead>
             <tbody>${daftar.map((baris) => `<tr>
-                <td><strong>${baris.nomor}</strong> · <a href="${J.amankanHtml(baris.tautan)}">${namaRute(baris)}</a><span class="catatan-kecil blok">${[baris.waktu, baris.keterangan].filter(Boolean).map(J.amankanHtml).join(" · ")}</span></td>
-                <td data-label="Rute standar"><strong>${J.formatDurasi(baris.baseline_waktu)}</strong><span class="catatan-kecil blok">${J.amankanHtml(baris.moda_baseline)}</span></td>
+                <td><strong>${baris.nomor}</strong> · <a href="${J.amankanHtml(baris.tautan)}">${namaRute(baris)}</a><span class="catatan-kecil blok">${J.amankanHtml(baris.waktu)}</span></td>
+                <td data-label="Rute standar">${selStandar(baris)}</td>
                 <td data-label="Rute JakaRoute"><strong>${J.formatDurasi(baris.ai_waktu)}</strong><span class="catatan-kecil blok">${J.amankanHtml(baris.moda_ai)}</span></td>
-                ${riwayat ? selSebenarnya(baris) : ""}
+                ${selSebenarnya(baris)}
                 <td class="angka" data-label="Waktu dihemat">${teksHemat(baris)}</td>
             </tr>`).join("")}</tbody>`;
     }
 
     function renderRingkasRiwayat() {
-        const tercatat = RiwayatJakaRoute.ambil().filter((item) => item.sebenarnya);
-        const rata = tercatat.reduce((total, item) => total + Math.abs(item.sebenarnya - item.ai_waktu), 0) / (tercatat.length || 1);
-        elemen["ringkas-riwayat"].innerHTML = tercatat.length
-            ? `Dari <strong>${tercatat.length} perjalanan</strong> yang kamu catat, perkiraan JakaRoute meleset rata-rata <strong>${J.formatDurasi(rata)}</strong>.`
-            : "Sudah sampai? Isi lama perjalanan yang sebenarnya untuk melihat seberapa tepat perkiraan JakaRoute.";
+        const semua = RiwayatJakaRoute.ambil();
+        const tercatat = semua.filter((item) => item.sebenarnya && !item.tunda_ai);
+        const selisih = tercatat.map((item) => Math.abs(item.sebenarnya - item.ai_waktu));
+        const rata = selisih.reduce((total, nilai) => total + nilai, 0) / (tercatat.length || 1);
+        const dekat = selisih.filter((nilai) => Math.round(nilai) <= BATAS_HAMPIR_TEPAT).length;
+        const adaTunda = semua.some((item) => item.tunda_ai);
+        const catatanTunda = adaTunda ? '<span class="catatan-kecil blok">Perjalanan yang perkiraannya termasuk menunggu kendaraan sampai pagi tidak dinilai.</span>' : "";
+        const isi = tercatat.length
+            ? `Dari <strong>${tercatat.length} perjalanan</strong> yang kamu catat, perkiraan JakaRoute meleset rata-rata <strong>${J.formatDurasi(rata)}</strong>. <strong>${dekat}</strong> di antaranya selisihnya ${BATAS_HAMPIR_TEPAT} menit atau kurang. Isi perjalanan lainnya agar hasilnya makin teliti.`
+            : "<strong>Bantu nilai ketepatan JakaRoute.</strong> Setelah sampai, isi kolom <strong>Waktu sebenarnya</strong> dengan lama perjalananmu dalam menit. Selisihnya dengan perkiraan langsung muncul.";
+        elemen["ringkas-riwayat"].innerHTML = `<span class="ikon-ajakan">${IKON_PENA}</span><p>${isi}${catatanTunda}</p>`;
     }
 
     function perbaruiCsv(daftar) {
         if (alamatCsv) URL.revokeObjectURL(alamatCsv);
-        alamatCsv = null;
-        if (sumber === "uji") {
-            elemen["unduh-csv"].href = "/api/evaluasi.csv";
-            elemen["unduh-csv"].download = "";
-            return;
-        }
         const aman = (nilai) => `"${String(nilai ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
-        const isi = [["asal", "tujuan", "tanggal", "jam", "menit_rute_standar", "menit_jakaroute", "menit_sebenarnya", "rute_standar", "rute_jakaroute"], ...daftar.map((baris) => [baris.asal, baris.tujuan, baris.tanggal, baris.jam, baris.baseline_waktu.toFixed(1), baris.ai_waktu.toFixed(1), baris.sebenarnya, baris.moda_baseline, baris.moda_ai])];
+        const isi = [["asal", "tujuan", "tanggal", "jam", "menit_rute_standar", "menit_jakaroute", "menit_sebenarnya", "rute_standar", "rute_jakaroute", "catatan"], ...daftar.map((baris) => [
+            baris.asal, baris.tujuan, baris.tanggal, baris.jam,
+            baris.tunda_standar ? "" : baris.baseline_waktu.toFixed(1), baris.ai_waktu.toFixed(1), baris.sebenarnya, baris.moda_baseline, baris.moda_ai,
+            [baris.tunda_standar ? `rute standar baru jalan ${kapan(baris.tunda_standar)}` : "", baris.tunda_ai ? `JakaRoute menunggu sampai ${kapan(baris.tunda_ai)}` : ""].filter(Boolean).join("; "),
+        ])];
         alamatCsv = URL.createObjectURL(new Blob(["\ufeff" + isi.map((baris) => baris.map(aman).join(",")).join("\r\n")], { type: "text/csv" }));
         elemen["unduh-csv"].href = alamatCsv;
-        elemen["unduh-csv"].download = "perjalananku_jakaroute.csv";
     }
 
     function render() {
-        const riwayat = sumber === "riwayat";
-        const daftar = riwayat ? barisRiwayat() : barisUji();
-        elemen["pilih-sumber"].querySelectorAll("button").forEach((tombol) => {
-            const aktif = tombol.dataset.sumber === sumber;
-            tombol.classList.toggle("aktif", aktif);
-            tombol.setAttribute("aria-pressed", String(aktif));
-        });
+        const daftar = barisRiwayat();
+        const banding = daftar.filter(bisaDibandingkan);
+        renderKpi(daftar);
         elemen["ajakan-riwayat"].hidden = daftar.length > 0;
-        elemen["panel-grafik"].hidden = !daftar.length;
+        elemen["panel-grafik"].hidden = !banding.length;
         elemen["panel-tabel"].hidden = !daftar.length;
-        elemen["hapus-riwayat"].hidden = !riwayat;
-        elemen["ringkas-riwayat"].hidden = !riwayat;
-        elemen["judul-tabel"].textContent = riwayat ? "Riwayat perjalananmu" : "Semua perjalanan yang diuji";
-        elemen["keterangan-sumber"].textContent = riwayat ? "Dari pencarianmu sendiri. Hanya tersimpan di perangkat ini." : "Memakai stasiun, jalur, dan jadwal dari data operator. Lamanya adalah perkiraan AI.";
         if (!daftar.length) return;
-        renderGrafik(daftar);
+        if (banding.length) renderGrafik(banding);
         renderTabel(daftar);
         renderRingkasRiwayat();
         perbaruiCsv(daftar);
     }
 
-    elemen["pilih-sumber"].addEventListener("click", (kejadian) => {
-        const tombol = kejadian.target.closest("[data-sumber]");
-        if (!tombol) return;
-        sumber = tombol.dataset.sumber;
-        render();
-    });
     elemen["tabel-skenario"].addEventListener("change", (kejadian) => {
         const isian = kejadian.target.closest("input[data-id]");
         if (!isian) return;
@@ -174,7 +184,12 @@
         if (!sah) isian.value = "";
         RiwayatJakaRoute.catatWaktu(id, sah ? menit : null);
         const item = RiwayatJakaRoute.ambil().find((baris) => baris.id === id);
-        if (item) isian.nextElementSibling.textContent = teksSelisih(item);
+        const keluaran = isian.closest("td").querySelector(".hasil-selisih");
+        if (item && keluaran) {
+            const hasil = hasilSelisih(item);
+            keluaran.textContent = hasil.teks;
+            keluaran.className = `hasil-selisih ${hasil.kelas}`;
+        }
         renderRingkasRiwayat();
         perbaruiCsv(barisRiwayat());
     });
@@ -184,6 +199,5 @@
         render();
     });
 
-    renderKpi();
     render();
 })();

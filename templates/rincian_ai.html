@@ -21,7 +21,7 @@
             <p>Meleset rata-rata {{ wk.uji.mae_menit | angka(2) }} menit tiap 10 km jalan (R² {{ wk.uji.r2 | angka(3) }}).</p>
         </article>
         <article class="kartu kartu-kpi">
-            <span class="label-kpi">Ruas jalan terukur</span>
+            <span class="label-kpi">Jalan terukur</span>
             <span class="nilai-kpi">{{ laporan_ml.data.ruas_jalan | angka(0) }}</span>
             <p>Kecepatan nyata di Jakarta, Maret 2025 sampai Maret 2026.</p>
         </article>
@@ -35,10 +35,10 @@
     <article class="kartu belah">
         <div>
         <h3>Cara model dilatih</h3>
-        <p><strong>Waktu tempuh.</strong> Model belajar dari {{ laporan_ml.data.jumlah_latih | angka(0) }} catatan kecepatan jalan dan diuji pada {{ laporan_ml.data.jumlah_uji | angka(0) }} catatan dari wilayah lain yang tidak ikut dilatih.</p>
-        <p><strong>Kepadatan KRL.</strong> Model belajar dari {{ laporan_ml.data.jumlah_krl }} angka keterisian kereta. Tiap ruas diuji bergantian dengan model yang belum pernah melihat ruas itu. Pembagian ruasnya diacak {{ kp.jumlah_pengacakan }} kali, lalu hasilnya dirata-rata.</p>
-        <p><strong>Kepadatan bus.</strong> Memakai rata-rata per jam dari {{ laporan_ml.data.jumlah_bus }} pengamatan di halte.</p>
-        <p><strong>Kepadatan MRT dan LRT.</strong> Tidak memakai ML. MRT dihitung dari jumlah penumpang dan perjalanan per jam, LRT dari angka keterisian yang disampaikan operator.</p>
+        <p><strong>Waktu tempuh.</strong> Belajar dari {{ laporan_ml.data.jumlah_latih | angka(0) }} catatan kecepatan jalan, diuji pada {{ laporan_ml.data.jumlah_uji | angka(0) }} catatan dari wilayah lain.</p>
+        <p><strong>Kepadatan KRL.</strong> Belajar dari {{ laporan_ml.data.jumlah_krl }} angka keterisian kereta, diuji pada bagian lintas yang tidak ikut dilatih ({{ kp.jumlah_pengacakan }} kali diacak).</p>
+        <p><strong>Kepadatan bus.</strong> Rata-rata per jam dari {{ laporan_ml.data.jumlah_bus }} pengamatan di halte.</p>
+        <p><strong>Kepadatan MRT dan LRT.</strong> Tanpa ML. MRT dari data penumpang per jam, LRT dari angka operator.</p>
         </div>
         <div>
             <h3>Fitur yang dipelajari</h3>
@@ -69,7 +69,7 @@
         </ul>
         <div>
             <p>{{ perbandingan_ml.kesimpulan }}</p>
-            <p class="teks-kedua">Ridge, Random Forest, LightGBM, XGBoost, dan CatBoost dilatih dengan data dan fitur yang sama, lalu diuji pada jalan dan ruas yang tidak pernah dilihat. Gabungan 3 model adalah rata-rata tebakan LightGBM, XGBoost, dan CatBoost, khusus untuk kepadatan KRL. Model dipilih dari rata-rata meleset terkecil, bukan dari akurasi level. Angka tebal berarti terbaik di kolom itu.</p>
+            <p class="teks-kedua">Kelima model memakai data dan cara uji yang sama. Gabungan = rata-rata LightGBM, XGBoost, dan CatBoost, khusus kepadatan KRL. Angka tebal = terbaik di kolomnya.</p>
         </div>
         </div>
         <div class="tabel-gulir"><table class="tabel tabel-model">
@@ -84,7 +84,7 @@
                 <td class="angka">{% if m.mikrodetik_prediksi is none %}–{% elif m.mikrodetik_prediksi == tb.mikrodetik_prediksi %}<strong>{{ m.mikrodetik_prediksi | angka(2) }} µs</strong>{% else %}{{ m.mikrodetik_prediksi | angka(2) }} µs{% endif %}</td>
             </tr>{% endfor %}</tbody>
         </table></div>
-        <p class="catatan-kecil">Meleset waktu = rata-rata selisih perkiraan waktu tempuh tiap 10 km jalan (MAE). Waktu latih = total dua model (waktu tempuh + kepadatan), untuk gabungan hanya kepadatan. Waktu prediksi per satu segmen. Saat situs berjalan, JakaRoute membaca tabel prediksi yang sudah dihitung, jadi tidak perlu memuat library ML.</p>
+        <p class="catatan-kecil">Meleset waktu = rata-rata selisih perkiraan tiap 10 km jalan. Situs memakai hasil prediksi yang sudah dihitung, jadi tetap cepat.</p>
     </article>
     {% endif %}
 
@@ -102,7 +102,7 @@
                     <td class="angka">{{ model.uji.r2 | angka(3) }}</td>
                 </tr>{% endfor %}</tbody>
             </table></div>
-            <p class="catatan-kecil">MAE dalam poin persen keterisian kereta. Semua angka adalah rata-rata {{ kp.jumlah_pengacakan }} kali pengacakan pada ruas yang tidak ikut dilatih. Akurasi model terpilih antara {{ (kp.uji.akurasi_terendah * 100) | angka(1) }}% dan {{ (kp.uji.akurasi_tertinggi * 100) | angka(1) }}%. Selalu menebak level terbanyak benar {{ (kp.akurasi_kelas_terbanyak * 100) | angka(1) }}%, dan selalu menebak "tidak padat" benar {{ (kp.akurasi_padat_terbanyak * 100) | angka(1) }}%.</p>
+            <p class="catatan-kecil">Rata-rata {{ kp.jumlah_pengacakan }} kali pengacakan, rentang {{ (kp.uji.akurasi_terendah * 100) | angka(1) }}–{{ (kp.uji.akurasi_tertinggi * 100) | angka(1) }}%. Asal menebak level terbanyak hanya benar {{ (kp.akurasi_kelas_terbanyak * 100) | angka(1) }}%.</p>
         </article>
         <article class="kartu">
             <h3>Perbandingan model waktu tempuh</h3>
@@ -129,7 +129,7 @@
                 <thead><tr><th>Aktual&nbsp;↓ / Prediksi&nbsp;→</th>{% for item in label %}<th class="angka">{{ item.label }}</th>{% endfor %}</tr></thead>
                 <tbody>{% for baris in m %}{% set i = loop.index0 %}<tr><th>{{ label[i].label }}</th>{% for nilai in baris %}<td class="angka {{ 'benar' if loop.index0 == i else 'salah' }}">{{ nilai | angka(0) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
             </table></div>
-            <p class="catatan-kecil">Jumlah dari {{ kp.jumlah_pengacakan }} kali pengacakan, masing-masing {{ kp.jumlah_krl }} angka. Sepi &lt; 50%, Sedang 50–74%, Padat ≥ 75% kapasitas. Sebagian besar kesalahan terjadi antara level yang bersebelahan. Sepi tertukar Padat {{ (m[0][2] + m[2][0]) | angka(0) }} kali.</p>
+            <p class="catatan-kecil">Sepi &lt; 50%, Sedang 50–74%, Padat ≥ 75% kapasitas. Kebanyakan salah hanya meleset satu level. Sepi tertukar Padat {{ (m[0][2] + m[2][0]) | angka(0) }} kali.</p>
         </article>
         <article class="kartu">
             <h3>Fitur paling berpengaruh (waktu tempuh)</h3>
@@ -173,23 +173,23 @@
     <article class="kartu belah">
         <div>
         <h3>Apakah saran pindah rute benar-benar membantu?</h3>
-        <p>Setiap perjalanan uji dijadikan keputusan dua kelas: <strong>pindah</strong> dari rute standar (jarak terpendek), atau <strong>tetap</strong>. JakaRoute memutuskan sebelum berangkat (dari prediksi ML), lalu dinilai terhadap kondisi hari simulasi yang acak. Pindah hanya disarankan bila hematnya ≥ {{ laporan.ambang_keputusan_menit | angka(1) }} menit-ekuivalen (dipilih lewat validasi silang).</p>
+        <p>Tiap perjalanan uji punya dua jawaban, <strong>tetap</strong> di rute terpendek atau <strong>pindah</strong> ke rute JakaRoute. JakaRoute memutuskan sebelum berangkat, lalu dicek dengan kondisi hari simulasi. Pindah hanya disarankan kalau hematnya setara ≥ {{ laporan.ambang_keputusan_menit | angka(0) }} menit.</p>
         </div>
         <div>
         <h3>Cara mengujinya</h3>
-        <p>Diambil acak {{ skema.pasangan_disampel | angka(0) }} dari {{ skema.jumlah_pasangan_total | angka(0) }} pasangan asal–tujuan, lalu dibagi 70% untuk latih dan 30% untuk uji. Tiap pasangan dicoba pada {{ skema.jam | length }} jam berangkat di {{ skema.jumlah_hari_latih }} hari simulasi, totalnya {{ (skema.jumlah_data_latih + skema.jumlah_data_uji) | angka(0) }} perjalanan.</p>
+        <p>{{ skema.pasangan_disampel | angka(0) }} pasangan asal–tujuan acak, 70% untuk latih dan 30% untuk uji. Tiap pasangan dicoba di {{ skema.jam | length }} jam berangkat dan {{ skema.jumlah_hari_latih }} hari simulasi, total {{ (skema.jumlah_data_latih + skema.jumlah_data_uji) | angka(0) }} perjalanan.</p>
         </div>
     </article>
     <section class="grid-kpi">
-        <article class="kartu kartu-kpi"><span class="label-kpi">Akurasi keputusan</span><span class="nilai-kpi">{{ (uji.akurasi * 100) | angka(1) }}%</span><p>Dummy "selalu tetap": {{ (dummy.akurasi * 100) | angka(1) }}%.</p></article>
-        <article class="kartu kartu-kpi"><span class="label-kpi">Macro F1</span><span class="nilai-kpi">{{ uji.macro_f1 | angka(3) }}</span><p>Latih {{ laporan.evaluasi_latih.macro_f1 | angka(3) }} → uji {{ uji.macro_f1 | angka(3) }}: tidak overfitting.</p></article>
+        <article class="kartu kartu-kpi"><span class="label-kpi">Akurasi keputusan</span><span class="nilai-kpi">{{ (uji.akurasi * 100) | angka(1) }}%</span><p>Kalau selalu menjawab "tetap": {{ (dummy.akurasi * 100) | angka(1) }}%.</p></article>
+        <article class="kartu kartu-kpi"><span class="label-kpi">Macro F1</span><span class="nilai-kpi">{{ uji.macro_f1 | angka(3) }}</span><p>Latih {{ laporan.evaluasi_latih.macro_f1 | angka(3) }}, uji {{ uji.macro_f1 | angka(3) }}. Hampir sama, jadi tidak sekadar menghafal.</p></article>
         <article class="kartu kartu-kpi"><span class="label-kpi">Optimalitas nyata</span><span class="nilai-kpi">{{ uji.rasio_optimalitas_realisasi | angka(1) }}%</span><p>Dibanding rute terbaik yang baru diketahui setelah hari itu selesai.</p></article>
         <article class="kartu kartu-kpi"><span class="label-kpi">Tidak lebih buruk</span><span class="nilai-kpi">{{ uji.persen_tidak_lebih_buruk | angka(1) }}%</span><p>Perjalanan yang tidak lebih buruk dari rute standar.</p></article>
     </section>
     <div class="grid-dua">
         <article class="kartu">
             <h3>Matriks konfusi keputusan</h3>
-            <p class="catatan-kecil">Dari {{ uji.jumlah_data | angka(0) }} perjalanan uji. Kotak oranye berarti keputusan model benar, kotak abu-abu berarti keliru. Isinya dua kolom karena keputusannya hanya dua: tetap di rute standar atau pindah ke rute JakaRoute.</p>
+            <p class="catatan-kecil">Dari {{ uji.jumlah_data | angka(0) }} perjalanan uji. Oranye = benar, abu-abu = salah.</p>
             {% set m = uji.matriks_konfusi %}
             <div class="tabel-gulir wadah-matriks"><table class="tabel matriks-konfusi">
                 <thead><tr><th>Aktual&nbsp;↓ / Prediksi&nbsp;→</th><th class="angka">Tetap</th><th class="angka">Pindah</th></tr></thead>
@@ -218,7 +218,7 @@
             <tbody>
                 <tr class="baris-terpilih">
                     <td><strong>JakaRoute (proyek ini)</strong> <span class="tanda-terpilih">kami</span></td>
-                    <td>Jabodetabek: {{ jumlah_simpul }} simpul, {{ jumlah_jalur }} ruas, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kab. Dilatih dengan data terukur.</td>
+                    <td>Jabodetabek: {{ jumlah_simpul }} simpul, {{ jumlah_jalur }} jalur, {{ jumlah_line }} lin, {{ jumlah_wilayah }} kota/kab. Dilatih dengan data terukur.</td>
                     <td>{{ perbandingan_ml.terpilih if perbandingan_ml else "Machine learning" }} (prediksi segmen) + Weighted A* + ambang keputusan.</td>
                     <td>{% if laporan_ml %}Akurasi kepadatan KRL {{ (laporan_ml.kepadatan.uji.akurasi_level * 100) | angka(1) }}%, waktu tempuh meleset {{ laporan_ml.waktu.uji.mape_waktu_persen | angka(1) }}%. {% endif %}{% if laporan %}Keputusan pindah: akurasi {{ (laporan.evaluasi_uji.akurasi * 100) | angka(1) }}%, macro F1 {{ laporan.evaluasi_uji.macro_f1 | angka(3) }}.{% endif %}</td>
                 </tr>
@@ -248,6 +248,6 @@
                 </tr>
             </tbody>
         </table></div>
-        <p class="catatan-kecil">Penelitian di atas tidak melaporkan akurasi/F1 karena perencana rute biasanya tidak punya label benar/salah, jadi angka JakaRoute tidak bisa diadu langsung. Prediksi kepadatan dengan ML juga diteliti Jenelius (2020, Transportation Research C) pada data Stockholm yang nyata.</p>
+        <p class="catatan-kecil">Penelitian di atas tidak melaporkan akurasi atau F1, jadi angkanya tidak bisa diadu langsung. Prediksi kepadatan dengan ML juga diteliti Jenelius (2020) di Stockholm.</p>
     </article>
 </section>

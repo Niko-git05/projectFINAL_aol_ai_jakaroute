@@ -193,6 +193,7 @@ const JakaRoute = (() => {
         let pengaturOsm = null;
         let kataOsm = "";
         let memuatOsm = false;
+        let diLuarWilayah = false;
         let saranAcak = [];
         let jelajah = true;
 
@@ -236,7 +237,10 @@ const JakaRoute = (() => {
                 return `<li role="option" data-kode="${amankanHtml(titik.id)}" class="${indeks === indeksSorot ? "sorot" : ""}" aria-selected="${indeks === indeksSorot}">${ikonTitik(titik)}<span class="nama-pilihan">${amankanHtml(titik.nama)}</span><span class="info-pilihan">${infoTitik(titik)}</span></li>`;
             }).join("")).join("");
             const status = memuatOsm ? `<li class="kosong">Mencari di OpenStreetMap…</li>` : "";
-            daftar.innerHTML = isi || status ? isi + status : `<li class="kosong">Tidak ditemukan. Coba nama tempat, stasiun, atau alamat lain.</li>`;
+            const kosong = diLuarWilayah
+                ? "Hasil pencarian di luar Jabodetabek tidak ditemukan (hanya sekitar Jabodetabek saja)."
+                : "Hasil pencarian tidak ditemukan. Coba nama tempat, stasiun, atau alamat lain.";
+            daftar.innerHTML = isi || status ? isi + status : `<li class="kosong">${kosong}</li>`;
         }
 
         function jadwalkanOsm() {
@@ -246,9 +250,11 @@ const JakaRoute = (() => {
             if (kata.length < 3 || lokal >= 3) {
                 hasilOsm = [];
                 memuatOsm = false;
+                diLuarWilayah = false;
                 return;
             }
             if (kata === kataOsm) return;
+            diLuarWilayah = false;
             memuatOsm = true;
             pengaturOsm = setTimeout(async () => {
                 kataOsm = kata;
@@ -261,8 +267,10 @@ const JakaRoute = (() => {
                         titikOsmTersimpan.set(item.kode, titik);
                         return titik;
                     });
+                    diLuarWilayah = Boolean(data.di_luar_wilayah) && !hasilOsm.length;
                 } catch (galat) {
                     hasilOsm = [];
+                    diLuarWilayah = false;
                 } finally {
                     memuatOsm = false;
                     if (!daftar.hidden) render();
@@ -438,7 +446,61 @@ const JakaRoute = (() => {
         return Object.fromEntries(new URLSearchParams(window.location.search).entries());
     }
 
+    function tungguSampaiPagi(info) {
+        return Boolean(info && (info.sampai_pagi ?? (info.besok || Number(String(info.jam_berangkat).slice(0, 2)) < 6)));
+    }
+
+    function teksKapan(info) {
+        return `${info.besok ? "besok " : ""}pukul ${info.jam_berangkat}`;
+    }
+
+    const FORMAT_PANJANG = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    const FORMAT_PENDEK = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const PESAN_MALAM = ["Selamat malam, terima kasih sudah berjuang hari ini.", "Selamat beristirahat, semoga tidurmu nyenyak.", "Sampai jumpa besok, tetap jaga kesehatan."];
+    const SAPAAN = [
+        { sampai: 4, pesan: PESAN_MALAM },
+        { sampai: 11, pesan: ["Selamat pagi, semangat menjalani hari ini!", "Sudah sarapan? Isi tenaga dulu sebelum berangkat.", "Cek rute sebelum berangkat supaya tidak terburu-buru."] },
+        { sampai: 15, pesan: ["Selamat siang, tetap semangat!", "Jangan lupa minum air putih yang cukup.", "Istirahat sejenak itu penting, lalu lanjutkan lagi."] },
+        { sampai: 19, pesan: ["Selamat sore, sedikit lagi harimu selesai!", "Hati-hati di perjalanan pulang.", "Semoga perjalananmu lancar sampai rumah."] },
+        { sampai: 24, pesan: PESAN_MALAM },
+    ];
+
+    function bagianWaktu(format, tanggal) {
+        return Object.fromEntries(format.formatToParts(tanggal).map((bagian) => [bagian.type, bagian.value]));
+    }
+
+    function pasangJamDanSapaan() {
+        const jamDigital = document.getElementById("jam-digital");
+        const tanggalPanjang = document.getElementById("tanggal-panjang");
+        const tanggalPendek = document.getElementById("tanggal-pendek");
+        const isiSapaan = document.getElementById("isi-sapaan");
+        let sapaanAktif = null;
+
+        function perbarui() {
+            const sekarang = new Date();
+            const w = bagianWaktu(FORMAT_PANJANG, sekarang);
+            const pendek = bagianWaktu(FORMAT_PENDEK, sekarang);
+            const jam = Number(w.hour) % 24;
+            if (jamDigital) {
+                jamDigital.textContent = `${w.hour}:${w.minute}:${w.second}`;
+                tanggalPanjang.textContent = `${w.weekday}, ${w.day} ${w.month} ${w.year}`;
+                tanggalPendek.textContent = `${pendek.weekday}, ${pendek.day} ${pendek.month} ${pendek.year}`;
+            }
+            const sapaan = SAPAAN.find((item) => jam < item.sampai);
+            if (isiSapaan && sapaan.pesan !== sapaanAktif) {
+                sapaanAktif = sapaan.pesan;
+                const teks = sapaan.pesan.join("   •   ");
+                isiSapaan.style.setProperty("--durasi-sapaan", `${Math.max(20, Math.round(teks.length * 0.22))}s`);
+                isiSapaan.innerHTML = `<span>${amankanHtml(teks)}</span><span aria-hidden="true">${amankanHtml(teks)}</span>`;
+            }
+            setTimeout(perbarui, 1000 - (Date.now() % 1000) + 5);
+        }
+
+        if (jamDigital || isiSapaan) perbarui();
+    }
+
     pasangTombolTema();
+    pasangJamDanSapaan();
     aturDefaultGrafik();
     document.addEventListener("tema-berubah", aturDefaultGrafik);
 
@@ -446,6 +508,6 @@ const JakaRoute = (() => {
         NAMA_MODA_SINGKAT, IKON_MODA, gambarIkon, ambilTema, warnaCss, ambilJson, kirimJson, ambilJaringan,
         NAMA_HARI, kategoriHari, formatJam, labelPeriode, formatRupiah, formatAngka, formatMenit, formatDurasi, lencanaLevel, tingkatKepadatan,
         lencanaKepadatan, amankanHtml, buatPilihSimpul, ambilDaftarTitik, titikDariKodeOsm, IKON_KATEGORI, unduhTeks, keCsv, keMarkdown, salinTeks,
-        tampilkanNotifikasi, gayaGrafik, aturDefaultGrafik, bacaParameterUrl,
+        tampilkanNotifikasi, gayaGrafik, aturDefaultGrafik, bacaParameterUrl, tungguSampaiPagi, teksKapan,
     };
 })();

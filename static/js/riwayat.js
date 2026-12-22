@@ -25,6 +25,11 @@ const RiwayatJakaRoute = (() => {
         return nama.length ? nama.join(" → ") : "Jalan kaki";
     }
 
+    function tungguSampaiPagi(tahap, jenis) {
+        const info = tahap.map((item) => item[jenis].tunggu_lama).find((item) => JakaRoute.tungguSampaiPagi(item));
+        return info ? { jam: info.jam_berangkat, besok: Boolean(info.besok) } : null;
+    }
+
     function simpan(hasil, tanggal, parameterRute) {
         const tahap = hasil.detail_tahap || [hasil];
         const jumlahWaktu = (jenis) => tahap.reduce((total, item) => total + item[jenis].waktu_total_menit, 0);
@@ -46,6 +51,8 @@ const RiwayatJakaRoute = (() => {
             ai_waktu: jumlahWaktu("ai"),
             moda_baseline: ringkasModa(tahap, "baseline"),
             moda_ai: ringkasModa(tahap, "ai"),
+            tunda_standar: tungguSampaiPagi(tahap, "baseline"),
+            tunda_ai: tungguSampaiPagi(tahap, "ai"),
             parameter: parameter.toString(),
             sebenarnya: null,
         };

@@ -107,12 +107,12 @@ def simpan_cache_berkas():
         pass
 
 
-def minta_nominatim(teks):
-    parameter = urllib.parse.urlencode({
-        "q": teks, "format": "jsonv2", "limit": 5, "countrycodes": "id", "addressdetails": 1, "accept-language": "id",
-        "viewbox": f"{BATAS_WILAYAH['lng_min']},{BATAS_WILAYAH['lat_max']},{BATAS_WILAYAH['lng_max']},{BATAS_WILAYAH['lat_min']}",
-        "bounded": 1,
-    })
+def minta_nominatim(teks, terbatas=True):
+    isian = {"q": teks, "format": "jsonv2", "limit": 5, "countrycodes": "id", "addressdetails": 1, "accept-language": "id"}
+    if terbatas:
+        isian["viewbox"] = f"{BATAS_WILAYAH['lng_min']},{BATAS_WILAYAH['lat_max']},{BATAS_WILAYAH['lng_max']},{BATAS_WILAYAH['lat_min']}"
+        isian["bounded"] = 1
+    parameter = urllib.parse.urlencode(isian)
     permintaan = urllib.request.Request(f"{ALAMAT_NOMINATIM}?{parameter}", headers={"User-Agent": AGEN_PENGGUNA})
     with urllib.request.urlopen(permintaan, timeout=BATAS_WAKTU_DETIK) as respons:
         return json.loads(respons.read().decode("utf-8"))
@@ -129,6 +129,18 @@ def ringkas_hasil_osm(item):
     }
 
 
+def di_dalam_wilayah(lat, lng):
+    return BATAS_WILAYAH["lat_min"] <= lat <= BATAS_WILAYAH["lat_max"] and BATAS_WILAYAH["lng_min"] <= lng <= BATAS_WILAYAH["lng_max"]
+
+
+def minta_dengan_jeda(peminta, *argumen):
+    jeda = JEDA_MINIMUM_DETIK - (time.time() - _STATUS_OSM["terakhir"])
+    if jeda > 0:
+        time.sleep(jeda)
+    _STATUS_OSM["terakhir"] = time.time()
+    return peminta(*argumen)
+
+
 def cari_osm(teks, peminta=minta_nominatim):
     kata = normalisasi(teks)
     if len(kata) < PANJANG_MINIMUM_OSM:
@@ -137,22 +149,33 @@ def cari_osm(teks, peminta=minta_nominatim):
         muat_cache_berkas()
         if kata in _CACHE_OSM:
             return _CACHE_OSM[kata]
-        jeda = JEDA_MINIMUM_DETIK - (time.time() - _STATUS_OSM["terakhir"])
-        if jeda > 0:
-            time.sleep(jeda)
-        _STATUS_OSM["terakhir"] = time.time()
         try:
-            mentah = peminta(teks)
+            mentah = minta_dengan_jeda(peminta, teks)
         except Exception:
             return []
-        hasil = []
-        for item in mentah:
-            ringkas = ringkas_hasil_osm(item)
-            if BATAS_WILAYAH["lat_min"] <= ringkas["lat"] <= BATAS_WILAYAH["lat_max"] and BATAS_WILAYAH["lng_min"] <= ringkas["lng"] <= BATAS_WILAYAH["lng_max"]:
-                hasil.append(ringkas)
+        hasil = [ringkas for ringkas in map(ringkas_hasil_osm, mentah) if di_dalam_wilayah(ringkas["lat"], ringkas["lng"])]
         _CACHE_OSM[kata] = hasil
         simpan_cache_berkas()
         return hasil
+
+
+def cek_di_luar_wilayah(teks, peminta=minta_nominatim):
+    kata = normalisasi(teks)
+    if len(kata) < PANJANG_MINIMUM_OSM:
+        return False
+    kunci = f"luar:{kata}"
+    with _KUNCI_OSM:
+        muat_cache_berkas()
+        if kunci in _CACHE_OSM:
+            return _CACHE_OSM[kunci]
+        try:
+            mentah = minta_dengan_jeda(peminta, teks, False)
+        except Exception:
+            return False
+        luar = any(not di_dalam_wilayah(float(item["lat"]), float(item["lon"])) for item in mentah)
+        _CACHE_OSM[kunci] = luar
+        simpan_cache_berkas()
+        return luar
 
 
 def cari_lokasi(teks, pakai_osm=True, peminta=minta_nominatim):
@@ -160,4 +183,6 @@ def cari_lokasi(teks, pakai_osm=True, peminta=minta_nominatim):
     osm = cari_osm(teks, peminta) if pakai_osm and len(lokal) < 3 else []
     nama_lokal = {normalisasi(item["nama"]) for item in lokal}
     osm = [item for item in osm if normalisasi(item["nama"]) not in nama_lokal]
-    return {"kata": teks, "hasil": lokal + osm, "dari_osm": bool(osm)}
+    hasil = lokal + osm
+    di_luar = pakai_osm and not hasil and cek_di_luar_wilayah(teks, peminta)
+    return {"kata": teks, "hasil": hasil, "dari_osm": bool(osm), "di_luar_wilayah": bool(di_luar)}
