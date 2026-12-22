@@ -165,6 +165,16 @@ class UjiDatasetGraf(unittest.TestCase):
     def setUp(self):
         self.graf = mesin_rute.muat_graf()
 
+    def test_garis_kereta_mengikuti_rel(self):
+        garis = mesin_rute.muat_garis_jaringan()
+        for jalur in (jalur for jalur in self.graf["jalur"] if jalur["moda"] in ("KRL", "MRT", "LRT")):
+            self.assertIn(f"{jalur['line']}|{jalur['asal']}|{jalur['tujuan']}", garis)
+            asal, tujuan = (self.graf["simpul"][jalur[sisi]] for sisi in ("asal", "tujuan"))
+            koordinat = mesin_rute.koordinat_jalur(jalur, asal, tujuan)
+            panjang = sum(mesin_rute.hitung_jarak_haversine_km(*a, *b) for a, b in zip(koordinat, koordinat[1:]))
+            lurus = mesin_rute.hitung_jarak_haversine_km(asal["lat"], asal["lng"], tujuan["lat"], tujuan["lng"])
+            self.assertLessEqual(panjang, lurus * 1.7 + 0.1)
+
     def test_graf_terhubung(self):
         kode_awal = self.graf["urutan_simpul"][0]
         dikunjungi = {kode_awal}
@@ -592,8 +602,6 @@ class UjiRuteJalan(unittest.TestCase):
             for kode, titik in ((jalur["asal"], jalur["koordinat"][0]), (jalur["tujuan"], jalur["koordinat"][-1])):
                 self.assertAlmostEqual(simpul[kode]["lat"], titik[0], places=4)
                 self.assertAlmostEqual(simpul[kode]["lng"], titik[1], places=4)
-            if jalur["moda"] in ("KRL", "MRT", "LRT"):
-                self.assertEqual(len(jalur["koordinat"]), 2)
             panjang += jalur["moda"] == "TJ" and len(jalur["koordinat"]) > 2
         self.assertGreater(panjang, 45)
 

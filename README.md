@@ -399,7 +399,7 @@ Berkasnya tersimpan di `data/nyata/`, dengan catatan pengolahan di [`SUMBER.json
 - **Aturan sempat naik:** waktu sampai + waktu pindah peron + 2 menit masuk peron tidak boleh melewati jam berangkat. Lama perjalanan tetap dari prediksi ML. Risiko tidak terangkut saat peron penuh memengaruhi pilihan rute, tetapi tidak menggeser jam.
 - **Evaluasi 15 skenario memakai jadwal yang sama dengan Perencana Rute. Uji keputusan, uji 1.500 pasangan acak, dan penentuan urutan banyak tujuan memakai waktu tunggu rata-rata**, jadi waktunya bisa sedikit berbeda dari halaman Perencana Rute.
 - **Ojek online:** waktu = jarak jalan motor tanpa tol dari Valhalla (cadangan: garis lurus × 1,6, median dari 451 pasangan titik contoh) ÷ 24 km/jam × faktor macet + 4 menit menunggu; tarif perkiraan (minimal Rp11.000 untuk 4 km, lalu Rp2.700/km, di dalam rentang KP 667/2022 zona II yaitu Rp10.200–11.200 dan Rp2.550–2.800/km). Bukan harga resmi aplikasi. Ojek langsung ditawarkan bila jarak lurusnya ≤ 5 km atau lebih dekat daripada total jarak ke stasiun/halte di kedua ujung.
-- **Garis di peta:** garis bus memakai bentuk rute GTFS, dan jalan kaki antarhalte mengikuti jalan dari Valhalla. Enam transfer pendek digambar lurus karena jalur Valhalla memutar terlalu jauh. Garis ojek dan jalan kaki dari tempat populer ke stasiun/halte sudah tersimpan di `data/garis_akses.json`. Titik lain diminta ke Valhalla, lalu OSRM sebagai cadangan. Selama garisnya belum didapat, peta menampilkan garis tipis putus-putus dan browser mencoba lagi otomatis. Garis kereta ditarik lurus antar stasiun. Garis ini hanya tampilan, jadi waktu dan jarak bus tidak berubah.
+- **Garis di peta:** garis KRL, MRT, dan LRT mengikuti rel dari OpenStreetMap (126 ruas), garis bus memakai bentuk rute GTFS, dan jalan kaki antarhalte mengikuti jalan dari Valhalla. Enam transfer pendek digambar lurus karena jalur Valhalla memutar terlalu jauh. Garis ojek dan jalan kaki dari tempat populer ke stasiun/halte sudah tersimpan di `data/garis_akses.json`. Titik lain diminta ke Valhalla, lalu OSRM sebagai cadangan. Selama garisnya belum didapat, peta menampilkan garis tipis putus-putus dan browser mencoba lagi otomatis. Garis kereta ditarik lurus antar stasiun. Garis ini hanya tampilan, jadi waktu dan jarak bus tidak berubah.
 - **Tarif angkutan:** KRL Rp3.000 untuk 25 km pertama +Rp1.000/10 km (jaraknya perkiraan dari koordinat). MRT memakai tabel per pasangan stasiun dari Wikipedia bahasa Indonesia (sumber kedua). LRT Jabodebek memakai tabel resmi, maksimal Rp20.000 pada jam sibuk hari kerja dan Rp10.000 di luar itu. LRT Jakarta Rp5.000. TransJakarta Rp3.500 (Rp2.000 pukul 05–07). Integrasi JakLingko maksimal Rp10.000 untuk MRT, TransJakarta, dan LRT Jakarta. Tarif TransJakarta diberitakan naik mulai 1 Januari 2027, jadi angka ini perlu diperbarui setelah besarannya diumumkan.
 - Angkot/mikrotrans dan kereta bandara belum dimasukkan. Lin Rangkasbitung dibatasi sampai Tigaraksa.
 
@@ -435,6 +435,7 @@ pip install -r requirements-ml.txt     # numpy, scipy, scikit-learn, lightgbm, x
 python skrip/ambil_data_resmi.py      # data/sumber_resmi.json, jadwal_resmi.json dari situs operator (butuh internet)
 python skrip/buat_dataset_graf.py      # data/simpul.json, jalur.json
 python skrip/buat_dataset_lokasi.py    # data/lokasi_populer.json (--tanpa-osm untuk melewati cek OSM)
+python skrip/buat_garis_rel.py         # data/garis_rel.json: garis rel KRL, MRT, dan LRT dari OpenStreetMap lewat Overpass (butuh internet, ±1 menit)
 python skrip/buat_garis_jalan.py       # data/garis_jalan.json: garis rute bus dari GTFS, jalan kaki antarhalte dari Valhalla (butuh internet, ±1 menit)
 python skrip/buat_garis_akses.py       # data/garis_akses.json: garis ojek & jalan kaki tempat populer ↔ stasiun/halte (butuh internet, ±40 menit, bisa dilanjutkan)
 python skrip/buat_jadwal_krl.py        # data/jadwal_krl.json dari API Comuline (butuh internet, data mentah disimpan di .tmp/)
@@ -445,7 +446,7 @@ python skrip/latih_evaluasi_model.py   # model/laporan_model.json
 python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (--cepat untuk melewati uji menyeluruh)
 ```
 
-**Automated test:** `python -m unittest discover -s tests -v` (97 test). Cakupannya:
+**Automated test:** `python -m unittest discover -s tests -v` (98 test). Cakupannya:
 
 - dataset, cakupan 13 kota/kabupaten, dan tempat populer;
 - heuristik konsisten & admissible (termasuk dengan biaya ML, akhir pekan, dan dari/ke tempat);
@@ -520,13 +521,13 @@ ai_transit_route_optimizer/
 ├── requirements.txt          Runtime (Flask)
 ├── requirements-ml.txt       Library pelatihan ML
 ├── api/index.py, vercel.json, .vercelignore   Deploy Vercel
-├── data/                     simpul.json, jalur.json, profil_kepadatan.json, sumber_resmi.json, jadwal_resmi.json, lokasi_populer.json, hari_libur.json, garis_jalan.json, garis_akses.json, jadwal_krl.json, kemacetan_terukur.json
+├── data/                     simpul.json, jalur.json, profil_kepadatan.json, sumber_resmi.json, jadwal_resmi.json, lokasi_populer.json, hari_libur.json, garis_jalan.json, garis_rel.json, garis_akses.json, jadwal_krl.json, kemacetan_terukur.json
 ├── data/nyata/               Data terukur untuk melatih ML dan SUMBER.json
 ├── model/                    model_*.pkl, prediksi_segmen.json, laporan_ml.json, laporan_model.json
-├── skrip/                    ambil_data_resmi.py, buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, buat_garis_akses.py, buat_jadwal_krl.py, ambil_data_nyata.py, susun_kondisi_nyata.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
+├── skrip/                    ambil_data_resmi.py, buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, buat_garis_rel.py, buat_garis_akses.py, buat_jadwal_krl.py, ambil_data_nyata.py, susun_kondisi_nyata.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
 ├── templates/                dasar, beranda, evaluasi, tentang, rincian_ai, ikon
 ├── static/                   css/tampilan.css (gaya umum), css/perencana.css (halaman peta), huruf/ (Plus Jakarta Sans), js/ (umum, peta, kalender, pemilih_jam, cuaca, efek_cuaca, perencana, riwayat, evaluasi, geser, rincian), gambar/ (ikon SDG)
-├── tests/test_aplikasi.py    97 automated test
+├── tests/test_aplikasi.py    98 automated test
 └── dokumen/                  hasil_evaluasi.*, gambar/
 ```
 

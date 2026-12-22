@@ -199,15 +199,17 @@ def muat_lokasi_populer():
 
 @lru_cache(maxsize=1)
 def muat_garis_jaringan():
-    lokasi = FOLDER_DATA / "garis_jalan.json"
-    if not lokasi.exists():
-        return {}
-    return json.loads(lokasi.read_text(encoding="utf-8"))["garis"]
+    garis = {}
+    for nama in ("garis_jalan.json", "garis_rel.json"):
+        lokasi = FOLDER_DATA / nama
+        if lokasi.exists():
+            garis.update(json.loads(lokasi.read_text(encoding="utf-8"))["garis"])
+    return garis
 
 
 def koordinat_jalur(jalur, asal, tujuan):
     garis = muat_garis_jaringan()
-    if jalur["moda"] in ("TJ", "JALAN"):
+    if jalur["moda"] in ("TJ", "JALAN", "KRL", "MRT", "LRT"):
         searah = garis.get(f"{jalur['line']}|{jalur['asal']}|{jalur['tujuan']}")
         berlawanan = garis.get(f"{jalur['line']}|{jalur['tujuan']}|{jalur['asal']}")
         if searah or berlawanan:
