@@ -1,6 +1,6 @@
 # Hasil Evaluasi JakaRoute (Bab 4 Laporan)
 
-Dibangkitkan otomatis oleh `python skrip/jalankan_evaluasi.py` pada 2026-12-22. Jaringan: 188 simpul, 264 ruas, v_max = 127.8 km/jam. Kemacetan dan kepadatan disusun dari data terukur (`data/nyata/SUMBER.json`). Perjalanannya dihitung oleh program, bukan dicatat dari penumpang. Biaya tiap segmen berasal dari prediksi machine learning (aktif).
+Dibangkitkan otomatis oleh `python skrip/jalankan_evaluasi.py` pada 2026-12-23. Jaringan: 188 simpul, 264 ruas, v_max = 127.8 km/jam. Kemacetan dan kepadatan disusun dari data terukur (`data/nyata/SUMBER.json`). Perjalanannya dihitung oleh program, bukan dicatat dari penumpang. Biaya tiap segmen berasal dari prediksi machine learning (aktif).
 
 ## 4.1 Desain pengujian
 
@@ -54,17 +54,17 @@ Keterangan: B = rute konvensional (baseline). Kenyamanan = 100 − rata-rata kep
 
 | w | Rata-rata ekspansi A\* | Rata-rata ekspansi UCS | Optimalitas rata-rata | Optimalitas minimum | Waktu A\* (ms) |
 |---:|---:|---:|---:|---:|---:|
-| 1 | 136,8 | 152,3 | 100,00% | 100,00% | 2,37 |
-| 1.25 | 132,2 | 152,3 | 100,00% | 100,00% | 2,42 |
-| 1.5 | 128,4 | 152,3 | 100,00% | 100,00% | 2,36 |
-| 2 | 121,8 | 152,3 | 100,00% | 100,00% | 2,10 |
-| 3 | 106,3 | 152,3 | 100,00% | 100,00% | 1,82 |
+| 1 | 136,8 | 152,3 | 100,00% | 100,00% | 2,51 |
+| 1.25 | 132,2 | 152,3 | 100,00% | 100,00% | 2,62 |
+| 1.5 | 128,4 | 152,3 | 100,00% | 100,00% | 2,37 |
+| 2 | 121,8 | 152,3 | 100,00% | 100,00% | 2,21 |
+| 3 | 106,3 | 152,3 | 100,00% | 100,00% | 2,03 |
 
 Waktu eksekusi (ms) bergantung pada perangkat. Nilai di atas diukur pada laptop pengembang dan hanya untuk perbandingan relatif.
 
 ## 4.5 Uji menyeluruh sampel acak pasangan asal–tujuan
 
-1.500 pasangan acak (benih 42) dari 35.156 pasangan simpul diuji pada 4 jam preset (prioritas Seimbang, hari kerja), total 6.000 perencanaan rute (78,6 detik).
+1.500 pasangan acak (benih 42) dari 35.156 pasangan simpul diuji pada 4 jam preset (prioritas Seimbang, hari kerja), total 6.000 perencanaan rute (115,0 detik).
 
 | Jam | Periode | Pasangan | AI ≤ baseline | A\* = UCS (optimal) | Optimalitas min. | Rute berbeda | Rata-rata hemat waktu | Rata-rata efisiensi f | Hemat maks. (mnt) | Ekspansi A\*/UCS | Pelanggaran admissible |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -104,21 +104,21 @@ Log lengkap tiap rute tersedia di respons `/api/rute` (`log_iterasi`).
 
 ## 4.7 Penjelasan AI (XAI) per skenario
 
-- **S01** (Bogor → Blok M BCA, 07:30): JakaRoute menghindari Transjabodetabek P11 Bogor–Blok M karena pada pukul 07:30 jalan tol sedang macet (waktu tempuh ×1.36, tertunda ±6 menit), lalu mengalihkan rute melalui KRL Lin Cikarang, MRT Lin Utara-Selatan (transit di Manggarai, Dukuh Atas BNI) dengan penghematan waktu 20 menit.
-- **S02** (Bekasi → Blok M BCA, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 52 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S03** (Depok → Tanah Abang, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 84 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S04** (Tebet → Sudirman, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 51 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S05** (Bogor → Blok M BCA, 12:00): JakaRoute menghindari transit di Pancoran Tugu (TJ) pada pukul 12:00 karena kepadatannya mencapai 42%, lalu mengalihkan rute melalui KRL Lin Cikarang, MRT Lin Utara-Selatan (transit di Manggarai, Dukuh Atas BNI) dengan penghematan waktu 14 menit.
-- **S06** (Depok → Jakarta Kota, 12:00): Pada pukul 12:00 (jam normal), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 28 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S07** (Jatinegara → Harmoni (TJ), 17:30): Pada pukul 17:30 (jam sibuk sore), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 141 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S08** (Blok M BCA → Bekasi, 17:30): Pada pukul 17:30 (jam sibuk sore), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 152 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S09** (Pasar Senen → Sudirman, 17:30): JakaRoute menghindari tangga dan jembatan penyeberangan (JPO) di Pasar Senen karena mode ramah disabilitas aktif (jumlah tangga 6 → 2), lalu mengalihkan rute melalui KRL Lin Cikarang (via Pasar Senen) (transit di Kampung Bandan) dengan penghematan waktu 3 menit.
-- **S10** (Bogor → Blok M BCA, 21:00): JakaRoute menghindari transit di Pancoran Tugu (TJ) pada pukul 21:00 karena kepadatannya mencapai 51%, lalu mengalihkan rute melalui KRL Lin Cikarang, MRT Lin Utara-Selatan (transit di Manggarai, Dukuh Atas BNI) dengan penghematan waktu 12 menit.
-- **S11** (Serpong → Bundaran HI Bank DKI, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 44 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S12** (Cibinong → Dukuh Atas BNI, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute dengan jarak terpendek ternyata juga rute terbaik, jadi JakaRoute tetap memakainya. JakaRoute sudah membandingkan 80 kemungkinan dan tidak menemukan rute lain yang lebih cepat, lebih sepi, atau dengan lebih sedikit pindah kendaraan.
-- **S13** (Kuningan (LRT) → Cikarang, 17:30): JakaRoute menghindari transit di Bekasi Timur pada pukul 17:30 karena kepadatannya mencapai 70%, lalu mengalihkan rute melalui LRT Jabodebek Lin Bekasi, KRL Lin Cikarang (transit di Sudirman) dengan penghematan waktu 44 menit.
-- **S14** (Tangerang → Harmoni (TJ), 07:30): JakaRoute menghindari transit di Juanda pada pukul 07:30 karena kepadatannya mencapai 75%, lalu mengalihkan rute melalui TransJakarta Koridor 1 (transit di Grogol / Grogol Reformasi (TJ), Monas (TJ)) dengan penghematan waktu 19 menit.
-- **S15** (Tanjung Priok → Lebak Bulus Grab, 12:00): JakaRoute menghindari transit di Kota (TJ) pada pukul 12:00 karena kepadatannya mencapai 49%, lalu mengalihkan rute melalui KRL Lin Bogor, KRL Lin Cikarang (transit di Jakarta Kota, Manggarai, Dukuh Atas BNI) dengan penghematan waktu 10 menit.
+- **S01** (Bogor → Blok M BCA, 07:30): Menghindari macet di Transjabodetabek P11 Bogor–Blok M. Jalan sedang macet, jadi jam ini perjalanan 36% lebih lambat dari biasanya. Rute dialihkan lewat KRL Lin Cikarang, MRT Lin Utara-Selatan (transit di Manggarai, Dukuh Atas BNI), hemat 20 menit dibanding rute standar.
+- **S02** (Bekasi → Blok M BCA, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S03** (Depok → Tanah Abang, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S04** (Tebet → Sudirman, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S05** (Bogor → Blok M BCA, 12:00): Menghindari pindah kendaraan di Pancoran Tugu (TJ), yang jam ini cukup ramai (42% dari kapasitas). Rute dialihkan lewat KRL Lin Cikarang, MRT Lin Utara-Selatan (transit di Manggarai, Dukuh Atas BNI), hemat 14 menit dibanding rute standar.
+- **S06** (Depok → Jakarta Kota, 12:00): Pada pukul 12:00 (jam normal), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S07** (Jatinegara → Harmoni (TJ), 17:30): Pada pukul 17:30 (jam sibuk sore), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S08** (Blok M BCA → Bekasi, 17:30): Pada pukul 17:30 (jam sibuk sore), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S09** (Pasar Senen → Sudirman, 17:30): Menghindari tangga dan jembatan penyeberangan (JPO). Rute dialihkan lewat KRL Lin Cikarang (via Pasar Senen) (transit di Kampung Bandan), hemat 3 menit dibanding rute standar.
+- **S10** (Bogor → Blok M BCA, 21:00): Menghindari pindah kendaraan di Pancoran Tugu (TJ), yang jam ini cukup ramai (51% dari kapasitas). Rute dialihkan lewat KRL Lin Cikarang, MRT Lin Utara-Selatan (transit di Manggarai, Dukuh Atas BNI), hemat 12 menit dibanding rute standar.
+- **S11** (Serpong → Bundaran HI Bank DKI, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S12** (Cibinong → Dukuh Atas BNI, 07:30): Pada pukul 07:30 (jam sibuk pagi), rute terpendek juga rute terbaik, jadi JakaRoute tetap memakainya.
+- **S13** (Kuningan (LRT) → Cikarang, 17:30): Menghindari pindah kendaraan di Bekasi Timur, yang jam ini cukup ramai (70% dari kapasitas). Rute dialihkan lewat LRT Jabodebek Lin Bekasi, KRL Lin Cikarang (transit di Sudirman), hemat 44 menit dibanding rute standar.
+- **S14** (Tangerang → Harmoni (TJ), 07:30): Menghindari pindah kendaraan di Juanda, yang jam ini padat (75% dari kapasitas). Rute dialihkan lewat TransJakarta Koridor 1 (transit di Grogol / Grogol Reformasi (TJ), Monas (TJ)), hemat 19 menit dibanding rute standar.
+- **S15** (Tanjung Priok → Lebak Bulus Grab, 12:00): Menghindari pindah kendaraan di Kota (TJ), yang jam ini cukup ramai (49% dari kapasitas). Rute dialihkan lewat KRL Lin Bogor, KRL Lin Cikarang (transit di Jakarta Kota, Manggarai, Dukuh Atas BNI), hemat 10 menit dibanding rute standar.
 
 ## 4.8 Model machine learning segmen
 

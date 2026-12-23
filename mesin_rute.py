@@ -85,7 +85,7 @@ JAM_PRESET = [
 ]
 
 SKENARIO_EVALUASI = [
-    {"kode": "S01", "asal": "bogor", "tujuan": "blok_m_mrt", "jam": 7.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Bus tol vs rel saat jam sibuk pagi"},
+    {"kode": "S01", "asal": "bogor", "tujuan": "blok_m_mrt", "jam": 7.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Bus vs kereta saat jam sibuk pagi"},
     {"kode": "S02", "asal": "bekasi", "tujuan": "blok_m_mrt", "jam": 7.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Pekerja dari Bekasi ke Jakarta Selatan"},
     {"kode": "S03", "asal": "depok", "tujuan": "tanah_abang", "jam": 7.5, "prioritas": "seimbang", "ramah_disabilitas": False, "fokus": "Mengurangi transit"},
     {"kode": "S04", "asal": "tebet", "tujuan": "sudirman", "jam": 7.5, "prioritas": "paling_sepi", "ramah_disabilitas": False, "fokus": "Menghindari Manggarai (prioritas kenyamanan)"},
@@ -1298,13 +1298,11 @@ def susun_line_termacet(tunda_per_line):
     kode_line = max(tunda_per_line, key=lambda kode: tunda_per_line[kode][0])
     tunda, dasar = tunda_per_line[kode_line]
     data_line = graf["line"][kode_line]
-    profil = data_line.get("profil_kemacetan", data_line["moda"])
     return {
         "line": kode_line,
         "nama": data_line["nama"],
         "tunda_menit": round(tunda, 1),
         "faktor": round((dasar + tunda) / dasar, 2) if dasar > 0 else 1.0,
-        "jalan_tol": profil == "TOL",
     }
 
 
@@ -1459,8 +1457,7 @@ def format_km(nilai):
 
 def buat_inti_xai(faktor_utama, hasil_baseline, hasil_ai, line_macet, titik_padat):
     if faktor_utama == "kemacetan" and line_macet:
-        jenis_jalan = "jalan tol" if line_macet["jalan_tol"] else "jalan raya"
-        return f"Menghindari macet di {line_macet['nama']}. Di {jenis_jalan} jam ini perjalanan {persen_lebih_lambat(line_macet['faktor'])}% lebih lambat dari biasanya."
+        return f"Menghindari macet di {line_macet['nama']}. Jalan sedang macet, jadi jam ini perjalanan {persen_lebih_lambat(line_macet['faktor'])}% lebih lambat dari biasanya."
     if faktor_utama == "peron_padat" and titik_padat:
         aksi = "pindah kendaraan" if titik_padat["jenis"] == "transit" else "lewat"
         keadaan = "padat" if titik_padat["kepadatan"] >= 75 else "cukup ramai"
