@@ -131,6 +131,17 @@
     background: var(--latar-kartu);
 }
 
+.aksi-cari::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: var(--tinggi-bilah);
+    background: var(--latar-kartu);
+    pointer-events: none;
+}
+
 .catatan-cari {
     margin: 0;
     color: var(--aksen-teks);
