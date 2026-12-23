@@ -113,7 +113,7 @@
                     <button type="button" class="chip" role="radio" data-waktu="sekarang">Berangkat sekarang</button>
                     <button type="button" class="chip" role="radio" data-waktu="atur">Pilih waktu</button>
                 </div>
-                <p class="catatan-kecil" id="info-sekarang"></p>
+                <p class="catatan-kecil" id="info-sekarang" hidden></p>
                 <div id="grup-atur-jam" hidden>
                     <div class="baris-waktu">
                         <span id="label-tanggal">Tanggal</span>
@@ -148,13 +148,14 @@
                 <span>Ramah disabilitas <span class="catatan-kecil blok">Hindari tangga dan jembatan penyeberangan.</span></span>
             </label>
 
+            <div class="aksi-cari">
+                <p class="catatan-kecil catatan-cari" id="catatan-cari" hidden>Isian berubah. Tekan Cari rute untuk memperbarui hasil.</p>
+                <button type="submit" class="tombol-cari" id="tombol-cari">{{ ikon("rute", 19) }}<span>Cari rute</span></button>
+            </div>
+
         </form>
     </section>
 
-    <div class="status-memuat" id="status-memuat" role="status" aria-live="polite" hidden>
-        <span class="spinner-kecil" aria-hidden="true"></span>
-        <span>Menyusun rute terbaik…</span>
-    </div>
     <p class="pesan-error" id="pesan-error" role="alert" hidden></p>
 
     <section id="hasil" class="hasil" aria-label="Hasil rute" hidden>
@@ -190,6 +191,13 @@
             </section>
         </aside>
     </section>
+</div>
+
+<div class="status-memuat" id="status-memuat" role="status" aria-live="polite" hidden>
+    <div class="kotak-memuat">
+        <svg class="logo-memuat" viewBox="0 0 32 32" width="56" height="56" aria-hidden="true"><rect class="merek-kotak" width="32" height="32" rx="10"/><path class="logo-memuat-jejak" d="M9 22 C 12 10, 20 22, 23 10"/><path class="logo-memuat-garis" d="M9 22 C 12 10, 20 22, 23 10" pathLength="100"/><circle class="merek-awal" cx="9" cy="22" r="2.6"/><circle class="merek-akhir logo-memuat-akhir" cx="23" cy="10" r="3.4"/><circle class="merek-akhir logo-memuat-titik" r="3.2"><animateMotion dur="1.4s" repeatCount="indefinite" path="M9 22 C 12 10, 20 22, 23 10" keyPoints="0;1;1" keyTimes="0;0.7;1" calcMode="linear"/></circle></svg>
+        <span>Menyusun rute terbaik…</span>
+    </div>
 </div>
 {% endblock %}
 

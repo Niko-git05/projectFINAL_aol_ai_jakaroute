@@ -282,7 +282,7 @@ a {
 }
 
 .tanggal-hari {
-    color: var(--tinta-kedua);
+    color: var(--aksen-teks);
     font-size: 0.8rem;
     font-weight: 600;
     white-space: nowrap;
@@ -1090,7 +1090,7 @@ a {
     cursor: text;
 }
 
-.kotak-menit:has(input:placeholder-shown) {
+.kotak-menit:has(input[data-bagian="jam"]:placeholder-shown):has(input[data-bagian="menit"]:placeholder-shown) {
     border-style: dashed;
     border-color: var(--aksen);
     background: var(--aksen-muda);
@@ -1103,10 +1103,14 @@ a {
 }
 
 .kotak-menit input {
-    width: 3.6rem;
-    padding: 0;
+    width: 2.4rem;
+    padding: 0.15rem 0.2rem;
     border: 0;
+    border-bottom: 1.5px solid currentColor;
     background: transparent;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
     color: var(--tinta-utama);
     font: inherit;
     font-size: 1rem;
@@ -1118,6 +1122,20 @@ a {
     color: var(--aksen-teks);
     font-weight: 600;
     opacity: 0.8;
+}
+
+.kotak-menit input::-webkit-outer-spin-button,
+.kotak-menit input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.kotak-menit span {
+    margin-right: 0.2rem;
+}
+
+.kotak-menit span:last-child {
+    margin-right: 0;
 }
 
 .hasil-selisih {
@@ -2066,5 +2084,153 @@ a {
 
     .dialog-uji[open] {
         animation: none;
+    }
+}
+
+.logo-perdana .merek-ikon .merek-garis {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: logo-perdana-garis 0.8s ease-out 1.85s forwards;
+}
+
+.logo-perdana .merek-ikon .merek-akhir {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-perdana-titik 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 2.55s both;
+}
+
+.layar-pembuka {
+    display: none;
+}
+
+.logo-perdana .layar-pembuka {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
+    background: color-mix(in srgb, var(--latar-halaman) 45%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    cursor: pointer;
+    animation: pembuka-muncul 0.25s ease-out both, pembuka-hilang 0.45s ease-in 1.75s forwards;
+}
+
+.logo-perdana .layar-pembuka.selesai {
+    animation: pembuka-hilang 0.25s ease-in forwards;
+}
+
+.layar-pembuka svg {
+    width: 88px;
+    height: 88px;
+    filter: drop-shadow(0 14px 28px rgba(20, 18, 16, 0.25));
+}
+
+.layar-pembuka .merek-garis {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: logo-perdana-garis 0.9s ease-out 0.15s forwards;
+}
+
+.layar-pembuka .merek-akhir {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-perdana-titik 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.95s both;
+}
+
+.layar-pembuka strong {
+    color: var(--tinta-utama);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    animation: pembuka-tulisan 0.5s ease-out 0.7s both;
+}
+
+@keyframes pembuka-muncul {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes pembuka-hilang {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+@keyframes pembuka-tulisan {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes logo-perdana-garis {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes logo-perdana-titik {
+    from {
+        transform: scale(0);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+.ilustrasi-rute {
+    display: block;
+    width: 120px;
+    height: 48px;
+}
+
+.ilustrasi-rute path {
+    fill: none;
+    stroke: var(--garis-sumbu);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 2 7;
+}
+
+.ilustrasi-rute .titik-awal {
+    fill: var(--tinta-utama);
+}
+
+.ilustrasi-rute .titik-akhir {
+    fill: var(--aksen);
+}
+
+.ajakan-riwayat .ilustrasi-rute {
+    margin-bottom: 0.6rem;
+}
+
+.daftar-pilihan .kosong-ilustrasi {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.daftar-pilihan .kosong-ilustrasi .ilustrasi-rute {
+    flex: none;
+    width: 64px;
+    height: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-perdana .merek-ikon .merek-garis,
+    .logo-perdana .merek-ikon .merek-akhir {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .logo-perdana .layar-pembuka {
+        display: none;
     }
 }

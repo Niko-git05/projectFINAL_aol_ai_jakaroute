@@ -15,6 +15,8 @@
         tombolLokasiSaya: document.getElementById("tombol-lokasi-saya"),
         tombolReset: document.getElementById("tombol-reset"),
         statusMemuat: document.getElementById("status-memuat"),
+        catatanCari: document.getElementById("catatan-cari"),
+        tombolCari: document.getElementById("tombol-cari"),
         daftarSinggah: document.getElementById("daftar-singgah"),
         pilihanTahap: document.getElementById("pilihan-tahap"),
         pilihanRute: document.getElementById("pilihan-rute"),
@@ -57,7 +59,6 @@
     let pratinjau = null;
     let jedaPratinjau = null;
     let detailAktif = "langkah";
-    let pengatur = null;
     let nomorPermintaan = 0;
     let jamAktif = "07:30";
     let modeWaktu = "sekarang";
@@ -191,14 +192,10 @@
     }
 
     function perbaruiInfoSekarang() {
-        elemen.infoSekarang.hidden = modeWaktu !== "sekarang";
-        if (modeWaktu !== "sekarang") {
-            elemen.infoSekarang.textContent = "";
-            return;
-        }
-        const sekarang = waktuJakarta();
-        const opsi = opsiTanggal().find((item) => item.value === sekarang.tanggal) || opsiTanggal()[0];
-        elemen.infoSekarang.textContent = `Pukul ${J.formatJam(sekarang.jam)} WIB · ${opsi.dataset.teks}${opsi.dataset.libur ? ` · ${opsi.dataset.libur}` : ""}`;
+        const opsi = opsiTanggal().find((item) => item.value === waktuJakarta().tanggal) || opsiTanggal()[0];
+        const libur = modeWaktu === "sekarang" && opsi ? opsi.dataset.libur || "" : "";
+        elemen.infoSekarang.textContent = libur ? `Hari libur: ${libur}` : "";
+        elemen.infoSekarang.hidden = !libur;
     }
 
     function tampilkanError(pesan) {
@@ -321,15 +318,20 @@
         elemen.tombolReset.hidden = !adaIsi;
     }
 
-    function jadwalkanCari(jeda = 250) {
-        clearTimeout(pengatur);
+    function tandaiPerluCari(perlu) {
+        if (elemen.catatanCari) elemen.catatanCari.hidden = !perlu;
+        if (elemen.tombolCari) elemen.tombolCari.classList.toggle("perlu-diperbarui", perlu);
+    }
+
+    function jadwalkanCari() {
         perbaruiTombolReset();
         cuaca.perbarui();
         if (!pilihAsal.ambil() || !pilihTujuan.ambil()) {
-            kosongkanHasil();
+            tandaiPerluCari(false);
+            if (hasilTerakhir) kosongkanHasil();
             return;
         }
-        pengatur = setTimeout(cariRute, jeda);
+        tandaiPerluCari(Boolean(hasilTerakhir));
     }
 
     function simpanKeUrl(titik) {
@@ -347,9 +349,10 @@
     async function cariRute() {
         const titik = daftarTitik();
         if (!titik[0] || !titik[titik.length - 1]) {
-            kosongkanHasil();
+            tampilkanError("Isi dulu tempat asal dan tujuan.");
             return;
         }
+        tandaiPerluCari(false);
         if (titik.some((kode, indeks) => indeks > 0 && kode === titik[indeks - 1])) {
             tampilkanError("Dua titik berurutan tidak boleh sama.");
             return;
@@ -870,7 +873,7 @@
             alternatifAktif = null;
         } else if (item.prioritas.length) {
             aturPrioritas(item.prioritas[0]);
-            jadwalkanCari(0);
+            cariRute();
             return;
         } else {
             alternatifAktif = indeks;
@@ -1015,6 +1018,7 @@
             perbaruiNomorSinggah();
             tampilkanError("");
             kosongkanHasil();
+            tandaiPerluCari(false);
             perbaruiTombolReset();
             cuaca.perbarui();
             history.replaceState(null, "", window.location.pathname);
@@ -1069,5 +1073,6 @@
     perbaruiNomorSinggah();
     aturModeWaktu(parameter.jam ? "atur" : "sekarang");
     dariTautan = Boolean(pilihAsal.ambil() && pilihTujuan.ambil());
-    jadwalkanCari(0);
+    jadwalkanCari();
+    if (dariTautan) cariRute();
 })();

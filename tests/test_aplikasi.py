@@ -839,6 +839,13 @@ class UjiAplikasiWeb(unittest.TestCase):
             self.assertEqual(teks.count("<footer"), 1)
             self.assertIn('id="isi-sapaan"', teks)
             self.assertIn('id="jam-digital"', teks)
+            self.assertIn('id="layar-pembuka"', teks)
+            self.assertIn('rel="manifest"', teks)
+            self.assertIn('rel="apple-touch-icon"', teks)
+        beranda = self.klien.get("/").get_data(as_text=True)
+        self.assertIn('id="tombol-cari"', beranda)
+        self.assertIn('type="submit"', beranda)
+        self.assertIn('id="status-memuat"', beranda)
         self.assertEqual(self.klien.get("/tentang-ai").status_code, 301)
         self.assertEqual(self.klien.get("/multi-tujuan").status_code, 301)
         beranda = self.klien.get("/").get_data(as_text=True)
@@ -863,6 +870,18 @@ class UjiAplikasiWeb(unittest.TestCase):
         self.assertIn('id="panel-jam"', beranda)
         self.assertIn('id="pilih-peta"', beranda)
         self.assertNotIn("keadaan-kosong", beranda)
+
+    def test_manifest_dan_ikon_aplikasi(self):
+        respons = self.klien.get("/static/manifest.webmanifest")
+        self.assertEqual(respons.status_code, 200)
+        self.assertIn("manifest+json", respons.content_type)
+        manifest = json.loads(respons.get_data(as_text=True))
+        respons.close()
+        self.assertEqual(manifest["short_name"], "JakaRoute")
+        for ikon in [*manifest["icons"], {"src": "/static/ikon/apple-touch-icon.png"}]:
+            gambar = self.klien.get(ikon["src"])
+            self.assertEqual(gambar.status_code, 200, ikon["src"])
+            gambar.close()
 
     def test_susunan_tampilan(self):
         beranda = self.klien.get("/").get_data(as_text=True)

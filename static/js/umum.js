@@ -127,6 +127,7 @@ const JakaRoute = (() => {
         perumahan: ikonKecil('<path d="m3.5 11.5 8.5-7.5 8.5 7.5M6 9.8V20h12V9.8M10.2 20v-5.5h3.6V20"/>'),
         osm: ikonKecil('<path d="M12 21.5S5 15.2 5 10a7 7 0 0 1 14 0c0 5.2-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.4"/>'),
     };
+    const ILUSTRASI_RUTE = '<svg class="ilustrasi-rute" viewBox="0 0 120 48" aria-hidden="true"><path d="M12 38 C 34 4, 86 44, 108 10"/><circle class="titik-awal" cx="12" cy="38" r="5"/><circle class="titik-akhir" cx="108" cy="10" r="6"/></svg>';
     const JUMLAH_SARAN = 3;
     const NAMA_HARI = { senin: "Senin", selasa: "Selasa", rabu: "Rabu", kamis: "Kamis", jumat: "Jumat", sabtu: "Sabtu", minggu: "Minggu" };
     let daftarTitikJanji = null;
@@ -240,7 +241,7 @@ const JakaRoute = (() => {
             const kosong = diLuarWilayah
                 ? "Hasil pencarian di luar Jabodetabek tidak ditemukan (hanya sekitar Jabodetabek saja)."
                 : "Hasil pencarian tidak ditemukan. Coba nama tempat, stasiun, atau alamat lain.";
-            daftar.innerHTML = isi || status ? isi + status : `<li class="kosong">${kosong}</li>`;
+            daftar.innerHTML = isi || status ? isi + status : `<li class="kosong kosong-ilustrasi">${ILUSTRASI_RUTE}<span>${kosong}</span></li>`;
         }
 
         function jadwalkanOsm() {
@@ -499,6 +500,26 @@ const JakaRoute = (() => {
         if (jamDigital || isiSapaan) perbarui();
     }
 
+    function pasangLayarPembuka() {
+        const layar = document.getElementById("layar-pembuka");
+        if (!layar) return;
+        const kurangiGerak = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!document.documentElement.classList.contains("logo-perdana") || kurangiGerak) {
+            layar.remove();
+            return;
+        }
+        const tutup = () => layar.classList.add("selesai");
+        const tekanEsc = (kejadian) => { if (kejadian.key === "Escape") tutup(); };
+        layar.addEventListener("click", tutup);
+        document.addEventListener("keydown", tekanEsc);
+        layar.addEventListener("animationend", (kejadian) => {
+            if (kejadian.target !== layar || kejadian.animationName !== "pembuka-hilang") return;
+            document.removeEventListener("keydown", tekanEsc);
+            layar.remove();
+        });
+    }
+
+    pasangLayarPembuka();
     pasangTombolTema();
     pasangJamDanSapaan();
     aturDefaultGrafik();
@@ -508,6 +529,6 @@ const JakaRoute = (() => {
         NAMA_MODA_SINGKAT, IKON_MODA, gambarIkon, ambilTema, warnaCss, ambilJson, kirimJson, ambilJaringan,
         NAMA_HARI, kategoriHari, formatJam, labelPeriode, formatRupiah, formatAngka, formatMenit, formatDurasi, lencanaLevel, tingkatKepadatan,
         lencanaKepadatan, amankanHtml, buatPilihSimpul, ambilDaftarTitik, titikDariKodeOsm, IKON_KATEGORI, unduhTeks, keCsv, keMarkdown, salinTeks,
-        tampilkanNotifikasi, gayaGrafik, aturDefaultGrafik, bacaParameterUrl, tungguSampaiPagi, teksKapan,
+        tampilkanNotifikasi, gayaGrafik, aturDefaultGrafik, bacaParameterUrl, tungguSampaiPagi, teksKapan, ILUSTRASI_RUTE,
     };
 })();

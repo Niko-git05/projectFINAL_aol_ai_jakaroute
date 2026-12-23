@@ -86,14 +86,89 @@
 }
 
 .status-memuat {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--tinta-kedua);
-    font-size: 0.88rem;
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--latar-halaman) 55%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: memuat-muncul 0.2s ease-out;
 }
 
-.panel-perencana > .status-memuat,
+.kotak-memuat {
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+    min-width: 220px;
+    padding: 1.5rem 1.75rem 1.3rem;
+    border: 1px solid var(--garis-tipis);
+    border-radius: var(--sudut-besar);
+    background: var(--latar-kartu);
+    box-shadow: var(--bayangan-melayang);
+    color: var(--tinta-utama);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+@keyframes memuat-muncul {
+    from {
+        opacity: 0;
+    }
+}
+
+.aksi-cari {
+    position: sticky;
+    bottom: var(--tinggi-bilah);
+    z-index: 2;
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.2rem -1.25rem -1.25rem;
+    padding: 0.8rem 1.25rem 1.1rem;
+    border-top: 1px solid var(--garis-tipis);
+    background: var(--latar-kartu);
+}
+
+.catatan-cari {
+    margin: 0;
+    color: var(--aksen-teks);
+    font-weight: 600;
+}
+
+.tombol-cari {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--aksen);
+    color: #1c1c1c;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tombol-cari:active {
+    transform: scale(0.98);
+}
+
+.tombol-cari.perlu-diperbarui {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--aksen) 30%, transparent);
+}
+
+@media (hover: hover) {
+    .tombol-cari:hover {
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--aksen) 40%, transparent);
+    }
+}
+
 .panel-perencana > .pesan-error {
     margin: 1rem 1.25rem;
 }
@@ -2295,4 +2370,112 @@
 
 .tunda-standar {
     color: var(--tinta-kedua);
+}
+
+.logo-memuat {
+    flex: none;
+}
+
+.logo-memuat-jejak,
+.logo-memuat-garis {
+    fill: none;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+}
+
+.logo-memuat-jejak {
+    stroke: var(--tombol-teks);
+    opacity: 0.25;
+}
+
+.logo-memuat-garis {
+    stroke: var(--tombol-teks);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: logo-tergambar 1.4s linear infinite;
+}
+
+.logo-memuat-akhir {
+    display: none;
+}
+
+@keyframes logo-tergambar {
+    70%,
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+.penanda-tujuan {
+    border: 3px solid #ffffff;
+    outline: 1.5px solid #1c1c1c;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--aksen) 28%, transparent), 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.penanda-asal,
+.penanda-tujuan {
+    animation: penanda-muncul 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.penanda-tujuan::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--aksen);
+    animation: penanda-denyut 1.4s ease-out 0.5s 2 both;
+    pointer-events: none;
+}
+
+.penanda-tujuan {
+    position: relative;
+}
+
+@keyframes penanda-muncul {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes penanda-denyut {
+    from {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-memuat-garis {
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+
+    .logo-memuat-titik {
+        display: none;
+    }
+
+    .logo-memuat-akhir {
+        display: inline;
+    }
+
+    .penanda-asal,
+    .penanda-tujuan,
+    .penanda-tujuan::after {
+        animation: none;
+    }
+
+    .penanda-tujuan::after {
+        display: none;
+    }
 }

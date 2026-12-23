@@ -2,6 +2,7 @@
     const J = JakaRoute;
     const BATAS_HAMPIR_TEPAT = 5;
     const DURASI_BUKA_AMPLOP = 560;
+    const BATAS_JAM = 10;
     const ikon = (isi) => J.gambarIkon(isi);
     const IKON = {
         tepat: '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/>',
@@ -127,10 +128,47 @@
     function selSebenarnya(baris) {
         if (baris.tunda_ai) return `<td data-label="Waktu sebenarnya"><span class="catatan-kecil">Tidak dinilai, karena perkiraannya termasuk menunggu kendaraan sampai ${kapan(baris.tunda_ai)}.</span></td>`;
         const hasil = hasilSelisih(baris);
+        const total = Number(baris.sebenarnya) || 0;
+        const jam = total >= 60 ? Math.floor(total / 60) : "";
+        const menit = total ? total % 60 : "";
+        const id = Number(baris.id);
         return `<td data-label="Waktu sebenarnya (isi sendiri)"><div class="isian-waktu">
-            <label class="kotak-menit">${ikon(IKON.pena)}<input type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="isi" value="${Number(baris.sebenarnya) || ""}" data-id="${Number(baris.id)}" aria-label="Lama sebenarnya ${namaRute(baris)} dalam menit"><span>menit</span></label>
+            <div class="kotak-menit" role="group" aria-label="Lama sebenarnya ${namaRute(baris)}">${ikon(IKON.pena)}
+                <input type="number" inputmode="numeric" min="0" max="${BATAS_JAM}" step="1" placeholder="0" value="${jam}" data-id="${id}" data-bagian="jam" aria-label="Jam, boleh dikosongkan"><span>jam</span>
+                <input type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="00" value="${menit}" data-id="${id}" data-bagian="menit" aria-label="Menit, 0 sampai 59"><span>menit</span>
+            </div>
             <span class="hasil-selisih ${hasil.kelas}">${hasil.teks}</span>
         </div></td>`;
+    }
+
+    function bacaIsian(isian) {
+        const teks = isian.value.trim();
+        if (teks === "") return null;
+        const angka = Math.floor(Number(teks));
+        return Number.isFinite(angka) && angka >= 0 ? angka : null;
+    }
+
+    function ambilTotalMenit(kotak) {
+        const isianJam = kotak.querySelector('[data-bagian="jam"]');
+        const isianMenit = kotak.querySelector('[data-bagian="menit"]');
+        let jam = bacaIsian(isianJam);
+        let menit = bacaIsian(isianMenit);
+        if (jam === null && menit === null) return null;
+        jam = jam || 0;
+        menit = menit || 0;
+        if (menit > 59) {
+            jam += Math.floor(menit / 60);
+            menit %= 60;
+        }
+        const total = jam * 60 + menit;
+        if (total < 1 || total > BATAS_JAM * 60) {
+            isianJam.value = "";
+            isianMenit.value = "";
+            return null;
+        }
+        isianJam.value = jam ? jam : "";
+        isianMenit.value = menit;
+        return total;
     }
 
     function renderTabel(daftar, idTabel, riwayat) {
@@ -223,11 +261,8 @@
     elemen["tabel-skenario"].addEventListener("change", (kejadian) => {
         const isian = kejadian.target.closest("input[data-id]");
         if (!isian) return;
-        const menit = Math.round(Number(isian.value));
         const id = Number(isian.dataset.id);
-        const sah = menit >= 1 && menit <= 600;
-        if (!sah) isian.value = "";
-        RiwayatJakaRoute.catatWaktu(id, sah ? menit : null);
+        RiwayatJakaRoute.catatWaktu(id, ambilTotalMenit(isian.closest(".kotak-menit")));
         const item = RiwayatJakaRoute.ambil().find((baris) => baris.id === id);
         const keluaran = isian.closest("td").querySelector(".hasil-selisih");
         if (item && keluaran) {

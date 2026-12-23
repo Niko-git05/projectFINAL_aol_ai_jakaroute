@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import io
+import mimetypes
 import os
 import re
 from functools import lru_cache
@@ -15,6 +16,7 @@ import pencarian_lokasi
 import rute_jalan
 
 FOLDER_PROYEK = Path(__file__).resolve().parent
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 aplikasi = Flask(__name__)
 aplikasi.json.ensure_ascii = False
