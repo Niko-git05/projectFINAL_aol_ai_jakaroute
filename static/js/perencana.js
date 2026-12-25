@@ -60,7 +60,8 @@
     let jedaPratinjau = null;
     let detailAktif = "langkah";
     let nomorPermintaan = 0;
-    let jamAktif = "07:30";
+    let jamAktif = J.formatJam(waktuJakarta().jam);
+    let jamDipilihSendiri = false;
     let modeWaktu = "sekarang";
     let nomorGaris = 0;
     let petaDigeser = false;
@@ -144,6 +145,7 @@
         sekarang: () => J.formatJam(waktuJakarta().jam),
         saatDipilih: (jam) => {
             jamAktif = jam;
+            jamDipilihSendiri = true;
             perbaruiJam();
             jadwalkanCari(0);
         },
@@ -185,6 +187,7 @@
 
     function aturModeWaktu(mode) {
         modeWaktu = mode;
+        if (mode === "atur" && !jamDipilihSendiri) jamAktif = J.formatJam(waktuJakarta().jam);
         aturChip(elemen.pilihanWaktu, "waktu", mode);
         elemen.grupAturJam.hidden = mode !== "atur";
         perbaruiInfoSekarang();
@@ -1067,6 +1070,7 @@
     pecahSinggah(parameter.singgah || "").filter(kodeValid).slice(0, jaringan.batas_titik_singgah).forEach((kode) => tambahSinggah(kode, false));
     elemen.saklarAturUrutan.checked = parameter.atur === "1";
     jamAktif = bacaJamUrl(parameter.jam) || jamAktif;
+    jamDipilihSendiri = Boolean(bacaJamUrl(parameter.jam));
     aturTanggal(parameter.tanggal, parameter.hari);
     aturPrioritas(parameter.prioritas || "seimbang");
     elemen.saklarRamah.checked = parameter.ramah === "1";

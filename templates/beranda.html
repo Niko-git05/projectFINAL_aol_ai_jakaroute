@@ -32,10 +32,6 @@
                 <label><input type="checkbox" id="tampil-jaringan" checked> Jaringan</label>
                 <label><input type="checkbox" id="tampil-tempat" checked> Tempat</label>
                 <label><input type="checkbox" id="tampil-cuaca" checked> Efek cuaca</label>
-                <details class="legenda-peta">
-                    <summary>Keterangan warna</summary>
-                    <div id="legenda-peta"></div>
-                </details>
                 <p class="catatan-kecil">Klik peta untuk memilih titik mana pun.</p>
             </div>
         </div>
@@ -44,6 +40,7 @@
             {% endfor %}
         </div>
     </div>
+    <div class="legenda-peta" id="legenda-peta" role="note" aria-label="Keterangan warna peta"></div>
     <div class="cuaca" id="cuaca" hidden>
         <button type="button" class="tombol-cuaca" id="tombol-cuaca" aria-expanded="false" aria-controls="panel-cuaca">
             <span id="ikon-cuaca"></span>

@@ -1183,43 +1183,88 @@
 }
 
 .legenda-peta {
-    margin-top: 0.4rem;
-    padding-top: 0.3rem;
-    border-top: 1px solid var(--garis-tipis);
-    font-size: 0.82rem;
-    line-height: 1.8;
-}
-
-.legenda-peta summary {
-    padding: 0.5rem 0;
-    font-weight: 600;
-    cursor: pointer;
+    position: absolute;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: calc(9.5rem + env(safe-area-inset-bottom));
+    z-index: 999;
+    width: 10.5rem;
+    padding: 0.55rem 0.8rem 0.65rem;
+    border: 1px solid var(--garis-tipis);
+    border: 1px solid color-mix(in srgb, var(--latar-kartu) 55%, transparent);
+    border-radius: var(--sudut-sedang);
+    background: var(--latar-kartu);
+    background: color-mix(in srgb, var(--latar-kartu) 62%, transparent);
+    box-shadow: var(--bayangan-melayang);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    color: var(--tinta-utama);
+    font-size: 0.76rem;
+    line-height: 1.65;
+    white-space: nowrap;
+    pointer-events: none;
 }
 
 .legenda-judul {
-    margin-top: 0.4rem;
+    margin-top: 0.35rem;
     color: var(--tinta-kedua);
-    font-size: 0.78rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
 }
 
-.legenda-kemacetan {
-    display: none;
+.legenda-judul:first-child {
+    margin-top: 0;
 }
 
-.ada-kemacetan .legenda-kemacetan {
-    display: block;
+@media (max-width: 1099px) and (orientation: portrait), (max-width: 639px) {
+    .legenda-peta {
+        left: max(0.75rem, env(safe-area-inset-left));
+        right: 3.5rem;
+        bottom: 1.9rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.8rem;
+        width: auto;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.7rem;
+        line-height: 1.7;
+    }
+
+    .legenda-peta .legenda-judul,
+    .legenda-peta .legenda-tambahan {
+        display: none;
+    }
+
+    .legenda-peta .garis-legenda {
+        width: 16px;
+        margin-right: 0.35rem;
+    }
 }
 
 .garis-legenda {
     display: inline-block;
-    width: 26px;
-    margin-right: 0.6rem;
+    width: 22px;
+    margin-right: 0.5rem;
     border-top: 5px solid var(--aksen);
     vertical-align: middle;
 }
 
 .garis-legenda.ojek {
     border-top-style: dashed;
+    border-color: var(--tinta-kedua);
+}
+
+.garis-legenda.moda-KRL {
+    border-color: var(--moda-KRL);
+}
+
+.garis-legenda.moda-MRT {
+    border-color: var(--moda-MRT);
+}
+
+.garis-legenda.moda-LRT {
+    border-color: var(--moda-LRT);
 }
 
 .garis-legenda.jalan {
@@ -1454,6 +1499,24 @@
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
+}
+
+.popup-simpul .titik-diperiksa {
+    margin: 0.6rem 0 0;
+}
+
+.popup-simpul .titik-tak-terjangkau {
+    width: min(16rem, 66vw);
+    box-sizing: border-box;
+    margin: 0.6rem 0 0;
+    padding: 0.5rem 0.65rem;
+    border-left: 3px solid var(--macet-padat);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--macet-padat) 10%, transparent);
+    color: var(--tinta-utama);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    white-space: normal;
 }
 
 .penanda-asal,
@@ -2225,7 +2288,8 @@
         right: 392px;
     }
 
-    .ada-detail .cuaca {
+    .ada-detail .cuaca,
+    .ada-detail .legenda-peta {
         right: 408px;
     }
 

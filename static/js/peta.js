@@ -19,6 +19,14 @@ const PetaJakaRoute = (() => {
         return faktor >= 1.25 ? "sedang" : "lengang";
     }
 
+    const MODA_KERETA = ["KRL", "MRT", "LRT"];
+    const PESAN_TITIK = {
+        luar_wilayah: "Titik ini berada di luar Jabodetabek. Pilih titik di dalam wilayah Jabodetabek.",
+        jauh_dari_jalan: "Titik ini tidak dapat dijangkau karena tidak ada jalan di dekatnya, misalnya di laut, di danau, atau di kawasan tertutup seperti landasan bandara. Pilih titik yang lebih dekat dengan jalan.",
+        terpisah: "Titik ini tidak tersambung lewat jalan darat ke stasiun atau halte mana pun, misalnya di pulau. Pilih titik lain di daratan.",
+    };
+    const NAMA_TINGKAT_MACET = { lengang: "lancar", sedang: "ramai", padat: "macet" };
+
     function buat(idElemen, jaringan, opsi = {}) {
         const peta = L.map(idElemen, { zoomControl: false, preferCanvas: false, attributionControl: true, zoomSnap: 0.25 }).setView([-6.27, 106.84], 10);
         const wadah = peta.getContainer();
@@ -83,7 +91,6 @@ const PetaJakaRoute = (() => {
         function aturJenisPeta(jenis) {
             jenisPeta = JENIS_PETA.includes(jenis) ? jenis : "standar";
             wadah.classList.toggle("peta-kemacetan", jenisPeta === "kemacetan");
-            if (opsi.legenda) opsi.legenda.classList.toggle("ada-kemacetan", jenisPeta === "kemacetan");
             pasangDasar(JakaRoute.ambilTema());
             gambarJaringan();
             return jenisPeta;
@@ -240,7 +247,6 @@ const PetaJakaRoute = (() => {
                 L.polyline(item.koordinat, { color: JakaRoute.warnaCss("--tinta-kedua"), weight: 2, opacity: 0.5, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(grup);
             });
             segmen = segmen.filter((item) => !item.cari_garis);
-            const aksen = JakaRoute.warnaCss("--aksen");
             const tinta = JakaRoute.warnaCss("--tinta-utama");
             const tepi = JakaRoute.warnaCss("--latar-kartu");
             if (gaya === "baseline") {
@@ -250,9 +256,15 @@ const PetaJakaRoute = (() => {
                 segmen.forEach((item) => {
                     const jalan = item.line === "JALAN";
                     const ojek = item.line === "OJEK";
-                    const nama = jalan ? "Jalan kaki" : ojek ? "Ojek online (perkiraan lalu lintas jalan)" : JakaRoute.amankanHtml(jaringan.line[item.line] ? jaringan.line[item.line].nama : item.line);
-                    L.polyline(item.koordinat, { color: jalan ? tinta : aksen, weight: jalan ? 4.5 : ojek ? 6 : 7.5, opacity: 1, dashArray: jalan ? "0.1 8" : ojek ? "9 10" : null, lineCap: "round" })
-                        .bindTooltip(jalan || ojek ? nama : `${nama} · kepadatan ${item.kepadatan}%${item.level ? ` (${item.level})` : ""}`, { sticky: true, className: "tooltip-simpul" })
+                    const kereta = MODA_KERETA.includes(item.moda);
+                    const tingkat = tingkatKemacetan(item.faktor_macet || 1);
+                    const warna = jalan ? tinta : JakaRoute.warnaCss(kereta ? `--moda-${item.moda}` : `--macet-${tingkat}`);
+                    const lalinTeks = `jalan ${NAMA_TINGKAT_MACET[tingkat]}`;
+                    const nama = jalan ? "Jalan kaki" : ojek ? "Ojek online" : JakaRoute.amankanHtml(jaringan.line[item.line] ? jaringan.line[item.line].nama : item.line);
+                    const kepadatanTeks = `kepadatan ${item.kepadatan}%${item.level ? ` (${item.level})` : ""}`;
+                    const teks = jalan ? nama : ojek ? `${nama} · ${lalinTeks}` : kereta ? `${nama} · ${kepadatanTeks}` : `${nama} · ${lalinTeks} · ${kepadatanTeks}`;
+                    L.polyline(item.koordinat, { color: warna, weight: jalan ? 4.5 : ojek ? 6 : 7.5, opacity: 1, dashArray: jalan ? "0.1 8" : ojek ? "9 10" : null, lineCap: "round" })
+                        .bindTooltip(teks, { sticky: true, className: "tooltip-simpul" })
                         .addTo(grup);
                 });
                 segmen.filter((item) => !["JALAN", "OJEK"].includes(item.line)).forEach((item) => L.polyline(item.koordinat, { color: "#ffffff", weight: 2.5, opacity: 0.9, dashArray: "1 16", lineCap: "round", className: "rute-animasi", interactive: false }).addTo(grup));
@@ -365,18 +377,19 @@ const PetaJakaRoute = (() => {
         function isiLegenda() {
             if (!opsi.legenda) return;
             opsi.legenda.innerHTML = `
-                <div class="legenda-kemacetan">
-                    <div class="legenda-judul">Perkiraan kemacetan bus</div>
-                    <div><span class="garis-legenda macet lengang"></span>Lancar</div>
-                    <div><span class="garis-legenda macet sedang"></span>Ramai</div>
-                    <div><span class="garis-legenda macet padat"></span>Macet</div>
-                </div>
-                <div class="legenda-judul">Rute</div>
-                <div><span class="garis-legenda"></span>Rute JakaRoute</div>
-                <div><span class="garis-legenda ojek"></span>Ojek online</div>
+                <div class="legenda-judul">Bus dan ojek</div>
+                <div><span class="garis-legenda macet lengang"></span>Lancar</div>
+                <div><span class="garis-legenda macet sedang"></span>Ramai</div>
+                <div><span class="garis-legenda macet padat"></span>Macet</div>
+                <div class="legenda-judul">Kereta</div>
+                <div><span class="garis-legenda moda-KRL"></span>KRL</div>
+                <div><span class="garis-legenda moda-MRT"></span>MRT</div>
+                <div><span class="garis-legenda moda-LRT"></span>LRT</div>
+                <div class="legenda-judul">Lainnya</div>
+                <div><span class="garis-legenda ojek"></span>Ojek</div>
                 <div><span class="garis-legenda jalan"></span>Jalan kaki</div>
-                <div><span class="garis-legenda baseline"></span>Rute standar</div>
-                <div><span class="garis-legenda jaringan"></span>Jaringan angkutan umum</div>
+                <div class="legenda-tambahan"><span class="garis-legenda baseline"></span>Rute standar</div>
+                <div class="legenda-tambahan"><span class="garis-legenda jaringan"></span>Jaringan</div>
 `;
         }
 
@@ -399,10 +412,23 @@ const PetaJakaRoute = (() => {
         }
 
         if (opsi.tombolPopup) {
-            peta.on("click", (kejadian) => {
+            peta.on("click", async (kejadian) => {
                 const { lat, lng } = kejadian.latlng;
                 const kode = `osm:${lat.toFixed(6)},${lng.toFixed(6)}:Titik di peta (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-                L.popup().setLatLng(kejadian.latlng).setContent(`<div class="popup-simpul"><strong>Titik di peta</strong><br><span class="catatan-kecil">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>${aksiPopup(kode)}</div>`).openOn(peta);
+                const kepala = `<strong>Titik di peta</strong><br><span class="catatan-kecil">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>`;
+                const popup = L.popup().setLatLng(kejadian.latlng).setContent(`<div class="popup-simpul">${kepala}<p class="catatan-kecil titik-diperiksa">Memeriksa titik…</p></div>`).openOn(peta);
+                let hasil = { bisa: true };
+                try {
+                    const respons = await fetch(`/api/cek-titik?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}`);
+                    if (respons.ok) hasil = await respons.json();
+                } catch (galat) {
+                    hasil = { bisa: true };
+                }
+                if (!peta.hasLayer(popup)) return;
+                const isi = hasil.bisa
+                    ? aksiPopup(kode)
+                    : `<p class="titik-tak-terjangkau" role="alert">${PESAN_TITIK[hasil.alasan] || PESAN_TITIK.jauh_dari_jalan}</p>`;
+                popup.setContent(`<div class="popup-simpul">${kepala}${isi}</div>`);
             });
         }
 

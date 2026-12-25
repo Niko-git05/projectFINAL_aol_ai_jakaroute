@@ -695,6 +695,58 @@ class UjiPencarianLokasi(unittest.TestCase):
         self.assertFalse(kosong["di_luar_wilayah"])
 
 
+class GalatValhalla(Exception):
+    code = 400
+
+    def __init__(self, kode):
+        super().__init__(kode)
+        self.kode = kode
+
+    def read(self):
+        return json.dumps({"error_code": self.kode}).encode("utf-8")
+
+
+class UjiCekTitik(unittest.TestCase):
+    def setUp(self):
+        kosongkan_rute_jalan()
+        rute_jalan._CACHE_TITIK.clear()
+
+    def tiruan(self, jarak_derajat, galat_rute=None):
+        def peminta(layanan, isi, batas_waktu):
+            if layanan == "locate":
+                titik = isi["locations"][0]
+                return [{"edges": [{"correlated_lat": titik["lat"] + jarak_derajat, "correlated_lon": titik["lon"]}]}]
+            if galat_rute:
+                raise GalatValhalla(galat_rute)
+            return {"trip": {}}
+        return peminta
+
+    def test_titik_di_darat_bisa_dijangkau(self):
+        self.assertEqual(rute_jalan.cek_titik(-6.1754, 106.8272, self.tiruan(0.0001)), {"bisa": True, "diperiksa": True})
+
+    def test_titik_di_laut_ditolak(self):
+        hasil = rute_jalan.cek_titik(-6.02, 106.85, self.tiruan(0.03))
+        self.assertFalse(hasil["bisa"])
+        self.assertEqual(hasil["alasan"], "jauh_dari_jalan")
+
+    def test_titik_di_pulau_tanpa_jalan_darat_ditolak(self):
+        hasil = rute_jalan.cek_titik(-5.9765, 106.7066, self.tiruan(0.0001, galat_rute=442))
+        self.assertEqual(hasil, {"bisa": False, "alasan": "terpisah"})
+
+    def test_titik_di_luar_jabodetabek_ditolak(self):
+        self.assertEqual(rute_jalan.cek_titik(-7.80, 110.36), {"bisa": False, "alasan": "luar_wilayah"})
+
+    def test_layanan_gagal_tidak_menghalangi_pengguna(self):
+        hasil = rute_jalan.cek_titik(-6.2, 106.8)
+        self.assertEqual(hasil, {"bisa": True, "diperiksa": False})
+        self.assertNotIn("-6.2000,106.8000", rute_jalan._CACHE_TITIK)
+
+    def test_api_cek_titik(self):
+        klien = aplikasi.test_client()
+        self.assertEqual(klien.get("/api/cek-titik?lat=abc&lng=1").status_code, 400)
+        self.assertEqual(klien.get("/api/cek-titik?lat=-7.8&lng=110.36").get_json()["alasan"], "luar_wilayah")
+
+
 class UjiTarif(unittest.TestCase):
     def tarif(self, operator, asal, tujuan, jam, akhir_pekan=False, jarak_km=10):
         kelompok = {"operator": operator, "moda": operator, "asal": asal, "tujuan": tujuan, "jarak_km": jarak_km}

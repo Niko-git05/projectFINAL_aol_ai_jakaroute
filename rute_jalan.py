@@ -25,10 +25,14 @@ UKURAN_CACHE_MAKSIMUM = 3000
 TOLERANSI_GARIS_DERAJAT = 0.00005
 BATAS_GARIS_KM = {"OJEK": 60.0, "JALAN": 3.0}
 PROFIL_MODA = {"OJEK": "motor_scooter", "JALAN": "pedestrian", "TJ": "bus"}
+BATAS_JAUH_DARI_JALAN_M = 300
+KODE_TANPA_JALAN = {171, 442}
+PROFIL_CEK_TERSAMBUNG = "auto"
 
 _KUNCI = threading.Lock()
 _STATUS = {"berikutnya": {}, "gagal_terakhir": {}, "cache_dimuat": False}
 _CACHE = {"jarak": {}, "garis": {}}
+_CACHE_TITIK = {}
 
 
 def lokasi_berkas_cache():
@@ -302,6 +306,65 @@ def baca_titik(teks):
     if not mesin_rute.di_dalam_jabodetabek(lat, lng):
         raise ValueError("Lokasi berada di luar wilayah Jabodetabek")
     return lat, lng
+
+
+def kode_galat_valhalla(galat):
+    if getattr(galat, "code", None) != 400 or not hasattr(galat, "read"):
+        return None
+    try:
+        return json.loads(galat.read().decode("utf-8")).get("error_code")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def periksa_titik_valhalla(lat, lng, peminta):
+    titik = titik_valhalla((lat, lng))
+    try:
+        jawaban = peminta("locate", {"locations": [titik], "costing": PROFIL_MODA["JALAN"], "verbose": False}, BATAS_WAKTU_MATRIKS_DETIK)
+    except Exception as galat:
+        if kode_galat_valhalla(galat) in KODE_TANPA_JALAN:
+            return {"bisa": False, "alasan": "jauh_dari_jalan"}
+        raise
+    tepi = (jawaban[0] if jawaban else {}).get("edges") or []
+    jarak = min((mesin_rute.hitung_jarak_haversine_km(lat, lng, float(item["correlated_lat"]), float(item["correlated_lon"])) * 1000 for item in tepi), default=None)
+    if jarak is None or jarak > BATAS_JAUH_DARI_JALAN_M:
+        return {"bisa": False, "alasan": "jauh_dari_jalan", "jarak_m": None if jarak is None else round(jarak)}
+    graf = mesin_rute.muat_graf_dasar()
+    simpul = min(graf["simpul"].values(), key=lambda item: mesin_rute.hitung_jarak_haversine_km(lat, lng, item["lat"], item["lng"]))
+    if not tunggu_giliran("valhalla"):
+        return {"bisa": True, "diperiksa": False}
+    isi = {
+        "locations": [titik, titik_valhalla((simpul["lat"], simpul["lng"]))], "costing": PROFIL_CEK_TERSAMBUNG,
+        "costing_options": {PROFIL_CEK_TERSAMBUNG: {"use_ferry": 0}}, "directions_type": "none", "units": "kilometers",
+    }
+    try:
+        peminta("route", isi, BATAS_WAKTU_GARIS_DETIK)
+    except Exception as galat:
+        if kode_galat_valhalla(galat) in KODE_TANPA_JALAN:
+            return {"bisa": False, "alasan": "terpisah"}
+        raise
+    return {"bisa": True, "diperiksa": True}
+
+
+def cek_titik(lat, lng, peminta=None):
+    if not mesin_rute.di_dalam_jabodetabek(lat, lng):
+        return {"bisa": False, "alasan": "luar_wilayah"}
+    kunci = f"{lat:.4f},{lng:.4f}"
+    if kunci in _CACHE_TITIK:
+        return _CACHE_TITIK[kunci]
+    if sedang_gagal("titik") or not tunggu_giliran("valhalla"):
+        return {"bisa": True, "diperiksa": False}
+    try:
+        hasil = periksa_titik_valhalla(lat, lng, peminta or minta_valhalla)
+    except Exception:
+        catat_gagal("titik")
+        return {"bisa": True, "diperiksa": False}
+    if hasil.get("diperiksa", True):
+        with _KUNCI:
+            _CACHE_TITIK[kunci] = hasil
+            for lama in list(_CACHE_TITIK)[:-UKURAN_CACHE_MAKSIMUM]:
+                del _CACHE_TITIK[lama]
+    return hasil
 
 
 def garis_untuk_permintaan(teks_asal, teks_tujuan, moda):

@@ -340,6 +340,15 @@ def api_garis_jalan():
     return jsonify({"koordinat": garis["koordinat"] if garis else None, "coba_lagi": garis is None})
 
 
+@aplikasi.route("/api/cek-titik")
+def api_cek_titik():
+    try:
+        lat, lng = float(request.args.get("lat", "")), float(request.args.get("lng", ""))
+    except ValueError:
+        return respons_error("'lat' dan 'lng' wajib berupa angka")
+    return jsonify(rute_jalan.cek_titik(lat, lng))
+
+
 @aplikasi.route("/api/status-live")
 def api_status_live():
     return jsonify({**lalu_lintas_live.status_live(), "jam_sekarang": mesin_rute.format_jam(lalu_lintas_live.jam_sekarang_wib()), "akhir_pekan": lalu_lintas_live.akhir_pekan_sekarang()})

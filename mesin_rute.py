@@ -1324,6 +1324,7 @@ def susun_segmen_peta(langkah_detail):
             "cari_garis": bool(jalur.get("akses")),
             "kepadatan": round(item["rincian"]["kepadatan"] * 100),
             "level": level_kepadatan(item["rincian"]["kepadatan"]),
+            "faktor_macet": round(item["rincian"]["faktor_kemacetan"], 2),
         })
     return segmen
 
