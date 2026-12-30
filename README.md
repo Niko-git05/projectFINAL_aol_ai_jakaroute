@@ -330,7 +330,7 @@ Penelitian lain di tabel ini tidak melaporkan akurasi atau F1, jadi angkanya tid
 |---|---|---|
 | Suhu, awan, angin, dan prakiraan cuaca | **Open-Meteo** (model ICON dari DWD), diambil langsung oleh browser, cache 15 menit | **Ya**, berupa hasil model cuaca untuk waktu sekarang. Untuk tanggal dan jam lain ditampilkan prakiraannya. |
 | Letak hujan saat ini | Radar **RainViewer**, gambar baru tiap 10 menit | **Ya**. Bila radar gagal atau kosong 2 jam terakhir, dipakai data Open-Meteo. |
-| Kemacetan jalan untuk bus TransJakarta, Transjabodetabek tol, dan ojek | **TomTom Traffic Flow** (18 titik sampel, cache 15 menit) | **Ya**, bila `TOMTOM_API_KEY` diatur dan pengguna memilih "Berangkat sekarang". Bila API gagal, otomatis kembali ke prediksi ML. |
+| Kemacetan jalan untuk bus TransJakarta, Transjabodetabek, dan ojek | **TomTom Traffic Flow** (18 titik sampel, cache 15 menit) | **Ya**, bila `TOMTOM_API_KEY` diatur dan pengguna memilih "Berangkat sekarang". Bila API gagal, otomatis kembali ke prediksi ML. |
 | Jadwal kendaraan | Jadwal KRL, MRT, dan LRT tersimpan, jam bus dihitung dari selang kedatangan | Tidak |
 | Waktu tempuh kereta (KRL, MRT, LRT) | Jadwal operator | Tidak. Tidak ada API posisi kereta yang terbuka. |
 | Kepadatan penumpang | Prediksi ML untuk KRL, rata-rata terukur untuk bus, hitungan dari penumpang per jam untuk MRT, dan angka operator untuk LRT | Tidak. Operator tidak membuka data tap-in/kepadatan secara live. |
@@ -395,11 +395,11 @@ Berkasnya tersimpan di `data/nyata/`, dengan catatan pengolahan di [`SUMBER.json
 - **KRL dari Kampung Bandan ke arah Jatinegara tidak berhenti di Pasar Senen**, sesuai jadwal tersebut. Perencana rute mengikuti aturan ini.
 - **Jadwal MRT, LRT Jabodebek, dan LRT Jakarta** diambil dari situs resmi operator (`data/jadwal_resmi.json`), dibedakan hari kerja dan akhir pekan (LRT Jakarta satu jadwal untuk semua hari). Situs LRT Jabodebek tidak menulis arah kereta, jadi skrip memasangkan jam antar stasiun dari lama perjalanan. Sebanyak 82,4% jam di situs terpasang, dan 4,7% jam hasil pasangan adalah hitungan.
 - **Jam bus adalah perkiraan**, dihitung dari ujung jalur memakai selang kedatangan resmi GTFS Transjakarta, jadi diberi tanda ±. GTFS tidak membedakan jam sibuk. Bila satu rute punya beberapa pola, dipakai pola reguler dua arah. Transjabodetabek dan 7C jalan 05.00–22.00, koridor TransJakarta 24 jam.
-- **Waktu tempuh** KRL, MRT, dan LRT dihitung dari selisih jam di jadwal. Waktu tempuh bus tetap perkiraan (jarak GTFS ÷ 20 km/jam, atau 55 km/jam untuk ruas tol minimal 8 km) karena waktu di GTFS tampak dibuat seragam sekitar 15 km/jam.
+- **Waktu tempuh** KRL, MRT, dan LRT dihitung dari selisih jam di jadwal. Waktu tempuh bus tetap perkiraan (jarak GTFS ÷ 20 km/jam, atau 55 km/jam untuk ruas Transjabodetabek jarak jauh minimal 8 km) karena waktu di GTFS tampak dibuat seragam sekitar 15 km/jam.
 - **Tangga, waktu pindah peron, dan tingkat ramai stasiun** adalah perkiraan. Untuk halte bus, perkiraan tangga disesuaikan dengan tanda akses kursi roda di GTFS.
 - **Aturan sempat naik:** waktu sampai + waktu pindah peron + 2 menit masuk peron tidak boleh melewati jam berangkat. Lama perjalanan tetap dari prediksi ML. Risiko tidak terangkut saat peron penuh memengaruhi pilihan rute, tetapi tidak menggeser jam.
 - **Evaluasi 15 skenario memakai jadwal yang sama dengan Perencana Rute. Uji keputusan, uji 1.500 pasangan acak, dan penentuan urutan banyak tujuan memakai waktu tunggu rata-rata**, jadi waktunya bisa sedikit berbeda dari halaman Perencana Rute.
-- **Ojek online:** waktu = jarak jalan motor tanpa tol dari Valhalla (cadangan: garis lurus × 1,6, median dari 451 pasangan titik contoh) ÷ 24 km/jam × faktor macet + 4 menit menunggu; tarif perkiraan (minimal Rp11.000 untuk 4 km, lalu Rp2.700/km, di dalam rentang KP 667/2022 zona II yaitu Rp10.200–11.200 dan Rp2.550–2.800/km). Bukan harga resmi aplikasi. Ojek langsung ditawarkan bila jarak lurusnya ≤ 5 km atau lebih dekat daripada total jarak ke stasiun/halte di kedua ujung.
+- **Ojek online:** waktu = jarak jalan yang boleh dilewati motor dari Valhalla (cadangan: garis lurus × 1,6, median dari 451 pasangan titik contoh) ÷ 24 km/jam × faktor macet + 4 menit menunggu; tarif perkiraan (minimal Rp11.000 untuk 4 km, lalu Rp2.700/km, di dalam rentang KP 667/2022 zona II yaitu Rp10.200–11.200 dan Rp2.550–2.800/km). Bukan harga resmi aplikasi. Ojek langsung ditawarkan bila jarak lurusnya ≤ 5 km atau lebih dekat daripada total jarak ke stasiun/halte di kedua ujung.
 - **Garis di peta:** garis KRL, MRT, dan LRT mengikuti rel dari OpenStreetMap (126 ruas), garis bus memakai bentuk rute GTFS, dan jalan kaki antarhalte mengikuti jalan dari Valhalla. Enam transfer pendek digambar lurus karena jalur Valhalla memutar terlalu jauh. Garis ojek dan jalan kaki dari tempat populer ke stasiun/halte sudah tersimpan di `data/garis_akses.json`. Titik lain diminta ke Valhalla, lalu OSRM sebagai cadangan. Selama garisnya belum didapat, peta menampilkan garis tipis putus-putus dan browser mencoba lagi otomatis. Garis ini hanya tampilan, jadi waktu dan jarak bus tidak berubah.
 - **Tarif angkutan:** KRL Rp3.000 untuk 25 km pertama +Rp1.000/10 km (jaraknya perkiraan dari koordinat). MRT memakai tabel per pasangan stasiun dari Wikipedia bahasa Indonesia (sumber kedua). LRT Jabodebek memakai tabel resmi, maksimal Rp20.000 pada jam sibuk hari kerja dan Rp10.000 di luar itu. LRT Jakarta Rp5.000. TransJakarta Rp3.500 (Rp2.000 pukul 05–07). Integrasi JakLingko maksimal Rp10.000 untuk MRT, TransJakarta, dan LRT Jakarta. Tarif TransJakarta diberitakan naik mulai 1 Januari 2027, jadi angka ini perlu diperbarui setelah besarannya diumumkan.
 - Angkot/mikrotrans dan kereta bandara belum dimasukkan. Lin Rangkasbitung dibatasi sampai Tigaraksa.
@@ -447,13 +447,13 @@ python skrip/latih_evaluasi_model.py   # model/laporan_model.json
 python skrip/jalankan_evaluasi.py      # dokumen/hasil_evaluasi.md/.csv/.json (--cepat untuk melewati uji menyeluruh)
 ```
 
-**Automated test:** `python -m unittest discover -s tests -v` (98 test). Cakupannya:
+**Automated test:** `python -m unittest discover -s tests -v` (106 test). Cakupannya:
 
 - dataset, cakupan 13 kota/kabupaten, dan tempat populer;
 - heuristik konsisten & admissible (termasuk dengan biaya ML, akhir pekan, dan dari/ke tempat);
 - A\* = UCS pada sampel pasangan, termasuk rute mal → mal;
 - rute berantai, rute alternatif yang berbeda, SA dengan tujuan tetap = brute force;
-- tabel prediksi ML, cadangan profil, faktor live hanya untuk bus/tol/ojek (TomTom di-*mock*);
+- tabel prediksi ML, cadangan profil, faktor live hanya untuk bus TransJakarta, Transjabodetabek, dan ojek (TomTom di-*mock*);
 - ojek langsung, tidak ada ojek yang disambung ojek, jarak dan garis jalan (Valhalla di-*mock*), dan rute tetap keluar saat layanan mati;
 - jadwal: kendaraan yang dipilih selalu yang pertama masih terkejar, kereta yang berakhir sebelum tujuan tidak dipakai, A\* = UCS pada menit acak, dan perjalanan lewat tengah malam;
 - susunan halaman dan kecocokan `id` antara HTML dan JavaScript;
@@ -528,7 +528,7 @@ ai_transit_route_optimizer/
 ├── skrip/                    ambil_data_resmi.py, buat_dataset_graf.py, buat_dataset_lokasi.py, buat_garis_jalan.py, buat_garis_rel.py, buat_garis_akses.py, buat_jadwal_krl.py, ambil_data_nyata.py, susun_kondisi_nyata.py, latih_model_ml.py, latih_evaluasi_model.py, jalankan_evaluasi.py
 ├── templates/                dasar, beranda, evaluasi, tentang, rincian_ai, ikon
 ├── static/                   css/tampilan.css (gaya umum), css/perencana.css (halaman peta), huruf/ (Plus Jakarta Sans), js/ (umum, peta, kalender, pemilih_jam, cuaca, efek_cuaca, perencana, riwayat, evaluasi, geser, rincian), gambar/ (ikon SDG)
-├── tests/test_aplikasi.py    98 automated test
+├── tests/test_aplikasi.py    106 automated test
 └── dokumen/                  hasil_evaluasi.*, gambar/
 ```
 
